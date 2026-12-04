@@ -11547,6 +11547,14 @@ order, though on Qt it was made after both plants had been read.
 A blind model panel read the v4 H1/H2 wording and the abstract; this is its record, moved from the
 private fleet briefing. 3 seats voted, from 2 model families (anthropic, google). SOUND ONLY: the seat answered. NO SIGNAL: it did not, and the table says why. No seat saw another seat's answer or knew who wrote a candidate, and neither did the chair.
 
+| Seat | Model | Round 1 | Round 2 |
+|---|---|---|---|
+| SEELE 01 | fable (chair: no seat, no vote) | - | ruled |
+| SEELE 02 | Claude opus | SOUND ONLY | SOUND ONLY |
+| SEELE 03 | Claude sonnet | SOUND ONLY | SOUND ONLY |
+| SEELE 04 | agy (fleet delegate), gemini-3.8-flash-high | SOUND ONLY | SOUND ONLY |
+| SEELE 05 | copilot (fleet delegate) | NO SIGNAL (exit 1: Copilot `status=limit` after 9 s) | - |
+
 #### The chair's ruling
 
 **Recommendation: make the listed changes, 3 of 3.** The chair: make the listed changes.
@@ -11594,3 +11602,10 @@ Points are Borda points (a first place among k candidates is worth k-1, a last p
 
 - **D.** In the abstract, replace "Whether an organization, a set of repositories under one review culture, carries learnable conventions beyond its projects is untested." with "Whether learned conventions attach to a project group, extend across an organization, or transfer at all is untested.". Raised by SEELE 04; rejected by 2 of 3. SEELE 02: Strength: it mirrors the title's three-way question and is shorter. Weakness: it drops the abstract's only definition of "organization", which the gap statement needs, and "transfer at all" blurs the construct. It reads as different, not better. SEELE 03: Shorter and echoes the RQ's three-way framing; it drops the in-line definition of "organization", so the abstract stops being self-contained, and "transfer at all" adds a vague claim.
 - **H.** In Section III, replace "Rationale for H1 : Conventions are kept by the people who work on the same code, so style should stay with the code it was learned on." with "Rationale for H1 : Developers on the same code share review conventions [1], [5], so style stays with the code it was learned on.". Raised by SEELE 04; rejected by 2 of 3. SEELE 02: Strength: it tries to ground H1's rationale in citations. Weakness: citing [5] contradicts Section II, which says [5] shows conventions "by example, not measurement". "stays" also states the expected finding as fact, and the change lengthens a full page. SEELE 03: Adds a citation to the rationale line; the added [5] (Code2LoRA) does not plainly support "developers share review conventions", so it risks a miscitation flag, and it is longer.
+
+#### The strongest objection to the pick
+
+- The chair: Writing Qt into the formal display puts in the headline that the organizational hypothesis rests on one organization pair, which may lead a reviewer to question H2's importance or generality more than the generic O did (SEELE 04, SEELE 02); and SEELE 03 notes dorg(Qt) departs from the general-O notation used for the contrasts and Table III, so a reader could take it as dropping the exploratory organizations, though the preceding paragraph keeps dorg(O) defined for them.
+- SEELE 02, which ranked it first: Naming Qt and Chromium in the H2 display makes it plain that the organizational hypothesis rests on one organization pair, which may invite a reviewer to question its importance or generality more than the generic O did. Also, if the display line wraps, the cut to "on s and s′" must hold, or the change costs space the page does not have.
+- SEELE 03, which ranked it first: [G] makes the H2 display line differ from the general-O notation used in Table III and the contrasts, and a reviewer could read dorg(Qt) as dropping the exploratory organizations. The added words may also overflow a line in a layout with no slack.
+- SEELE 04, which ranked it first: Scoping H2 explicitly to Qt and Chromium in the formal hypothesis display makes the narrow single-organization confirmatory scope immediately obvious, potentially prompting reviewers to question the study's external validity. It also creates an asymmetry with H1, which remains stated over general admitted organizations.
