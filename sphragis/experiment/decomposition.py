@@ -263,8 +263,10 @@ def valid_bound(bound: Any) -> bool:
 
 
 # The Gerrit organizations admitted, set once by the commit that freezes them before any test
-# window is read; None until then. A test read's Holm levels and cell count follow from them.
-ADMITTED_ORGANIZATIONS: tuple[str, ...] | None = None
+# window is read. A test read's Holm levels and cell count follow from them. OpenStack, Wikimedia
+# and Qt, as the registered Stage 1 plan names them (OSF jhnva, Section III and Table II);
+# Chromium is not admitted and supplies H2's foreign pool. Every read refused before.
+ADMITTED_ORGANIZATIONS: tuple[str, ...] | None = ("openstack", "wikimedia", "qt")
 
 # Qt's foreign source, set by the commit that fixes it before the first H2 development contrast
 # is read, or None while no source qualifies. Every read takes it from here, never from a

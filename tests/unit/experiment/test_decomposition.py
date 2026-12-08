@@ -67,6 +67,18 @@ SEEDS = (1, 2, 3)
 N_CHANGES = 12
 ORGS = ("openstack", "qt", "chromium")
 
+# The sets the freeze commits registered, read before `_unfrozen` clears them for each test.
+FROZEN_ADMITTED = decomposition.ADMITTED_ORGANIZATIONS
+FROZEN_MEMBERS = decomposition.REPLICATION_MEMBERS
+
+
+@pytest.fixture(autouse=True)
+def _unfrozen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The gates' logic is tested over fixture designs; a test that needs a frozen set sets it."""
+    monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", None)
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", None)
+
+
 # (trained half, evaluated half, seed, change index) -> exact match of both examples
 Score = Callable[[str, str, int, int], float]
 
@@ -789,8 +801,17 @@ def test_a_replication_cell_below_the_sesoi_says_so_and_a_calibrated_k_is_refuse
 def test_the_frozen_members_are_the_registered_plans() -> None:
     # The registered Stage 1 plan (OSF jhnva, Table II): Apache and .NET qualify, LLVM and
     # Grafana do not.
-    assert decomposition.REPLICATION_MEMBERS == ("apache", "dotnet")
-    assert replication(decomposition.REPLICATION_MEMBERS)["not_collected"] == ("llvm", "grafana")
+    assert FROZEN_MEMBERS == ("apache", "dotnet")
+    assert replication(FROZEN_MEMBERS)["not_collected"] == ("llvm", "grafana")
+
+
+def test_the_frozen_admitted_organizations_are_the_registered_plans() -> None:
+    # The registered Stage 1 plan: H1 on OpenStack, Wikimedia and Qt, H2 on Qt against Chromium,
+    # which is a foreign pool and not admitted.
+    assert FROZEN_ADMITTED == ("openstack", "wikimedia", "qt")
+    spec = decomposition.registered_design(FROZEN_ADMITTED)
+    assert spec["H1"] == ("openstack", "wikimedia", "qt")
+    assert [tuple(cell) for cell in spec["H2"]] == [("qt", "chromium")]
 
 
 def test_replication_gate_refuses_to_read_before_the_members_are_frozen(
@@ -1075,8 +1096,6 @@ def test_a_gerrit_read_is_registered_by_the_frozen_design(
 def test_a_read_waits_for_its_organizations_to_be_frozen(
     monkeypatch: pytest.MonkeyPatch, frozen
 ) -> None:
-    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", None)
-    monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", None)
     for org in ("openstack", "apache"):
         with pytest.raises(ValueError, match="frozen"):
             registered_read(org)

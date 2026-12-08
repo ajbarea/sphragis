@@ -773,7 +773,7 @@ def test_a_test_read_refuses_a_simulation_calibrated_on_another_pilot(
 def test_a_gerrit_test_read_waits_for_the_admitted_organizations_to_be_frozen(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert decomposition.ADMITTED_ORGANIZATIONS is None
+    monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", None)
     with pytest.raises(SystemExit, match="frozen admitted"):
         _main(monkeypatch, _gerrit_test_argv(tmp_path))
 
