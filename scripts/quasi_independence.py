@@ -195,7 +195,7 @@ def main() -> None:
             test_pooled = window_capture(pooled, *WINDOWS["test"], "2027-02")
             test_recent = window_capture(recent_fit, *WINDOWS["test"], "2027-02")
             print(
-                f"  test at acceptance: missing {100 * test_pooled['mean_missing']:.1f}% pooled, "
+                f"  test at fetch: missing {100 * test_pooled['mean_missing']:.1f}% pooled, "
                 f"{100 * test_recent['mean_missing']:.1f}% recent-cohort"
             )
             row["test_missing_pooled"] = test_pooled["mean_missing"]

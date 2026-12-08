@@ -768,6 +768,16 @@ def test_fetch_unlocks_once_the_seal_records_acceptance(
     assert _fetch(tmp_path, monkeypatch, "2025-11")
 
 
+@pytest.mark.parametrize("text", ['["osf_update_at"]', "{not json"])
+def test_a_malformed_seal_refuses_the_fetch_by_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str
+) -> None:
+    (tmp_path / "openstack").mkdir(parents=True)
+    (tmp_path / "openstack" / "seal.json").write_text(text)
+    with pytest.raises(SystemExit, match=r"refusing to fetch openstack 2026-10: .*seal\.json"):
+        _fetch(tmp_path, monkeypatch, "2026-10")
+
+
 def test_a_filed_osf_update_opens_the_fetch_only_from_the_horizon(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

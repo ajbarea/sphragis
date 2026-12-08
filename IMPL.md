@@ -149,9 +149,12 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    beside the seal's definition and hash) under each corpus root, for OpenStack, Wikimedia and
    Qt and the members Apache and .NET; `fetch` still refuses until 2027-02-01;
    (c) each member's development pilot for K and its simulation, before its test window;
-   (d) from 2027-02-01: fetch, freeze, the outcome-neutral checks, then the registered runs on
-   TIGRIS through `make submit`; (e) an anonymous mirror of this repository and an anonymized
-   OSF view-only link for the double-anonymous submission.
+   (d) before the fetch, the readers that refuse any test-window row and the git route's drop
+   follow the seal (issue #302);
+   (e) from 2027-02-01: fetch, freeze, the outcome-neutral checks, then the registered runs on
+   TIGRIS through `make submit`; (f) an anonymous, history-free export of this repository,
+   renamed, for the double-anonymous submission (the OSF link waits for camera-ready: the
+   registered PDF names the author).
 1. Done (#298): `REPLICATION_MEMBERS` is Apache and .NET, as the registered plan's Table II
    names them; `replication_gate()` reads the family from them.
 2. Done (#298): `ADMITTED_ORGANIZATIONS` is OpenStack, Wikimedia and Qt, as the registered plan

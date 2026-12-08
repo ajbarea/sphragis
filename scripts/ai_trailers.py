@@ -29,9 +29,9 @@ import json
 import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
-from datetime import UTC, datetime
 from pathlib import Path
 
+from sphragis.corpus import split
 from sphragis.corpus.cli import GERRIT, http_transport
 from sphragis.corpus.gerrit import fetch_changes
 from sphragis.corpus.load import refined_examples
@@ -123,10 +123,11 @@ def main() -> None:
     bound = SEALED_FROM
     if args.through_test:
         roots = dict(spec.split("=", 1) for spec in args.root)
-        sealed = [org for org, root in roots.items() if not seal_open(Path(root), org)]
+        today = split.today_utc()  # one clock for the seal and the bound
+        sealed = [org for org, root in roots.items() if not seal_open(Path(root), org, today=today)]
         if sealed:
             raise SystemExit(f"--through-test: the test window of {sealed} is still sealed")
-        bound = datetime.now(UTC).date().isoformat()
+        bound = today
     transport = http_transport()
     report: dict = {
         "searches": list(SEARCHES),

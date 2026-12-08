@@ -24,8 +24,8 @@ the paper plan is `org-house-style/ASE-PLAN.md` in the `papers` repo.
   and the admitted organizations and replication members frozen as the plan names them.
 - Every deviation from the registered plan is reported in the paper with its date, type and
   reason; the OSF update that moved the seal's trigger is the first.
-- ASE review is double-anonymous: the paper links an anonymized OSF view-only link and an
-  anonymous mirror of this repository, never the named ones.
+- ASE review is double-anonymous: the paper links an anonymous, renamed export of this
+  repository and gives the registration's date and PDF hash, with the OSF link at camera-ready.
 - Generative-AI use must be disclosed in the paper, so it is logged as the work happens.
 
 ---

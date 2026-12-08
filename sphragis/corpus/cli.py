@@ -909,7 +909,12 @@ def refuse_if_sealed(root: Path, org: str, month: str) -> None:
     """
     if f"{month}-01" < WINDOWS["test"][0]:
         return
-    reason = seal_refusal(read_seal(root, org))
+    try:
+        reason = seal_refusal(read_seal(root, org))
+    except ValueError as error:  # a malformed seal, or a clock that gave no date
+        raise SystemExit(
+            f"refusing to fetch {org} {month}: {seal_path(root, org)}: {error}"
+        ) from error
     if reason is not None:
         raise SystemExit(
             f"refusing to fetch {org} {month}: on or after the sealed test window's start "

@@ -233,7 +233,7 @@ def main() -> None:
             kept, lost = 100 * w["mean_captured"], 100 * w["mean_missing"]
             print(f"{name:6s} captured {kept:.1f}%  missing {lost:.1f}%")
 
-        # The sealed test window is fetched from the fetch horizon on, not at its close.
+        # Capture by fetch month; the guard allows only fetches from the horizon on.
         first, last = WINDOWS["test"]
         report[org]["test_by_fetch_month"] = {}
         print("test window, by the month it is finally fetched:")

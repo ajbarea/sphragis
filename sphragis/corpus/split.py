@@ -77,7 +77,7 @@ def seal(definition: Mapping[str, Any]) -> dict[str, Any]:
 # so a slipped year or a placeholder date opens nothing.
 SEAL_OPENERS = {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-03"}
 
-_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+_ISO_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 def today_utc() -> str:

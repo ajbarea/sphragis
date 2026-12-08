@@ -29,7 +29,7 @@ from censoring import (  # noqa: E402
     window_capture,
 )
 
-from sphragis.corpus.windows import FETCH_HORIZON_MONTHS  # noqa: E402
+from sphragis.corpus.windows import FETCH_HORIZON_MONTHS, shift_month  # noqa: E402
 from sphragis.provenance import provenance_header  # noqa: E402
 
 # How far the dev-window prediction may miss before the capture model is not usable for
@@ -48,8 +48,7 @@ HORIZON_MONTHS = FETCH_HORIZON_MONTHS
 
 def earliest_fetch(last: str, months: int = HORIZON_MONTHS) -> str:
     """The month `months` after `last`, both as YYYY-MM."""
-    index = month_index(f"{last}-01") + months
-    return f"{index // 12:04d}-{index % 12 + 1:02d}"
+    return shift_month(last, months)
 
 
 FETCH = earliest_fetch(WINDOWS["test"][1])

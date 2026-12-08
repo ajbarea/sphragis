@@ -35,8 +35,13 @@ WINDOWS = {
 FETCH_HORIZON_MONTHS = 3
 
 
+def shift_month(month: str, months: int) -> str:
+    """The month `YYYY-MM` that lies `months` after `month` (before it when negative)."""
+    year, number = (int(part) for part in month[:7].split("-"))
+    index = year * 12 + number - 1 + months
+    return f"{index // 12:04d}-{index % 12 + 1:02d}"
+
+
 def fetch_horizon() -> str:
     """The first day `YYYY-MM-DD` the sealed test window may be fetched on."""
-    year, month = (int(part) for part in WINDOWS["test"][1][:7].split("-"))
-    index = year * 12 + month - 1 + FETCH_HORIZON_MONTHS
-    return f"{index // 12:04d}-{index % 12 + 1:02d}-01"
+    return f"{shift_month(WINDOWS['test'][1], FETCH_HORIZON_MONTHS)}-01"

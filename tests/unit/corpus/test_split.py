@@ -71,6 +71,14 @@ def test_the_test_window_unlocks_only_once_an_acceptance_date_is_recorded() -> N
     assert is_test_window_unlocked(record, today="2027-02-04") is True
 
 
+def test_months_shift_across_years_both_ways() -> None:
+    from sphragis.corpus.windows import shift_month
+
+    assert shift_month("2026-11-01", 3) == "2027-02"
+    assert shift_month("2027-01", -1) == "2026-12"
+    assert shift_month("2026-10", 0) == "2026-10"
+
+
 def test_the_fetch_horizon_is_three_whole_months_after_the_window_ends() -> None:
     # The window ends 2026-11-01; changes updated through 2027-01 are whole on 2027-02-01.
     assert WINDOWS["test"][1] == "2026-11-01"
@@ -105,6 +113,7 @@ def test_the_osf_route_opens_the_seal_only_when_its_update_is_filed() -> None:
         "2027-02-01T00:00:00",
         "20270201",  # ISO basic and week forms, which `date.fromisoformat` would take
         "2027-W05-1",
+        "\u0662\u0660\u0662\u0666-\u0661\u0662-\u0661\u0660",  # Arabic-Indic digits
         "",
         None,
     ],
