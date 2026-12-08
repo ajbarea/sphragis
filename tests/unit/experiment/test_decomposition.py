@@ -786,6 +786,13 @@ def test_a_replication_cell_below_the_sesoi_says_so_and_a_calibrated_k_is_refuse
         replication_gate(cells, simulations={"apache": _sim(0.008)})
 
 
+def test_the_frozen_members_are_the_registered_plans() -> None:
+    # The registered Stage 1 plan (OSF jhnva, Table II): Apache and .NET qualify, LLVM and
+    # Grafana do not.
+    assert decomposition.REPLICATION_MEMBERS == ("apache", "dotnet")
+    assert replication(decomposition.REPLICATION_MEMBERS)["not_collected"] == ("llvm", "grafana")
+
+
 def test_replication_gate_refuses_to_read_before_the_members_are_frozen(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1068,6 +1075,8 @@ def test_a_gerrit_read_is_registered_by_the_frozen_design(
 def test_a_read_waits_for_its_organizations_to_be_frozen(
     monkeypatch: pytest.MonkeyPatch, frozen
 ) -> None:
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", None)
+    monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", None)
     for org in ("openstack", "apache"):
         with pytest.raises(ValueError, match="frozen"):
             registered_read(org)

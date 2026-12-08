@@ -359,7 +359,7 @@ def test_a_test_window_is_read_only_under_what_was_fixed_before_it(
 def test_a_members_test_window_waits_for_the_freeze(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert decomposition.REPLICATION_MEMBERS is None
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", None)
     with pytest.raises(SystemExit, match="not a frozen replication member"):
         _main(monkeypatch, _replication_argv(tmp_path, "test"))
 
