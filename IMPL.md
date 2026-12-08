@@ -141,18 +141,25 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## Next
 
-1. At the Stage 1 freeze, one commit sets `REPLICATION_MEMBERS` to Apache and .NET;
-   `replication_gate()` refuses to read the family before it. Each member's development pilot
-   and simulation come before its test window.
-2. After the permission deadline (2026-11-20) and before the first test window: one commit sets
-   `ADMITTED_ORGANIZATIONS` (`FOREIGN_SOURCE` is set earlier, before the first H2 development
-   contrast, item 3(b)). With Qt admitted, H2 is confirmatory against Chromium's pool. Once the
-   set is frozen, `decomposition_gate` refuses every read: no decomposition-sensitivity artifact
-   bounds Wikimedia's H1 cell or Qt's H2 cell (`detectable_effects` returns only H1 bounds, and
-   the fullest artifact, `decomposition-sensitivity.json`, has them for OpenStack and Qt).
-   `confirmatory_gate` reads H2's test read beside H1 under Holm (#262). Qt can be admitted until
-   2026-11-20 with its cells' bounds simulated and committed by then (PR #246 did). Chromium is
-   not admitted (no split qualified by 2026-10-23) and supplies H2's foreign pool.
+0. **The regular-track route (decided 2026-12-08; research log, same date).** The study runs
+   under its OSF registration (jhnva) and goes to ASE 2027 (paper 2027-03-10), ICSE 2028 the
+   fallback. Done: the freeze commits (issue #298) and the seal's OSF route with the horizon
+   enforced (issue #299). In order from here:
+   (a) AJ files the OSF update drafted in the fleet briefing (`review/sphragis-osf-update-draft.md`);
+   (b) one commit per organization writes `seal.json` (`{"osf_update_at": "<the update's date>"}`
+   beside the seal's definition and hash) under each corpus root, for OpenStack, Wikimedia and
+   Qt and the members Apache and .NET; `fetch` still refuses until 2027-02-01;
+   (c) each member's development pilot for K and its simulation, before its test window;
+   (d) from 2027-02-01: fetch, freeze, the outcome-neutral checks, then the registered runs on
+   TIGRIS through `make submit`; (e) an anonymous mirror of this repository and an anonymized
+   OSF view-only link for the double-anonymous submission.
+1. Done (#298): `REPLICATION_MEMBERS` is Apache and .NET, as the registered plan's Table II
+   names them; `replication_gate()` reads the family from them.
+2. Done (#298): `ADMITTED_ORGANIZATIONS` is OpenStack, Wikimedia and Qt, as the registered plan
+   names them; H2 is confirmatory on Qt against Chromium's pool. Once frozen, `decomposition_gate`
+   refuses every read: no decomposition-sensitivity artifact bounds Wikimedia's H1 cell or Qt's
+   H2 cell (`detectable_effects` returns only H1 bounds); `confirmatory_gate` is the registered
+   read and is unaffected.
 3. H2 as a Qt cell against a C++-matched foreign adapter (research log, 2026-10-14), in order:
    (a) done 2026-10-27: Chromium's pool covers every draw, first in the order, so
    `FOREIGN_SOURCE = "chromium"`; `partition_pilot.py`, `partition_sensitivity.py` and
@@ -186,10 +193,10 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 A test window below its projected size is read with `power_at_size.py` run on its report
 (`power_at_size.sbatch`), and its artifact passed to the gate as `powers`.
 
-The test window is sealed until in-principle acceptance. Stage 1 is due 2026-11-20, abstract
-2026-11-13. The paper ends its body on page 6 again (papers#112) and is mirrored to the lab's
-Overleaf project (`make overleaf PAPER=org-house-style`; Overleaf facd216 = papers cb5e201,
-papers#123: the six-cell, s′ and calibrated H2 figures, body on six pages). `make redact` before committing a fresh result, `make pull-logs` after a job finishes,
+The test window is sealed until its seal records a filed OSF update (or in-principle acceptance)
+and today has reached the fetch horizon, 2027-02-01 (`split.seal_refusal`). The registered
+Stage 1 plan is papers `org-house-style/house-style-stage1-plan.pdf` at ff921a3, pinned to this
+repository at f0a17f0. `make redact` before committing a fresh result, `make pull-logs` after a job finishes,
 and `make docs-index` *after* staging, never before. A host is read only as its registry admits
 it: Qt's REST API at the terms granted 2026-10-15, Chromium's, AOSP's and Fuchsia's under Chrome
 Infra's rate answer of the same day (`REST_PERMITTED`); over git, AOSP alone

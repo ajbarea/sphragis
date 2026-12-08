@@ -56,7 +56,7 @@ from sphragis.corpus.pipeline import freeze_windows, run_dedup, run_split, windo
 from sphragis.corpus.refine import RULES_VERSION, index_changes, refine
 from sphragis.corpus.rules import BUILD_RULES
 from sphragis.corpus.scrub import scrub
-from sphragis.corpus.split import seal_open, seal_path
+from sphragis.corpus.split import read_seal, seal_path, seal_refusal
 from sphragis.corpus.storage import (
     iter_snapshot,
     read_snapshot,
@@ -894,11 +894,12 @@ def http_transport(
     return transport
 
 
-def refuse_if_sealed(root: Path, org: str, month: str) -> None:
+def refuse_if_sealed(root: Path, org: str, month: str, *, today: str | None = None) -> None:
     """Exit before any request if `month` could return test-window content while sealed.
 
-    The test window is fetched only after in-principle acceptance; fetch timestamps are the
-    Stage 2 evidence that collection followed acceptance.
+    The test window is fetched only once its seal opens (`split.seal_refusal`: in-principle
+    acceptance or a filed OSF update, and never before the registered fetch horizon); fetch
+    timestamps are the evidence that collection followed both.
 
     Every month from the window's start onward is refused, not only the months inside it.
     Gerrit's `after:`/`before:` filter on a change's last update, not its creation, so a
@@ -908,10 +909,11 @@ def refuse_if_sealed(root: Path, org: str, month: str) -> None:
     """
     if f"{month}-01" < WINDOWS["test"][0]:
         return
-    if not seal_open(root, org):
+    reason = seal_refusal(read_seal(root, org), today=today)
+    if reason is not None:
         raise SystemExit(
             f"refusing to fetch {org} {month}: on or after the sealed test window's start "
-            f"({WINDOWS['test'][0]}), and {seal_path(root, org)} records no in-principle acceptance"
+            f"({WINDOWS['test'][0]}), and {seal_path(root, org)}: {reason}"
         )
 
 
@@ -1216,11 +1218,6 @@ def _stage_fetch_git(args: argparse.Namespace, salt: str) -> int:
     return 0
 
 
-# The test window is fetched no earlier than this many months after its final month, so that
-# the confirmatory contrast's censoring is a protocol guarantee rather than an accident of
-# when acceptance happened to land. 2026-10 plus three months is 2027-01; MSR 2027 notifies
-# on 2027-02-04.
-FETCH_HORIZON_MONTHS = 3
 # Build's exit when some months were refused: everything else built, those need a refetch.
 # Not 2, which uv and argparse already use for their own failures.
 BUILD_NEEDS_REFETCH = 3

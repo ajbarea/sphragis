@@ -83,6 +83,7 @@ def test_searching_through_the_test_window_needs_every_seal_open(tmp_path, monke
     with pytest.raises(SystemExit, match=r"test window of \['openstack'\] is still sealed"):
         trailers.main()
     (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"accepted_at": "2027-02-01"}))
+    monkeypatch.setattr("sphragis.corpus.split.today_utc", lambda: "2027-02-01")
     monkeypatch.setattr(
         trailers, "http_transport", lambda: (_ for _ in ()).throw(RuntimeError("opened"))
     )

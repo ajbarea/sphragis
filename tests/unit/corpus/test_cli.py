@@ -758,12 +758,32 @@ def test_fetch_unlocks_once_the_seal_records_acceptance(
 ) -> None:
     import json
 
+    from sphragis.corpus import split
     from sphragis.corpus.split import seal
 
+    monkeypatch.setattr(split, "today_utc", lambda: "2027-02-04")
     (tmp_path / "openstack").mkdir(parents=True)
     record = {**seal({"after": "2025-11-01"}), "accepted_at": "2027-02-04"}
     (tmp_path / "openstack" / "seal.json").write_text(json.dumps(record))
     assert _fetch(tmp_path, monkeypatch, "2025-11")
+
+
+def test_a_filed_osf_update_opens_the_fetch_only_from_the_horizon(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from sphragis.corpus import split
+    from sphragis.corpus.split import seal
+
+    (tmp_path / "openstack").mkdir(parents=True)
+    record = {**seal({"after": "2025-11-01"}), "osf_update_at": "2026-12-15"}
+    (tmp_path / "openstack" / "seal.json").write_text(json.dumps(record))
+    monkeypatch.setattr(split, "today_utc", lambda: "2027-01-31")
+    with pytest.raises(SystemExit, match="registered fetch horizon is 2027-02-01"):
+        _fetch(tmp_path, monkeypatch, "2026-10")
+    monkeypatch.setattr(split, "today_utc", lambda: "2027-02-01")
+    assert _fetch(tmp_path, monkeypatch, "2026-10")
 
 
 def test_a_seal_without_acceptance_stays_locked(

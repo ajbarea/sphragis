@@ -10,7 +10,7 @@ conventions, and what a declared boundary protects once it can.*
 
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![uv](https://img.shields.io/badge/uv-package_manager-DE5FE9?style=flat-square)](https://docs.astral.sh/uv/)
-[![Registered Report](https://img.shields.io/badge/MSR_2027-registered_report-B5179E?style=flat-square)](https://conf.researchr.org/track/msr-2027/msr-2027-registered-reports)
+[![Pre-registered](https://img.shields.io/badge/OSF-pre--registered-B5179E?style=flat-square)](https://osf.io/jhnva)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 </div>
@@ -29,8 +29,8 @@ organization-specific to learn in the first place.** Sphragis tests the premise 
 is built on it.
 
 The study is confirmatory and its pass rule is fixed in advance, in code, in
-[`sphragis/experiment/decomposition.py`](sphragis/experiment/decomposition.py). It is written as a registered report
-so a null result publishes: the gate exists in order to be allowed to fail.
+[`sphragis/experiment/decomposition.py`](sphragis/experiment/decomposition.py). Its plan is registered on
+OSF before any test data exist: the gate exists in order to be allowed to fail.
 
 ## Why "Sphragis"
 
@@ -257,4 +257,4 @@ which is why this is its own repository rather than a directory inside one.
 ## Status
 
 The corpus, the measurement and the experiment are built. Development-window readings are on
-the site. The confirmatory read waits for in-principle acceptance. See [ROADMAP.md](ROADMAP.md).
+the site. The confirmatory read waits for the sealed test window, fetched from 2027-02-01. See [ROADMAP.md](ROADMAP.md).

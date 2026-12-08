@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
+
+from sphragis.corpus.windows import fetch_horizon
 
 
 def assign_windows(
@@ -66,9 +69,54 @@ def seal(definition: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def is_test_window_unlocked(seal_record: Mapping[str, Any]) -> bool:
-    """True only once an in-principle acceptance date has been written into the seal."""
-    return bool(seal_record.get("accepted_at"))
+# What can open the seal, one field per route, each holding the date `YYYY-MM-DD` it happened:
+# in-principle acceptance of the registered report, or the OSF update, filed on the registration
+# before any fetch, that moved the trigger to the registered fetch horizon (research log,
+# 2026-12-08). Neither opens it before `fetch_horizon()`.
+SEAL_OPENERS = ("accepted_at", "osf_update_at")
+
+_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def today_utc() -> str:
+    """Today's date `YYYY-MM-DD` in UTC, the zone Gerrit's timestamps are in."""
+    return datetime.now(UTC).date().isoformat()
+
+
+def _day(value: object) -> date | None:
+    """`value` as a calendar date when it is a string `YYYY-MM-DD` naming a real day."""
+    if not isinstance(value, str) or not _ISO_DAY.fullmatch(value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def seal_refusal(seal_record: Mapping[str, Any], *, today: str | None = None) -> str | None:
+    """Why the test window stays sealed on `today` (UTC by default), or None once it may be read.
+
+    It opens only when both hold: an opener in `SEAL_OPENERS` records a real date on or before
+    today (a date still to come, or anything that is not a date, opens nothing), and today has
+    reached `fetch_horizon()`, whichever route opened it.
+    """
+    now = _day(today if today is not None else today_utc())
+    if now is None:
+        raise ValueError(f"today must be a date YYYY-MM-DD, not {today!r}")
+    opened = [
+        name for name in SEAL_OPENERS if (when := _day(seal_record.get(name))) and when <= now
+    ]
+    if not opened:
+        return "records neither in-principle acceptance nor a filed OSF update dated by today"
+    horizon = fetch_horizon()
+    if now < date.fromisoformat(horizon):
+        return f"the registered fetch horizon is {horizon}"
+    return None
+
+
+def is_test_window_unlocked(seal_record: Mapping[str, Any], *, today: str | None = None) -> bool:
+    """True only once `seal_refusal` finds nothing keeping the test window sealed."""
+    return seal_refusal(seal_record, today=today) is None
 
 
 def seal_path(root: Path, org: str) -> Path:
@@ -76,8 +124,16 @@ def seal_path(root: Path, org: str) -> Path:
     return Path(root) / org / "seal.json"
 
 
-def seal_open(root: Path, org: str) -> bool:
-    """Whether the organization's seal records in-principle acceptance; missing is locked."""
+def read_seal(root: Path, org: str) -> dict[str, Any]:
+    """The organization's seal record; a missing seal reads as one that never opened."""
     path = seal_path(root, org)
     record = json.loads(path.read_text()) if path.is_file() else {}
-    return is_test_window_unlocked(record)
+    if not isinstance(record, dict):
+        raise ValueError(f"{path} is not a seal record")
+    return record
+
+
+def seal_open(root: Path, org: str, *, today: str | None = None) -> bool:
+    """Whether the organization's test window may be read on `today` (`seal_refusal`); a missing
+    seal is locked."""
+    return is_test_window_unlocked(read_seal(root, org), today=today)

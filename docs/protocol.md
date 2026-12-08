@@ -20,7 +20,8 @@ establishes learnable structure at the repository and the contributor level. Whe
 *organization*, a set of repositories under one review culture, is a learnable unit is open.
 
 Sphragis is the apparatus that tests the premise, as a pre-registered go/no-go gate rather
-than as a system contribution. It is the code behind an MSR 2027 Registered Report, Stage 1.
+than as a system contribution. Its Stage 1 plan is registered on the Open Science Framework
+(OSF, 2026-12-03), and the study runs under that registration.
 
 ## The question
 
@@ -141,8 +142,10 @@ Corpus v3, frozen 2026-09-28: examples whose target the reviewer wrote, through 
 edit" or its "Fix applied." reply, are removed, since the target is then already in the prompt
 and the share of such examples grows from the training window to the development window.
 
-The test window is defined and hash-sealed now and fetched only after in-principle
-acceptance, no earlier than three months after the window's final month. Its content hash in
+The test window is defined and hash-sealed now and fetched only once its seal opens, never
+before the registered fetch horizon: three months after the window ends, so 2027-02-01. The
+seal opens on a dated OSF update filed on the registration before any fetch, which moved its
+trigger from in-principle acceptance to that horizon (research log, 2026-12-08). Its content hash in
 the tracked manifests is the hash over no content. Wikimedia is frozen on corpus v3 as well, and its
 manifest is not tracked; its window sizes are in `window-report-wikimedia-v3.json`:
 
