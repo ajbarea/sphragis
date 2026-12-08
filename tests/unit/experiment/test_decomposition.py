@@ -814,6 +814,29 @@ def test_the_frozen_admitted_organizations_are_the_registered_plans() -> None:
     assert [tuple(cell) for cell in spec["H2"]] == [("qt", "chromium")]
 
 
+def test_the_frozen_sets_fix_every_registered_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Under the real sets: six H1 tests (three organizations, two co-primary scores) at Holm's
+    # two levels, H2's two on Qt against Chromium at K = 40, each member one cell at 97.5%.
+    monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", FROZEN_ADMITTED)
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", FROZEN_MEMBERS)
+    for org in FROZEN_ADMITTED or ():
+        read = registered_read(org)
+        assert (read["levels"], read["cells"], read["cluster_unit"]) == ([0.975, 0.95], 6, "chain")
+    h2 = registered_read("qt", hypothesis="H2")
+    assert (h2["levels"], h2["cells"], h2["cell"], h2["runs"]) == (
+        [0.975, 0.95],
+        2,
+        ["H2", "chromium"],
+        40,
+    )
+    for org in FROZEN_MEMBERS or ():
+        read = registered_read(org)
+        assert (read["levels"], read["cells"], read["cluster_unit"]) == ([0.975], 1, "change")
+    for outside in ("chromium", "llvm", "grafana"):
+        with pytest.raises(ValueError, match="frozen"):
+            registered_read(outside)
+
+
 def test_replication_gate_refuses_to_read_before_the_members_are_frozen(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -109,10 +109,9 @@ and the call itself, quoted, at `org-house-style/VENUE.md`.
   split-checked 2026-10-18 (research log): Apache and .NET are members, LLVM and Grafana cannot
   qualify, so Stage 1 names two. Then per member: development pilot for K,
   sensitivity simulation, all before its test window is fetched. The family is read by
-  `replication_gate()` beside `design()` (2026-10-05), once the freeze commit sets
-  `REPLICATION_MEMBERS`. Still needed: open access for every resulting publication (GitHub's
-  terms: EMSE's open-access option for Stage 2, plus arXiv) and Stage 1's replication-family
-  paragraph naming the two members.
+  `replication_gate()` beside `design()` (2026-10-05) over `REPLICATION_MEMBERS`, frozen at
+  Apache and .NET (#298). Still needed: open access for every resulting publication (GitHub's
+  terms).
 - [x] Chromium's infra-dev list granted the REST API on 2026-10-15 at one client and one request
   a second, which AJ reads as a rate (research log, 2026-10-19); the scope is in code
   (`cli.GrantScope`: every code project in Qt's training months, listed in two-day ranges), and the
