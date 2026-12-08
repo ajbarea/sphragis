@@ -8,26 +8,24 @@ research direction: RQ1 is a go/no-go gate, RQ2 the leakage study that follows i
 **Design of record:** RQ1's design is `docs/superpowers/specs/2026-09-22-granularity-redesign.md`, with the
 repeated partitions of `2026-09-29-repeated-partitions-design.md`; the corpus harness is
 `2026-09-13-gerrit-review-corpus-harness-design.md`.
-**Deadline that sets the order:** MSR 2027 Registered Reports Stage 1, **2026-11-20**, with the
-abstract a week earlier on **2026-11-13** (read from the call, 2026-09-18). PC reviews come
-2026-12-23, the response letter and revision 2027-01-15, Stage 1 notification 2027-02-04, the
-accepted report 2027-02-28, and the full paper to EMSE 2027-09-30.
-The pre-submission checklist lives in the `papers` repo at `org-house-style/STAGE1-SKELETON.md`,
-and the call itself, quoted, at `org-house-style/VENUE.md`.
+**Route (decided 2026-12-08):** the study runs now under its OSF pre-registration
+(https://osf.io/jhnva, registered 2026-12-03, embargoed to 2030-12-02), and the results go to a
+regular research track: **ASE 2027** (CORE A*; abstract 2027-03-04, paper 2027-03-10, 10 + 2
+pages, double-anonymous), with **ICSE 2028** (A*; abstract 2027-06-24, paper 2027-07-01) as the
+fallback. The test window is fetched from **2027-02-01**, the registered fetch horizon, and the
+runs go to TIGRIS through `make submit`. The decision record is the research log, 2026-12-08;
+the paper plan is `org-house-style/ASE-PLAN.md` in the `papers` repo.
 
-**What the call requires of this code:**
-- Stage 2 is when "the actual data collection, experiments, and analysis" happen, so the test
-  window stays sealed until in-principle acceptance (2027-02-04) and pilot numbers never feed a
-  confirmatory result.
-- Reviewers score whether the procedure can be exactly replicated and whether outcome-neutral
-  tests with positive controls are pre-specified, so dependencies stay pinned, the pass rule
-  stays in code, and those tests run before 2026-11-20. A power analysis is expected.
-- Every deviation from the accepted protocol must be reported in the EMSE paper, so any change
-  after acceptance that touches the protocol is recorded with its date and reason.
-- Stage 1 review is not double-anonymous: the track chair confirmed it by email on 2026-09-18,
-  and is correcting the submission site, which was set for blind submissions. The artifact link
-  may therefore identify the author and no anonymized mirror is needed. The repository is public;
-  the artifact link is its GitHub URL (and the Zenodo DOI once minted).
+**What the registration requires of this code:**
+- The test window stays sealed until its seal opens: a dated OSF update filed on the
+  registration before any fetch, and never before the fetch horizon (`split.seal_refusal`).
+  Pilot numbers never feed a confirmatory result.
+- The analysis runs at the registered code with its pinned dependencies, the pass rule in code,
+  and the admitted organizations and replication members frozen as the plan names them.
+- Every deviation from the registered plan is reported in the paper with its date, type and
+  reason; the OSF update that moved the seal's trigger is the first.
+- ASE review is double-anonymous: the paper links an anonymous, renamed export of this
+  repository and gives the registration's date and PDF hash, with the OSF link at camera-ready.
 - Generative-AI use must be disclosed in the paper, so it is logged as the work happens.
 
 ---
@@ -79,8 +77,8 @@ and the call itself, quoted, at `org-house-style/VENUE.md`.
   turned up on the way: `qt-creator` settles 76% of its changes in their creation month
   against `qtdeclarative`'s 51%. Corroborates the separability probe from a measurement with
   no mechanism in common with it.
-- [x] Registered: the test window is fetched no earlier than three months after its final
-  month (`FETCH_HORIZON_MONTHS`).
+- [x] Registered: the test window is fetched no earlier than three months after it ends,
+  2027-02-01 (`FETCH_HORIZON_MONTHS`, `windows.fetch_horizon`).
 - [x] **A NoteDb route** (`sphragis/corpus/notedb.py`, `gerrit_diff.py`; `fetch --via git`). The
   review UIs of AOSP, Chromium and Qt publish `Disallow: /`; AOSP's and Chromium's git hosts allow
   fetching and carry the review record as NoteDb (Qt's git host is closed too). The route reproduces Gerrit's own diff, pseudonymises through

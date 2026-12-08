@@ -4,12 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from sphragis.corpus.split import (
+    SEAL_OPENERS,
     assign_windows,
     is_test_window_unlocked,
     seal,
+    seal_open,
+    seal_refusal,
     straddling_changes,
 )
+from sphragis.corpus.windows import WINDOWS, fetch_horizon
 
 BOUNDS = {
     "pilot": ("2024-10-01", "2024-11-01"),
@@ -62,4 +68,112 @@ def test_seal_is_stable_for_the_same_definition_and_changes_with_it() -> None:
 
 def test_the_test_window_unlocks_only_once_an_acceptance_date_is_recorded() -> None:
     record = {**seal({"query": "q"}), "accepted_at": "2027-02-04"}
-    assert is_test_window_unlocked(record) is True
+    assert is_test_window_unlocked(record, today="2027-02-04") is True
+
+
+def test_months_shift_across_years_both_ways() -> None:
+    from sphragis.corpus.windows import shift_month
+
+    assert shift_month("2026-11-01", 3) == "2027-02"
+    assert shift_month("2027-01", -1) == "2026-12"
+    assert shift_month("2026-10", 0) == "2026-10"
+    for bad in ("2026-13", "2026-00"):
+        with pytest.raises(ValueError, match="no month"):
+            shift_month(bad, 1)
+
+
+def test_the_fetch_horizon_is_three_whole_months_after_the_window_ends() -> None:
+    # The window ends 2026-11-01; changes updated through 2027-01 are whole on 2027-02-01.
+    assert WINDOWS["test"][1] == "2026-11-01"
+    assert fetch_horizon() == "2027-02-01"
+
+
+@pytest.mark.parametrize("opener", SEAL_OPENERS)
+def test_either_route_opens_the_seal_on_the_horizon_and_not_a_day_before(opener: str) -> None:
+    record = {**seal({"query": "q"}), opener: "2026-12-10"}
+    assert seal_refusal(record, today="2027-01-31") == "the registered fetch horizon is 2027-02-01"
+    assert is_test_window_unlocked(record, today="2027-01-31") is False
+    assert is_test_window_unlocked(record, today="2027-02-01") is True
+
+
+def test_the_osf_route_opens_the_seal_only_when_its_update_is_filed() -> None:
+    record = seal({"query": "q"})
+    assert is_test_window_unlocked(record, today="2027-03-01") is False
+    assert is_test_window_unlocked({**record, "osf_update_at": "2027-02-20"}, today="2027-03-01")
+
+
+@pytest.mark.parametrize(
+    "when",
+    [
+        "2027-03-02",  # filed after today: a date still to come opens nothing
+        "2025-12-15",  # a slipped year: before the opener could have happened
+        "0001-01-01",
+        "yes",
+        True,
+        20270201,
+        "2027-02-30",
+        "2027-2-1",
+        "2027-02-01T00:00:00",
+        "20270201",  # ISO basic and week forms, which `date.fromisoformat` would take
+        "2027-W05-1",
+        "\u0662\u0660\u0662\u0666-\u0661\u0662-\u0661\u0660",  # Arabic-Indic digits
+        "",
+        None,
+    ],
+)
+@pytest.mark.parametrize("opener", SEAL_OPENERS)
+def test_an_opener_that_is_not_a_past_date_opens_nothing(opener: str, when: object) -> None:
+    record = {**seal({"query": "q"}), opener: when}
+    assert is_test_window_unlocked(record, today="2027-03-01") is False
+
+
+@pytest.mark.parametrize(("opener", "earliest"), sorted(SEAL_OPENERS.items()))
+def test_an_opener_opens_from_its_earliest_possible_date(opener: str, earliest: str) -> None:
+    from datetime import date, timedelta
+
+    before = (date.fromisoformat(earliest) - timedelta(days=1)).isoformat()
+    assert is_test_window_unlocked({opener: earliest}, today="2027-03-01") is True
+    assert is_test_window_unlocked({opener: before}, today="2027-03-01") is False
+
+
+def test_the_openers_floors_are_the_submission_and_the_registration() -> None:
+    assert SEAL_OPENERS == {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-03"}
+
+
+def test_an_unknown_field_opens_nothing_and_a_bad_today_is_refused() -> None:
+    assert is_test_window_unlocked({"opened_at": "2026-12-10"}, today="2027-03-01") is False
+    with pytest.raises(ValueError, match="today must be a date"):
+        is_test_window_unlocked({"osf_update_at": "2026-12-10"}, today="soon")
+
+
+def test_a_bad_clock_is_refused_by_the_value_it_gave(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sphragis.corpus import split
+
+    monkeypatch.setattr(split, "today_utc", lambda: "later")
+    with pytest.raises(ValueError, match="not 'later'"):
+        split.is_test_window_unlocked({"osf_update_at": "2026-12-10"})
+
+
+def test_the_default_today_is_the_utc_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from sphragis.corpus import split
+
+    before = datetime.now(UTC).date()
+    assert split.today_utc() in {before.isoformat(), (before + timedelta(days=1)).isoformat()}
+
+    record = {"osf_update_at": "2026-12-10"}
+    monkeypatch.setattr(split, "today_utc", lambda: "2027-01-31")
+    assert split.is_test_window_unlocked(record) is False
+    monkeypatch.setattr(split, "today_utc", lambda: "2027-02-01")
+    assert split.is_test_window_unlocked(record) is True
+
+
+def test_a_missing_seal_is_locked_and_a_malformed_one_refused(tmp_path) -> None:
+    assert seal_open(tmp_path, "openstack", today="2027-03-01") is False
+    (tmp_path / "openstack").mkdir()
+    (tmp_path / "openstack" / "seal.json").write_text('["osf_update_at"]')
+    with pytest.raises(ValueError, match="not a seal record"):
+        seal_open(tmp_path, "openstack", today="2027-03-01")
+    (tmp_path / "openstack" / "seal.json").write_text('{"osf_update_at": "2026-12-10"}')
+    assert seal_open(tmp_path, "openstack", today="2027-03-01") is True

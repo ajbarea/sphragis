@@ -24,7 +24,7 @@ It reads every month built for an organization, which includes the dev window wh
 probes differ: this one asks whether the corpus moves over time, and a drift reading that stops
 before the last two months cannot see the end of the series. It reads corpus text and no
 held-out predictions, so the dev window is described rather than spent. The test window is
-refused here in code as well as by the fetcher, so a month fetched after acceptance cannot walk
+refused here in code as well as by the fetcher, so a month fetched once the seal opens cannot walk
 into a descriptive analysis by being on disk.
 
     uv run --no-sync --no-active python scripts/separability_over_time.py \

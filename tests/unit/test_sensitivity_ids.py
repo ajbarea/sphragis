@@ -60,7 +60,9 @@ def _run(argv: list[str]) -> None:
         sys.argv = saved
 
 
-def test_the_sealed_window_and_an_uncovered_window_are_refused(tmp_path: Path) -> None:
+def test_the_sealed_window_and_an_uncovered_window_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     trailers = tmp_path / "trailers.json"
     trailers.write_text(json.dumps(TRAILERS))
     lookup = _lookup(tmp_path / "lookup.json", [])
@@ -72,6 +74,7 @@ def test_the_sealed_window_and_an_uncovered_window_are_refused(tmp_path: Path) -
         _run([*argv, "--window", "test", "--out", str(tmp_path / "o.json")])
     (tmp_path / "openstack").mkdir()
     (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"accepted_at": "2027-02-01"}))
+    monkeypatch.setattr("sphragis.corpus.split.today_utc", lambda: "2027-02-01")
     with pytest.raises(SystemExit, match="rerun ai_trailers.py --through-test"):
         _run([*argv, "--window", "test", "--out", str(tmp_path / "o.json")])
 
