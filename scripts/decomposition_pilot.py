@@ -5,6 +5,11 @@ Merges single-seed placebo runs (own half against sibling half, per organization
 `decomposition_sensitivity.py` artifact. A pilot reading: the development window is censored
 and never stands for the test-window effect.
 
+It reads only at commits before the freeze of `ADMITTED_ORGANIZATIONS` (issue #298): after it,
+`decomposition_gate` refuses any other set, and no decomposition-sensitivity artifact bounds
+Wikimedia's H1 cell or Qt's H2 cell, so the committed `decomposition-pilot-*` artifacts are
+reproduced from such a commit. The registered test read is `confirmatory_gate`.
+
     PYTHONPATH=$PWD .venv/bin/python scripts/decomposition_pilot.py \
         datasets/results/rq1-placebo-openstack-v2.json \
         datasets/results/rq1-placebo-openstack-v2-s{2,3,4,5}.json \

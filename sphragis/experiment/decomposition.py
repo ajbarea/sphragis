@@ -263,8 +263,10 @@ def valid_bound(bound: Any) -> bool:
 
 
 # The Gerrit organizations admitted, set once by the commit that freezes them before any test
-# window is read; None until then. A test read's Holm levels and cell count follow from them.
-ADMITTED_ORGANIZATIONS: tuple[str, ...] | None = None
+# window is read. A test read's Holm levels and cell count follow from them. OpenStack, Wikimedia
+# and Qt, as the registered Stage 1 plan names them (OSF jhnva, Section III and Table II);
+# Chromium is not admitted and supplies H2's foreign pool. Every read refused before.
+ADMITTED_ORGANIZATIONS: tuple[str, ...] | None = ("openstack", "wikimedia", "qt")
 
 # Qt's foreign source, set by the commit that fixes it before the first H2 development contrast
 # is read, or None while no source qualifies. Every read takes it from here, never from a
@@ -327,8 +329,9 @@ REPLICATION_FAMILY = ("apache", "llvm", "dotnet", "grafana")
 
 # The members, set once by the commit that freezes them at Stage 1 (2026-11-20): those whose
 # pilot, train and development windows are frozen and whose split meets the criteria at N.
-# None until then, and `replication_gate` refuses to read the family.
-REPLICATION_MEMBERS: tuple[str, ...] | None = None
+# Apache and .NET, as the registered Stage 1 plan names them (OSF jhnva, Table II); LLVM and
+# Grafana have no split that qualifies. `replication_gate` refused to read the family before.
+REPLICATION_MEMBERS: tuple[str, ...] | None = ("apache", "dotnet")
 
 # Each member's two-sided interval; its one-sided level, 0.0125, is the partial conjunction's.
 # Registered as a fixed level, not a Holm step: it does not move with the number of confirmatory

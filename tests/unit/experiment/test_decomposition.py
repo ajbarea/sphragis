@@ -67,6 +67,18 @@ SEEDS = (1, 2, 3)
 N_CHANGES = 12
 ORGS = ("openstack", "qt", "chromium")
 
+# The sets the freeze commits registered, read before `_unfrozen` clears them for each test.
+FROZEN_ADMITTED = decomposition.ADMITTED_ORGANIZATIONS
+FROZEN_MEMBERS = decomposition.REPLICATION_MEMBERS
+
+
+@pytest.fixture(autouse=True)
+def _unfrozen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The gates' logic is tested over fixture designs; a test that needs a frozen set sets it."""
+    monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", None)
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", None)
+
+
 # (trained half, evaluated half, seed, change index) -> exact match of both examples
 Score = Callable[[str, str, int, int], float]
 
@@ -784,6 +796,46 @@ def test_a_replication_cell_below_the_sesoi_says_so_and_a_calibrated_k_is_refuse
     cells["apache"]["sensitivity"]["calibrated"] = True
     with pytest.raises(ValueError, match="never calibrated"):
         replication_gate(cells, simulations={"apache": _sim(0.008)})
+
+
+def test_the_frozen_members_are_the_registered_plans() -> None:
+    # The registered Stage 1 plan (OSF jhnva, Table II): Apache and .NET qualify, LLVM and
+    # Grafana do not.
+    assert FROZEN_MEMBERS == ("apache", "dotnet")
+    assert replication(FROZEN_MEMBERS)["not_collected"] == ("llvm", "grafana")
+
+
+def test_the_frozen_admitted_organizations_are_the_registered_plans() -> None:
+    # The registered Stage 1 plan: H1 on OpenStack, Wikimedia and Qt, H2 on Qt against Chromium,
+    # which is a foreign pool and not admitted.
+    assert FROZEN_ADMITTED == ("openstack", "wikimedia", "qt")
+    spec = decomposition.registered_design(FROZEN_ADMITTED)
+    assert spec["H1"] == ("openstack", "wikimedia", "qt")
+    assert [tuple(cell) for cell in spec["H2"]] == [("qt", "chromium")]
+
+
+def test_the_frozen_sets_fix_every_registered_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Under the real sets: six H1 tests (three organizations, two co-primary scores) at Holm's
+    # two levels, H2's two on Qt against Chromium at K = 40, each member one cell at 97.5%.
+    assert FROZEN_ADMITTED is not None and FROZEN_MEMBERS is not None
+    monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", FROZEN_ADMITTED)
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", FROZEN_MEMBERS)
+    for org in FROZEN_ADMITTED:
+        read = registered_read(org)
+        assert (read["levels"], read["cells"], read["cluster_unit"]) == ([0.975, 0.95], 6, "chain")
+    h2 = registered_read("qt", hypothesis="H2")
+    assert (h2["levels"], h2["cells"], h2["cell"], h2["runs"]) == (
+        [0.975, 0.95],
+        2,
+        ["H2", "chromium"],
+        40,
+    )
+    for org in FROZEN_MEMBERS:
+        read = registered_read(org)
+        assert (read["levels"], read["cells"], read["cluster_unit"]) == ([0.975], 1, "change")
+    for outside in ("chromium", "llvm", "grafana"):
+        with pytest.raises(ValueError, match="frozen"):
+            registered_read(outside)
 
 
 def test_replication_gate_refuses_to_read_before_the_members_are_frozen(
