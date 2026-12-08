@@ -817,9 +817,10 @@ def test_the_frozen_admitted_organizations_are_the_registered_plans() -> None:
 def test_the_frozen_sets_fix_every_registered_read(monkeypatch: pytest.MonkeyPatch) -> None:
     # Under the real sets: six H1 tests (three organizations, two co-primary scores) at Holm's
     # two levels, H2's two on Qt against Chromium at K = 40, each member one cell at 97.5%.
+    assert FROZEN_ADMITTED is not None and FROZEN_MEMBERS is not None
     monkeypatch.setattr(decomposition, "ADMITTED_ORGANIZATIONS", FROZEN_ADMITTED)
     monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", FROZEN_MEMBERS)
-    for org in FROZEN_ADMITTED or ():
+    for org in FROZEN_ADMITTED:
         read = registered_read(org)
         assert (read["levels"], read["cells"], read["cluster_unit"]) == ([0.975, 0.95], 6, "chain")
     h2 = registered_read("qt", hypothesis="H2")
@@ -829,7 +830,7 @@ def test_the_frozen_sets_fix_every_registered_read(monkeypatch: pytest.MonkeyPat
         ["H2", "chromium"],
         40,
     )
-    for org in FROZEN_MEMBERS or ():
+    for org in FROZEN_MEMBERS:
         read = registered_read(org)
         assert (read["levels"], read["cells"], read["cluster_unit"]) == ([0.975], 1, "change")
     for outside in ("chromium", "llvm", "grafana"):

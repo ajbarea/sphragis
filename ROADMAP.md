@@ -111,7 +111,7 @@ and the call itself, quoted, at `org-house-style/VENUE.md`.
   sensitivity simulation, all before its test window is fetched. The family is read by
   `replication_gate()` beside `design()` (2026-10-05) over `REPLICATION_MEMBERS`, frozen at
   Apache and .NET (#298). Still needed: open access for every resulting publication (GitHub's
-  terms).
+  terms: an arXiv copy once the double-anonymous review allows it).
 - [x] Chromium's infra-dev list granted the REST API on 2026-10-15 at one client and one request
   a second, which AJ reads as a rate (research log, 2026-10-19); the scope is in code
   (`cli.GrantScope`: every code project in Qt's training months, listed in two-day ranges), and the
