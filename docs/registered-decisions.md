@@ -198,7 +198,7 @@ from the chains file: its chain map and training cluster counts (`chains.chains_
 organization is frozen as admitted or as a member. So nothing the reading depends on can be
 chosen, or redrawn, after its result is seen.
 
-### Fetch horizon: no earlier than three months after the window's final month
+### Fetch horizon: no earlier than three months after the window ends
 
 This makes the confirmatory contrast's low censoring a protocol guarantee rather than an
 accident of when the seal opened. The window ends 2026-11-01, so the earliest fetch is

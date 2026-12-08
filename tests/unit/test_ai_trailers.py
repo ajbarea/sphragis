@@ -91,6 +91,26 @@ def test_searching_through_the_test_window_needs_every_seal_open(tmp_path, monke
         trailers.main()
 
 
+def test_the_seal_and_the_search_bound_read_one_clock(tmp_path, monkeypatch) -> None:
+    import json
+    import sys
+
+    import pytest
+
+    (tmp_path / "openstack").mkdir()
+    (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-10"}))
+    argv = ["ai_trailers", "--root", f"openstack={tmp_path}", "--out", str(tmp_path / "o.json")]
+    monkeypatch.setattr(sys, "argv", [*argv, "--through-test"])
+    # A clock read twice across the horizon: the seal must judge the day the bound uses.
+    ticks = iter(["2027-01-31", "2027-02-01", "2027-02-01"])
+    monkeypatch.setattr("sphragis.corpus.split.today_utc", lambda: next(ticks))
+    monkeypatch.setattr(
+        trailers, "http_transport", lambda: (_ for _ in ()).throw(RuntimeError("opened"))
+    )
+    with pytest.raises(SystemExit, match="still sealed"):
+        trailers.main()
+
+
 def test_searching_through_the_test_window_tallies_it_too() -> None:
     rows = [{"project": "p", "change_id": "I1", "created": "2026-01-01"}]
     flagged = {("p", "I1"): {"Assisted-By"}}

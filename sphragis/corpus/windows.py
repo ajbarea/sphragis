@@ -38,6 +38,8 @@ FETCH_HORIZON_MONTHS = 3
 def shift_month(month: str, months: int) -> str:
     """The month `YYYY-MM` that lies `months` after `month` (before it when negative)."""
     year, number = (int(part) for part in month[:7].split("-"))
+    if not 1 <= number <= 12:
+        raise ValueError(f"no month {month[:7]!r}")
     index = year * 12 + number - 1 + months
     return f"{index // 12:04d}-{index % 12 + 1:02d}"
 

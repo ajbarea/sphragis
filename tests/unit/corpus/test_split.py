@@ -77,6 +77,9 @@ def test_months_shift_across_years_both_ways() -> None:
     assert shift_month("2026-11-01", 3) == "2027-02"
     assert shift_month("2027-01", -1) == "2026-12"
     assert shift_month("2026-10", 0) == "2026-10"
+    for bad in ("2026-13", "2026-00"):
+        with pytest.raises(ValueError, match="no month"):
+            shift_month(bad, 1)
 
 
 def test_the_fetch_horizon_is_three_whole_months_after_the_window_ends() -> None:

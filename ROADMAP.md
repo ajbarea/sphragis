@@ -77,8 +77,8 @@ the paper plan is `org-house-style/ASE-PLAN.md` in the `papers` repo.
   turned up on the way: `qt-creator` settles 76% of its changes in their creation month
   against `qtdeclarative`'s 51%. Corroborates the separability probe from a measurement with
   no mechanism in common with it.
-- [x] Registered: the test window is fetched no earlier than three months after its final
-  month (`FETCH_HORIZON_MONTHS`).
+- [x] Registered: the test window is fetched no earlier than three months after it ends,
+  2027-02-01 (`FETCH_HORIZON_MONTHS`, `windows.fetch_horizon`).
 - [x] **A NoteDb route** (`sphragis/corpus/notedb.py`, `gerrit_diff.py`; `fetch --via git`). The
   review UIs of AOSP, Chromium and Qt publish `Disallow: /`; AOSP's and Chromium's git hosts allow
   fetching and carry the review record as NoteDb (Qt's git host is closed too). The route reproduces Gerrit's own diff, pseudonymises through
