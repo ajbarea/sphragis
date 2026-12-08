@@ -11613,48 +11613,45 @@ Points are Borda points (a first place among k candidates is worth k-1, a last p
 ### The study runs under its OSF registration; the seal opens at the fetch horizon (2026-12-08)
 
 This entry records a change of route and what it costs, so the paper can report it as the first
-deviation from the registered plan. The Stage 1 report was submitted to the MSR 2027 Registered
-Reports track on 2026-11-20 and desk-rejected without review on 2026-12-03. The same day the
-report was registered unchanged on OSF (https://osf.io/jhnva, embargoed to 2030-12-02), pinned to
-this repository at f0a17f0. On 2026-12-08 AJ chose to run the study now under that registration
-and send the results to a regular research track, ASE 2027 (CORE A*, paper due 2027-03-10), with
-ICSE 2028 as the fallback. The venue search behind the choice found no A-ranked registered-report
-track with a confirmed deadline before spring 2027, and every one of them would keep the window
-sealed until a decision in mid-2027 at the earliest.
+deviation from the registered plan. The Stage 1 report was registered unchanged on OSF on
+2026-12-03 (https://osf.io/jhnva, embargoed to 2030-12-02), pinned to this repository at
+f0a17f0. On 2026-12-08 AJ chose to run the study now under that registration and report it in a
+regular research track rather than through a registered-report track. The venue, dates and
+fallback are in the ROADMAP.
 
 **What the registered plan said opens the seal, and what replaces it.** The plan says the test
 window "will be fetched only after in-principle acceptance, as its fetch timestamps will show",
 and, separately, that it "will be fetched at least three months after it ends". A regular track
 gives no in-principle acceptance, so the first trigger can never fire. The replacement keeps the
 second: the seal opens at the registered fetch horizon, once a dated OSF update recording the
-change and its reason is filed on the registration before any fetch. AJ files that update; its
-draft is kept in the fleet briefing. Reported as Willroth and Atherton's template asks (AMPPS,
-2024, doi:10.1177/25152459231213802), it is a change of procedure, made before any test data
-exist, for the reason above.
+change and its reason is filed on the registration before any fetch. AJ files that update.
+Reported as Willroth and Atherton's template asks (AMPPS, 2024,
+doi:10.1177/25152459231213802), it is a change of procedure, made before the test window was
+fetched or read.
 
 **The horizon is 2027-02-01, not 2027-01-01.** The code's earlier comment put the horizon at
 "2026-10 plus three months", 2027-01, and the projection that sized every cell counts the
-changes updated through 2027-01. A month is whole only once it has ended, and the plan's words,
-three months after the window ends on 2026-11-01, give the same date. So `fetch` now refuses
-every test-window month before 2027-02-01 in UTC, the zone of Gerrit's timestamps. Before this
-change the horizon was a constant no code read, and the seal opened on any truthy
-`accepted_at`.
+changes updated through 2027-01: its `fetch` field names the last month collected. A month is
+whole only once it has ended, and the plan's words, three months after the window ends on
+2026-11-01, give the same date. So `fetch` now refuses every test-window month before
+2027-02-01 in UTC, the zone of Gerrit's timestamps. Before this change the horizon was a
+constant no code read, and the seal opened on any truthy `accepted_at`.
 
 **What the code does now** (issue #299). `windows.fetch_horizon()` derives the date from the
-window's end and `FETCH_HORIZON_MONTHS`. `split.seal_refusal` opens the seal only when an opener,
-`accepted_at` or `osf_update_at`, holds a real `YYYY-MM-DD` date on or before today, and today
-has reached the horizon; a future date, a timestamp or a non-date opens nothing. Every mutant of
-those conditions fails a test, but one: `fullmatch` weakened to `match`, which is equivalent,
-since `date.fromisoformat` refuses any suffix. The freeze commits the plan lists before the test
-window are in (issue #298): the admitted organizations are OpenStack, Wikimedia and Qt, and the
-replication members Apache and .NET, as the plan names them.
+window's end and `FETCH_HORIZON_MONTHS`, which `project_windows.py` now imports instead of
+repeating. `split.seal_refusal` opens the seal only when an opener holds a real `YYYY-MM-DD`
+date between the earliest day it could have happened and today (`accepted_at` from the Stage 1
+submission, 2026-11-20; `osf_update_at` from the registration, 2026-12-03), and today has
+reached the horizon. A future date, a slipped year, a timestamp or a non-date opens nothing.
+Every mutant of those conditions fails a test but one: `fullmatch` weakened to `match`, which
+is equivalent, since `date.fromisoformat` refuses any suffix.
 
 **What the route gives up.** Three things, stated here so the paper states them too. First, the
 null-result guarantee: in-principle acceptance would have committed the journal to publish a
 null finding if the protocol was followed, and a regular track judges the results, so a clean
 null now has to win review on its own. Second, the registered-report route for this study, for
 good: every such track requires Stage 1 before data collection, and the fetch ends that. Third,
-easy anonymity: ASE is double-anonymous, so the paper links an anonymized OSF view-only link
-and an anonymous mirror of this repository. What the registration still gives is a dated plan
-with its hypotheses, pass rule and analysis code fixed before any test data, and a window sealed
-by hash before the registration and fetched only after it.
+easy anonymity: the target review is double-anonymous, so the paper links an anonymous export of
+this repository and withholds the named registration until after review. What the registration
+still gives is a dated plan whose hypotheses, pass rule and analysis code were fixed before the
+test window was fetched, with that window defined by its query bounds and filters.

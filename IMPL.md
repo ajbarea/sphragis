@@ -143,8 +143,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 0. **The regular-track route (decided 2026-12-08; research log, same date).** The study runs
    under its OSF registration (jhnva) and goes to ASE 2027 (paper 2027-03-10), ICSE 2028 the
-   fallback. Done: the freeze commits (issue #298) and the seal's OSF route with the horizon
-   enforced (issue #299). In order from here:
+   fallback. The seal's OSF route with the horizon enforced is issue #299. In order from here:
    (a) AJ files the OSF update drafted in the fleet briefing (`review/sphragis-osf-update-draft.md`);
    (b) one commit per organization writes `seal.json` (`{"osf_update_at": "<the update's date>"}`
    beside the seal's definition and hash) under each corpus root, for OpenStack, Wikimedia and

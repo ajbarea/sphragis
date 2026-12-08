@@ -95,6 +95,8 @@ def test_the_osf_route_opens_the_seal_only_when_its_update_is_filed() -> None:
     "when",
     [
         "2027-03-02",  # filed after today: a date still to come opens nothing
+        "2025-12-15",  # a slipped year: before the opener could have happened
+        "0001-01-01",
         "yes",
         True,
         20270201,
@@ -113,10 +115,31 @@ def test_an_opener_that_is_not_a_past_date_opens_nothing(opener: str, when: obje
     assert is_test_window_unlocked(record, today="2027-03-01") is False
 
 
+@pytest.mark.parametrize(("opener", "earliest"), sorted(SEAL_OPENERS.items()))
+def test_an_opener_opens_from_its_earliest_possible_date(opener: str, earliest: str) -> None:
+    from datetime import date, timedelta
+
+    before = (date.fromisoformat(earliest) - timedelta(days=1)).isoformat()
+    assert is_test_window_unlocked({opener: earliest}, today="2027-03-01") is True
+    assert is_test_window_unlocked({opener: before}, today="2027-03-01") is False
+
+
+def test_the_openers_floors_are_the_submission_and_the_registration() -> None:
+    assert SEAL_OPENERS == {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-03"}
+
+
 def test_an_unknown_field_opens_nothing_and_a_bad_today_is_refused() -> None:
     assert is_test_window_unlocked({"opened_at": "2026-12-10"}, today="2027-03-01") is False
     with pytest.raises(ValueError, match="today must be a date"):
         is_test_window_unlocked({"osf_update_at": "2026-12-10"}, today="soon")
+
+
+def test_a_bad_clock_is_refused_by_the_value_it_gave(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sphragis.corpus import split
+
+    monkeypatch.setattr(split, "today_utc", lambda: "later")
+    with pytest.raises(ValueError, match="not 'later'"):
+        split.is_test_window_unlocked({"osf_update_at": "2026-12-10"})
 
 
 def test_the_default_today_is_the_utc_date(monkeypatch: pytest.MonkeyPatch) -> None:

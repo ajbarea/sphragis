@@ -104,7 +104,7 @@ def whitespace_counts(rows: list[dict]) -> dict[str, dict[str, int]]:
 
 def main() -> None:
     args = parser.parse_args()
-    # The sealed window, as the sibling readers refuse it, until acceptance unseals it.
+    # The sealed window, as the sibling readers refuse it, until its seal opens.
     unsealed = seal_open(args.root, args.org)
     if args.window == "test" and not unsealed:
         raise SystemExit(f"{args.org}'s test window is sealed: {seal_path(args.root, args.org)}")
@@ -113,7 +113,7 @@ def main() -> None:
         raise SystemExit(
             f"{args.ai_trailers} searched changes merged {trailers['since']} to "
             f"{trailers['merged_before']}, not the {args.window} window {WINDOWS[args.window]}; "
-            "for the test window, after acceptance, rerun ai_trailers.py --through-test"
+            "for the test window, once its seal opens, rerun ai_trailers.py --through-test"
         )
     try:
         _, rows, read = window_split(

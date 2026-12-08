@@ -55,7 +55,7 @@ def main() -> None:
     windows = args.window or ["pilot", "train", "dev"]
     sealed = sorted(set(windows) & set(SEALED_WINDOWS))
     if sealed:
-        raise SystemExit(f"{sealed} sealed: read only once acceptance unseals it, as the runner")
+        raise SystemExit(f"{sealed} sealed: read only once its seal opens, as the runner")
     rows = lookup.read_windows(args.root, args.org, windows)
     projects = sorted({row["project"] for held in rows.values() for row in held})
     cloner = lookup.Cloner(args.clones, user_agent=USER_AGENT, claim=claim_host)

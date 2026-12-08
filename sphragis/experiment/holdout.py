@@ -145,7 +145,7 @@ def foreign_pool(
     `dedup` (`run_dedup`, or a caller's cache of it).
 
     Refused when empty, when any row was created in the sealed test window or after it (a foreign
-    arm trains on its draw, and the window is read only after acceptance), or when any row lies
+    arm trains on its draw, and the window is read only once its seal opens), or when any row lies
     outside `span`, the created dates the source's pool was registered over (`created_from`
     inclusive, `created_before` exclusive).
     """
@@ -199,12 +199,12 @@ def split_by_window(
     `holdout_by_change` is the pilot's stand-in for it.
 
     Refuses to read a sealed window whatever the caller asks for. The test window is defined
-    and hashed at Stage 1 and collected only after in-principle acceptance, and a driver that
+    and hashed at Stage 1 and collected only once its seal opens, and a driver that
     could name it as an evaluation set is one typo away from spending it early.
     """
     for name in (train_window, eval_window):
         if name in sealed:
-            raise ValueError(f"{name!r} is sealed and cannot be read before acceptance")
+            raise ValueError(f"{name!r} is sealed and cannot be read before its seal opens")
         if name not in windows:
             raise ValueError(f"no window named {name!r}; have {sorted(windows)}")
     if train_window == eval_window:

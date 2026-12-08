@@ -29,6 +29,7 @@ from censoring import (  # noqa: E402
     window_capture,
 )
 
+from sphragis.corpus.windows import FETCH_HORIZON_MONTHS  # noqa: E402
 from sphragis.provenance import provenance_header  # noqa: E402
 
 # How far the dev-window prediction may miss before the capture model is not usable for
@@ -39,10 +40,10 @@ from sphragis.provenance import provenance_header  # noqa: E402
 # projection a lower bound on the sealed window, and a smaller planned window only enlarges the
 # simulated bounds (research log, 2026-10-01). The projection is then marked as a lower bound.
 DEV_TOLERANCE = 0.15
-# Registered decisions, "Fetch horizon": no earlier than three months after the test window's
-# last month. The projection reads the earliest permitted fetch, the most censored, so it does
-# not count changes a permitted fetch could still miss.
-HORIZON_MONTHS = 3
+# Registered decisions, "Fetch horizon", imported rather than mirrored. The projection reads the
+# earliest permitted fetch, the most censored, so it does not count changes a permitted fetch
+# could still miss; its `fetch` is the last month collected, whole from `fetch_horizon()`.
+HORIZON_MONTHS = FETCH_HORIZON_MONTHS
 
 
 def earliest_fetch(last: str, months: int = HORIZON_MONTHS) -> str:

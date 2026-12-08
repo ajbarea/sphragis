@@ -204,8 +204,8 @@ This makes the confirmatory contrast's low censoring a protocol guarantee rather
 accident of when the seal opened. The window ends 2026-11-01, so the earliest fetch is
 2027-02-01, when the last month the capture projection counts, 2027-01, is whole. `fetch`
 refuses any earlier date on every route (`windows.fetch_horizon`, `split.seal_refusal`). Under
-the OSF route the seal opens at this horizon, so the horizon is now the date that opens it
-(research log, 2026-12-08).
+the OSF route the seal opens at this horizon (research log, 2026-12-08). The projection
+artifacts' `fetch` field names the last month collected, 2027-01, not the day of the fetch.
 
 The sealed window's size is projected from the training months' arrival rate. Where the dev window
 holds more changes than that rate predicts (Wikimedia), the projection is a lower bound, which only

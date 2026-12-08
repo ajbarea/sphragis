@@ -72,8 +72,10 @@ def seal(definition: Mapping[str, Any]) -> dict[str, Any]:
 # What can open the seal, one field per route, each holding the date `YYYY-MM-DD` it happened:
 # in-principle acceptance of the registered report, or the OSF update, filed on the registration
 # before any fetch, that moved the trigger to the registered fetch horizon (research log,
-# 2026-12-08). Neither opens it before `fetch_horizon()`.
-SEAL_OPENERS = ("accepted_at", "osf_update_at")
+# 2026-12-08). Neither opens it before `fetch_horizon()`. Each maps to the earliest date it can
+# truly hold: acceptance follows the Stage 1 submission, the update follows the registration,
+# so a slipped year or a placeholder date opens nothing.
+SEAL_OPENERS = {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-03"}
 
 _ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -96,15 +98,19 @@ def _day(value: object) -> date | None:
 def seal_refusal(seal_record: Mapping[str, Any], *, today: str | None = None) -> str | None:
     """Why the test window stays sealed on `today` (UTC by default), or None once it may be read.
 
-    It opens only when both hold: an opener in `SEAL_OPENERS` records a real date on or before
-    today (a date still to come, or anything that is not a date, opens nothing), and today has
-    reached `fetch_horizon()`, whichever route opened it.
+    It opens only when both hold: an opener in `SEAL_OPENERS` records a real date from its
+    earliest possible date through today (a date still to come, one before it could have
+    happened, or anything that is not a date, opens nothing), and today has reached
+    `fetch_horizon()`, whichever route opened it.
     """
-    now = _day(today if today is not None else today_utc())
+    checked = today if today is not None else today_utc()
+    now = _day(checked)
     if now is None:
-        raise ValueError(f"today must be a date YYYY-MM-DD, not {today!r}")
+        raise ValueError(f"today must be a date YYYY-MM-DD, not {checked!r}")
     opened = [
-        name for name in SEAL_OPENERS if (when := _day(seal_record.get(name))) and when <= now
+        name
+        for name, earliest in SEAL_OPENERS.items()
+        if (when := _day(seal_record.get(name))) and date.fromisoformat(earliest) <= when <= now
     ]
     if not opened:
         return "records neither in-principle acceptance nor a filed OSF update dated by today"

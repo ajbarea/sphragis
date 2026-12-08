@@ -894,7 +894,7 @@ def http_transport(
     return transport
 
 
-def refuse_if_sealed(root: Path, org: str, month: str, *, today: str | None = None) -> None:
+def refuse_if_sealed(root: Path, org: str, month: str) -> None:
     """Exit before any request if `month` could return test-window content while sealed.
 
     The test window is fetched only once its seal opens (`split.seal_refusal`: in-principle
@@ -909,7 +909,7 @@ def refuse_if_sealed(root: Path, org: str, month: str, *, today: str | None = No
     """
     if f"{month}-01" < WINDOWS["test"][0]:
         return
-    reason = seal_refusal(read_seal(root, org), today=today)
+    reason = seal_refusal(read_seal(root, org))
     if reason is not None:
         raise SystemExit(
             f"refusing to fetch {org} {month}: on or after the sealed test window's start "

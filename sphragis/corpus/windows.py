@@ -30,8 +30,8 @@ WINDOWS = {
 # confirmatory contrast's censoring is a protocol guarantee rather than an accident of when the
 # seal opened ("fetched at least three months after it ends", Stage 1 plan, OSF jhnva). The
 # window ends 2026-11-01, so the earliest fetch is 2027-02-01: the capture projection the
-# simulations read (captured 0.973) counts changes updated through 2027-01, a month that is
-# whole only from 2027-02-01.
+# simulations read (OpenStack's captured 0.973) counts changes updated through 2027-01, a month
+# that is whole only from 2027-02-01.
 FETCH_HORIZON_MONTHS = 3
 
 

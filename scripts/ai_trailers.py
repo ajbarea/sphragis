@@ -13,8 +13,8 @@ inside the training window.
 
 The search is bounded by `mergedbefore:` the test window's start: a change merged before it was
 created before it, so no sealed change is requested. Only with `--through-test`, once every
-organization's seal records acceptance, does it run through the test window, to the day of the
-fetch, and tally that window too.
+organization's seal is open (`split.seal_refusal`), does it run through the test window, to
+the day of the fetch, and tally that window too.
 
     uv run --no-sync --no-active python scripts/ai_trailers.py \\
         --root openstack=../wm-bots/datasets/gerrit \\
@@ -69,7 +69,7 @@ parser.add_argument("--out", type=Path, required=True)
 parser.add_argument(
     "--through-test",
     action="store_true",
-    help="after acceptance only: search through the test window, up to the day of the fetch",
+    help="once every seal is open: search through the test window, up to the day of the fetch",
 )
 
 
@@ -118,7 +118,7 @@ def tally(
 
 def main() -> None:
     args = parser.parse_args()
-    # The test window is searched only once every organization's seal records acceptance, and
+    # The test window is searched only once every organization's seal is open, and
     # then up to the day of the fetch: the registered "read at fetch time for the test window".
     bound = SEALED_FROM
     if args.through_test:
