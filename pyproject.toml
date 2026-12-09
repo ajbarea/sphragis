@@ -39,7 +39,7 @@ dev = [
     # tests/unit/experiment/test_tokens.py lexes with it, as sphragis/experiment/tokens.py does.
     "pygments>=2.21",
     # tests/conftest.py reads the extra and this group with it.
-    "packaging>=24",
+    "packaging>=26.4",
     # tests/unit/test_contamination_disclosure.py validates the disclosure record against its schema.
     "jsonschema>=4.26",
     "ruff>=0.17.6",
