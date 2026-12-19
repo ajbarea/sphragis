@@ -71,7 +71,7 @@ Repo-specific facts the techne skills read. Logic lives in the skills; only fact
   `.github/workflows/dependabot-auto-merge.yml`
 - required checks on `main`: `Lint (ruff + ty)` and the three `Test (Python …)` legs
 - referenced configs: `pyproject.toml` (`requires-python`, `[tool.ruff]`, dev group),
-  `uv.lock` (CI runs `uv lock --check` then `uv sync --frozen`), `Makefile`, `zensical.toml`
+  `uv.lock` (CI runs `uv lock --check` then `uv sync --locked`), `Makefile`, `zensical.toml`
 - tool error markers: `ruff`, `ty`, `FAILED` / `passed` (pytest), `harvest` (a site figure
   that disagrees with its artifact), `uv lock --check` (lockfile out of sync)
 
