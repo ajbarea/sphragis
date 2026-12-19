@@ -33,14 +33,16 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.11.5
+          version: "0.14.0"
+          # setup-uv v10.4.2 ships hashes only up to uv 0.13.12; pin Astral's x86_64 Linux hash.
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
           enable-cache: true
           prune-cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - name: Verify lockfile is in sync with pyproject.toml
         run: uv lock --check
       - name: Install dependencies
-        run: uv sync --frozen
+        run: uv sync --locked
       - name: ruff format
         run: uv run ruff format --check .
       - name: ruff check
@@ -67,7 +69,9 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.11.5
+          version: "0.14.0"
+          # setup-uv v10.4.2 ships hashes only up to uv 0.13.12; pin Astral's x86_64 Linux hash.
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
           enable-cache: true
           # Without a per-version suffix the matrix jobs race for one cache key and
           # the losers log "Unable to reserve cache".
@@ -75,7 +79,7 @@ jobs:
           prune-cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - name: Install dependencies
-        run: uv sync --frozen --python ${{ matrix.python-version }}
+        run: uv sync --locked --python ${{ matrix.python-version }}
       - name: Run tests
         run: uv run --python ${{ matrix.python-version }} pytest
       - name: Minimize uv cache

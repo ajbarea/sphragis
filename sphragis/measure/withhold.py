@@ -671,7 +671,7 @@ def _alt(names: Iterable[str]) -> str:
 
 @functools.cache
 def _names() -> frozenset[str]:
-    return granted_orgs() | aliases().keys()
+    return granted_orgs().union(aliases().keys())
 
 
 @functools.cache
