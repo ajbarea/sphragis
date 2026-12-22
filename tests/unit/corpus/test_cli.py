@@ -818,16 +818,32 @@ def test_a_filed_osf_update_opens_the_fetch_only_from_the_horizon(
     import json
 
     from sphragis.corpus import split
-    from sphragis.corpus.split import seal
+    from sphragis.corpus.split import SEAL_OPENERS, seal
 
     (tmp_path / "openstack").mkdir(parents=True)
-    record = {**seal({"after": "2025-11-01"}), "osf_update_at": "2026-12-15"}
+    record = {**seal({"after": "2025-11-01"}), "osf_update_at": SEAL_OPENERS["osf_update_at"]}
     (tmp_path / "openstack" / "seal.json").write_text(json.dumps(record))
     monkeypatch.setattr(split, "today_utc", lambda: "2027-01-31")
     with pytest.raises(SystemExit, match="registered fetch horizon is 2027-02-01"):
         _fetch(tmp_path, monkeypatch, "2026-10")
     monkeypatch.setattr(split, "today_utc", lambda: "2027-02-01")
     assert _fetch(tmp_path, monkeypatch, "2026-10")
+
+
+def test_the_first_osf_update_fetches_no_test_month_and_every_frozen_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from sphragis.corpus import split
+
+    (tmp_path / "openstack").mkdir(parents=True)
+    (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-19"}))
+    monkeypatch.setattr(split, "today_utc", lambda: "2027-02-01")
+    for month in ("2025-11", "2026-10", "2027-01"):
+        with pytest.raises(SystemExit, match="nor a filed OSF update"):
+            _fetch(tmp_path, monkeypatch, month)
+    assert _fetch(tmp_path, monkeypatch, "2025-10")
 
 
 @pytest.mark.parametrize("month", ["2025-11", "2026-10", "2026-11", "2027-01"])
@@ -841,7 +857,8 @@ def test_the_git_route_refuses_the_test_window_and_later_even_with_the_seal_open
     monkeypatch.setenv("SPHRAGIS_CORPUS_SALT", "salt")
     monkeypatch.setattr(cli, "fetch_month", lambda *a, **k: pytest.fail("fetched"))
     (tmp_path / "aosp").mkdir()
-    (tmp_path / "aosp" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-19"}))
+    opened = {"osf_update_at": split.SEAL_OPENERS["osf_update_at"]}
+    (tmp_path / "aosp" / "seal.json").write_text(json.dumps(opened))
     argv = ["fetch", "--via", "git", "--org", "aosp", "--project", "platform/art"]
     with pytest.raises(SystemExit, match="open seal or not"):
         cli.main([*argv, "--month", month, "--root", str(tmp_path)])

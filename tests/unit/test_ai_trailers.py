@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from sphragis.corpus.split import SEAL_OPENERS
+
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("ai_trailers", ROOT / "scripts" / "ai_trailers.py")
 assert _spec is not None and _spec.loader is not None
@@ -98,7 +100,8 @@ def test_the_seal_and_the_search_bound_read_one_clock(tmp_path, monkeypatch) -> 
     import pytest
 
     (tmp_path / "openstack").mkdir()
-    (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-10"}))
+    opened = {"osf_update_at": SEAL_OPENERS["osf_update_at"]}
+    (tmp_path / "openstack" / "seal.json").write_text(json.dumps(opened))
     argv = ["ai_trailers", "--root", f"openstack={tmp_path}", "--out", str(tmp_path / "o.json")]
     monkeypatch.setattr(sys, "argv", [*argv, "--through-test"])
     # A clock read twice across the horizon: the seal must judge the day the bound uses.

@@ -12054,3 +12054,23 @@ reacts to run-to-run spread and does not cover this. The third column counts cha
 a change with an example in an earlier window. All of them reach one in the training window, so
 those test changes are not fully independent of the data the models were trained on. No published
 source was found for a study that fixes its number of runs on one set of chains and reads another.
+
+### The seal waits for the second OSF update (2026-12-22)
+
+The five steps added after registration go into a second OSF update, not yet filed, and no test data
+is to be fetched before it is. Until today only the text said so. The seal opened on any `osf_update_at` from
+the registration on, 2026-12-03, and the five committed seals hold the first update's date,
+2026-12-19. So the fetch would have opened on 2027-02-01 whether or not the second update was filed.
+
+`split.SEAL_OPENERS` now takes an `osf_update_at` from 2026-12-22 on, the first day the second update
+could exist. The first update's date opens nothing, on any day. Once the second is filed, its date
+goes into the five seals and becomes the earliest one taken. The route through in-principle
+acceptance, the fetch horizon and the refusal itself are unchanged, so the seal can only be
+stricter than it was.
+
+The seal is asked by the fetch, for a month from 2025-11 on, by the readers of examples, for the
+test window or a corpus holding its examples, and by the trailer search and `host_scoping.py` before
+they reach into the test window. The pilot, training and development windows are
+fetched and read as before, and the pilots queued on TIGRIS read only those. A checkout from before
+this change keeps the old floor, so the test fetch and its reads run from a commit that has this one.
+No test data has been requested or read.

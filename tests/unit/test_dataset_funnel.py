@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from sphragis.corpus.split import SEAL_OPENERS
 from sphragis.corpus.storage import write_snapshot
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,7 +93,8 @@ def test_the_test_window_is_counted_only_once_its_seal_opens(tmp_path, monkeypat
     monkeypatch.setattr("sphragis.corpus.split.today_utc", lambda: "2027-02-01")
     with pytest.raises(ValueError, match="counts test-window examples, sealed"):
         funnel.funnel(root, "acme")
-    (root / "acme" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-19"}))
+    opened = {"osf_update_at": SEAL_OPENERS["osf_update_at"]}
+    (root / "acme" / "seal.json").write_text(json.dumps(opened))
     read = funnel.funnel(root, "acme")
     assert read["windows"]["test"] == 6 and read["examples"] == 13
     table = funnel.table({"organizations": {"acme": read}})

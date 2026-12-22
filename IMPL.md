@@ -196,8 +196,8 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
    | Needed | State |
    |---|---|
-   | OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19; seals beside the corpora of Apache and .NET, here and on TIGRIS; the Gerrit three still to copy |
-   | Second OSF update: the five steps added after registration | ❌ not filed; no test data is fetched before it is (registered decisions, "Added after registration") |
+   | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal; seals beside the corpora of Apache and .NET, here and on TIGRIS; the Gerrit three still to copy |
+   | Second OSF update: the five steps added after registration | ❌ not filed, and the seal stays shut until it is (`split.SEAL_OPENERS`). Once filed: its date into the five `seal.json` files (here, beside the corpora and on TIGRIS) and as the new floor |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
@@ -255,7 +255,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 A test window below its projected size is read with `power_at_size.py` run on its report
 (`power_at_size.sbatch`), and its artifact passed to the gate as `powers`.
 
-The test window is sealed until its seal records a filed OSF update (or in-principle acceptance)
+The test window is sealed until its seal records the second OSF update (or in-principle acceptance)
 and today has reached the fetch horizon, 2027-02-01 (`split.seal_refusal`). The registered
 Stage 1 plan is papers `org-house-style/house-style-stage1-plan.pdf` at ff921a3, pinned to this
 repository at f0a17f0. `make redact` before committing a fresh result, `make pull-logs` after a job finishes,
