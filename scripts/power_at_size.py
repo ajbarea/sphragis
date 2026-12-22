@@ -16,6 +16,8 @@ from the test report (`require_test_read` fixed them); K, trials, resamples, chu
 and each level's lift from the simulation the report was read under. The pilot clusters and the
 partitions are rebuilt from the corpus as the simulation built them (`partition_sensitivity.pools`):
 on a continuous metric from the pilot's runs, with the change-by-run noise the simulation recorded.
+A simulation that drew relation chains (the Gerrit organizations) is rebuilt by chain, from the
+frozen chain file it drew, checked by digest; its sizes and the report's already count chains.
 
     uv run --no-sync --no-active python scripts/power_at_size.py \\
         --report datasets/results/partition-test-openstack.json \\
@@ -24,6 +26,7 @@ on a continuous metric from the pilot's runs, with the change-by-run noise the s
         --pilot datasets/results/partition-pilot-openstack.json \\
         --corpus datasets/gerrit \\
         --admissible datasets/results/admissible-partitions-openstack.json \\
+        --chains datasets/results/relation-chains-openstack.json \\
         --out datasets/results/power-at-size-openstack.json
 """
 
@@ -54,7 +57,14 @@ from partition_sensitivity import (  # noqa: E402
     worker_args,
 )
 
-from sphragis.experiment.cells import by_level, is_count, level_key, same_calibration  # noqa: E402
+from sphragis.corpus.chains import chain_map, chains_sha256  # noqa: E402
+from sphragis.experiment.cells import (  # noqa: E402
+    by_level,
+    cluster_of,
+    is_count,
+    level_key,
+    same_calibration,
+)
 from sphragis.provenance import provenance_header  # noqa: E402
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -70,6 +80,11 @@ parser.add_argument(
 parser.add_argument("--pilot", type=Path, required=True, help="the simulation's pilot artifact")
 parser.add_argument("--corpus", type=Path, required=True, help="the corpus root, for projects")
 parser.add_argument("--admissible", type=Path, required=True, help="the admissible list")
+parser.add_argument(
+    "--chains",
+    type=Path,
+    help="the frozen relation-chain file a simulation by chain drew (relation_chains.py)",
+)
 parser.add_argument("--workers", type=int, default=6)
 parser.add_argument("--out", type=Path, required=True)
 
@@ -129,6 +144,35 @@ def recorded_pilot(simulation: Mapping[str, Any]) -> str:
     if not sep or field != "changes":
         raise ValueError(f"the simulation records no pilot ({source!r})")
     return Path(path).name
+
+
+def simulated_chains(
+    simulation: Mapping[str, Any],
+    report: Mapping[str, Any],
+    pilot: Mapping[str, Any],
+    chains: Mapping[str, Any] | None,
+) -> dict[str, str] | None:
+    """The map from Change-Id to chain that `simulation` drew its clusters by, or None by change.
+
+    `chains` must be the file it drew, by digest (`cells.cluster_of`). The pilot must have
+    resampled by the same unit and chains, and the report by the same unit, naming this file's
+    digest as the one its K and bounds were drawn from: it resamples the test window's own chains
+    (`cluster_unit.test_sha256`). A size counted in chains is no size in changes.
+    """
+    unit, drawn = cluster_of(simulation)
+    for name, artifact in (("report", report), ("pilot", pilot)):
+        if cluster_of(artifact) != (unit, drawn):
+            raise ValueError(
+                f"the {name} names another cluster unit or chain file than the simulation, "
+                f"which drew by {unit}"
+            )
+    if (chains is not None) != (unit == "chain"):
+        raise ValueError(f"the simulation drew by {unit}; --chains must match it")
+    if chains is None:
+        return None
+    if chains_sha256(chains) != drawn:
+        raise ValueError("--chains is not the chains file the simulation drew")
+    return chain_map(chains, simulation["org"])
 
 
 def simulation_seed(simulation: Mapping[str, Any]) -> int:
@@ -251,6 +295,9 @@ def main() -> None:
             raise ValueError(f"the simulation calibrated on {recorded_pilot(simulation)}")
         sigma_run, lifts = registered_lifts(report, simulation)
         critical = registered_critical(report, simulation)
+        pilot = json.loads(args.pilot.read_text())
+        chains = None if args.chains is None else json.loads(args.chains.read_text())
+        chain_of = simulated_chains(simulation, report, pilot, chains)
     except (KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"{args.report}: {error}") from error
     # Old artifacts predate the field and are exact match.
@@ -266,13 +313,14 @@ def main() -> None:
         simulation["partitions_pooled"],
         simulation["partition_seeds_tried"],
         metric,
-        json.loads(args.pilot.read_text()),
+        pilot,
+        chain_of,
     )
-    # The rebuild must be the simulation's own: the same pilot changes and the same partitions,
+    # The rebuild must be the simulation's own: the same pilot clusters and the same partitions,
     # and on a continuous metric the same noise and shrinkage.
     if (len(pool), tried) != (simulation["pilot_changes"], simulation["partition_seeds_tried"]):
         raise SystemExit(
-            f"{args.corpus} rebuilt {len(pool)} pilot changes and partitions to seed {tried}; "
+            f"{args.corpus} rebuilt {len(pool)} pilot clusters and partitions to seed {tried}; "
             f"the simulation had {simulation['pilot_changes']} and "
             f"{simulation['partition_seeds_tried']}"
         )
@@ -323,6 +371,11 @@ def main() -> None:
         "metric": metric,
         "report": str(args.report),
         "simulation": str(args.simulation),
+        "cluster_unit": {
+            "unit": "change" if chain_of is None else "chain",
+            "file": None if args.chains is None else str(args.chains),
+            "sha256": cluster_of(simulation)[1],
+        },
         "changes": changes,
         "planned_changes": simulation["planned_changes"],
         "runs": simulation["runs"],
