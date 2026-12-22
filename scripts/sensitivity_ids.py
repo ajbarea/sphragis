@@ -4,7 +4,8 @@ Four of the readings registered beside the pass rule recompute an H1 cell withou
 (registered decisions, "Readings beside the pass rule"): those whose change's merged commit message
 carries an AI trailer naming a tool (`scripts/ai_trailers.py`'s flagged changes), those whose
 (project, Change-Id) sits only on release, maintenance or deployment branches
-(`sphragis.corpus.backports`), those whose revision changes the hunk's layout alone
+(`sphragis.corpus.backports`; a GitHub member's by its own rule, which needs `--release-lines` and
+`--answers`), those whose revision changes the hunk's layout alone
 (`sphragis.experiment.layout`), and those whose added lines stood in their project at the evaluated
 weights' upload (`scripts/backport_lookup.py`'s found class). A run's rows carry ids and Change-Ids
 but no project, so the ids are read here, from the corpus the partitions were built from,
@@ -16,24 +17,35 @@ from every run.
         --ai-trailers datasets/results/ai-trailers.json \\
         --lookup datasets/results/backport-lookup-openstack.json \\
         --out datasets/results/sensitivity-ids-openstack-dev.json
+
+Apache and .NET take their own trailer artifact and two inputs more:
+
+        --release-lines datasets/results/github-release-lines-dotnet.json \\
+        --answers ~/ajsoftworks/sphragis-data-local/github/merges/answers-dotnet.jsonl
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 from sphragis.corpus.backports import (
     BACKPORT,
+    GITHUB_READING,
+    GITHUB_RELEASE,
+    github_backport,
     index_changes,
     merge_up_projects,
     only_backport,
     registered_merge_up,
+    release_named,
 )
 from sphragis.corpus.github import GITHUB_ORGS
 from sphragis.corpus.split import seal_open, seal_path
 from sphragis.corpus.windows import WINDOWS
+from sphragis.durable import read_records
 from sphragis.experiment.holdout import window_split
 from sphragis.experiment.layout import language, row_layout_only, whitespace_only
 from sphragis.provenance import provenance_header
@@ -51,6 +63,10 @@ parser.add_argument("--ai-trailers", type=Path, required=True, help="ai_trailers
 parser.add_argument(
     "--lookup", type=Path, required=True, help="backport_lookup.py's artifact for the organization"
 )
+parser.add_argument(
+    "--release-lines", type=Path, help="GitHub: github_release_lines.py's artifact, fixed once"
+)
+parser.add_argument("--answers", type=Path, help="GitHub: github_merges.py's answers")
 parser.add_argument("--out", type=Path, required=True)
 
 
@@ -83,6 +99,50 @@ def flagged_changes(trailers: dict, org: str) -> set[tuple[str, str]]:
         project, change_id = entry.rsplit(" ", 1)
         pairs.add((project, change_id))
     return pairs
+
+
+def github_backports(
+    rows: list[dict], org: str, release_lines: Path | None, answers: Path | None
+) -> tuple[list[str], list[str], dict[str, int], str]:
+    """The examples a GitHub member's backport rule leaves out, those whose pull request GitHub no
+    longer returns, the examples of each repository the fixed list does not hold, and the rule
+    (`backports.github_backport`). The repositories' main lines and merge-backs come from the
+    artifact fixed before the test window was fetched, the branch each pull request was merged into
+    from `github_merges.py`'s answers. A repository not on the list counts as never merging back,
+    its default branch as its pull requests' answers give it."""
+    if release_lines is None or answers is None:
+        raise SystemExit(f"{org}: its backport rule needs --release-lines and --answers")
+    lines = json.loads(release_lines.read_text())
+    if lines["org"] != org:
+        raise SystemExit(f"{release_lines} holds {lines['org']}, not {org}")
+    if lines.get("reading") != GITHUB_READING:
+        raise SystemExit(f"{release_lines} was read under other patterns or dates than the rule's")
+    held = {answer["change_id"]: answer for answer in read_records(answers)}
+    missing = {r["change_id"] for r in rows} - held.keys()
+    if missing:
+        raise SystemExit(f"{answers} lacks {len(missing)} changes; rerun github_merges.py")
+    found, unread, unlisted = [], [], Counter()
+    for row in rows:
+        answer = held[row["change_id"]]
+        if answer.get("gone"):
+            unread.append(row["id"])
+            continue
+        line = lines["repositories"].get(row["project"], {})
+        if "default" not in line:
+            unlisted[row["project"]] += 1
+            line = {**line, "default": answer.get("default")}
+        if release_named(answer["base"]) and not line["default"]:
+            raise SystemExit(
+                f"{row['project']}: no default branch known; delete its lines from {answers}, read "
+                "before they carried it, and rerun github_merges.py"
+            )
+        if github_backport(answer["base"], line):
+            found.append(row["id"])
+    rule = (
+        f"merged into a branch matching {BACKPORT.pattern} or {GITHUB_RELEASE.pattern} (ignoring"
+        f" case) that is not the repository's main line, outside {release_lines}'s merge_back"
+    )
+    return sorted(found), sorted(unread), dict(sorted(unlisted.items())), rule
 
 
 def covers(trailers: dict, window: str) -> bool:
@@ -140,12 +200,13 @@ def main() -> None:
         return when is not None and when < trailers["merged_before"]
 
     unsearched = sorted(r["id"] for r in rows if not searched(r))
-    # The backport rule names branches as the Gerrit hosts do and reads them from the raw changes;
-    # a GitHub row holds none, and every one would read as not a backport. So a GitHub listing
-    # leaves the sensitivity out, and `partition_pilot.py --without backport_only=` refuses it.
-    backports, rule = {}, {}
-    if args.org not in GITHUB_ORGS:
-        backports["backport_only"] = sorted(
+    if args.org in GITHUB_ORGS:
+        backport_ids, unread, unlisted, backport_rule = github_backports(
+            rows, args.org, args.release_lines, args.answers
+        )
+    else:
+        unread, unlisted = [], {}
+        backport_ids = sorted(
             r["id"]
             for r in rows
             if only_backport(
@@ -153,13 +214,13 @@ def main() -> None:
                 merge_up=r["project"] in merge_up,
             )
         )
-        rule["backport_only"] = (
+        backport_rule = (
             f"(project, Change-Id) only on branches matching {BACKPORT.pattern}, outside the"
             f" projects that merge their release branches up ({sorted(merge_up)})"
         )
     removed = {
         "ai_assisted": sorted(r["id"] for r in rows if (r["project"], r["change_id"]) in ai),
-        **backports,
+        "backport_only": backport_ids,
         "layout_only": sorted(r["id"] for r in rows if row_layout_only(r)),
         "found_before_checkpoint": found_before_checkpoint(
             lookup, args.org, args.window, [r["id"] for r in rows]
@@ -173,7 +234,7 @@ def main() -> None:
         "changes": len({(r["project"], r["change_id"]) for r in rows}),
         "rules": {
             "ai_assisted": f"(project, Change-Id) among {args.ai_trailers}'s changes_ai",
-            **rule,
+            "backport_only": backport_rule,
             "layout_only": "the revision changes the hunk's layout alone (experiment.layout)",
             "found_before_checkpoint": (
                 f"η ≥ {lookup['rule']['found_from']} in {args.lookup}: the added lines stood in the"
@@ -186,6 +247,13 @@ def main() -> None:
         # beside how many of those it read as layout.
         "whitespace_only": whitespace_counts(rows),
         "ai_unsearched": unsearched,
+        # GitHub: the examples whose pull request no longer answers, so its branch is unknown, and
+        # those of repositories not on the fixed list, by repository.
+        **(
+            {"backport_unread": unread, "backport_unlisted": unlisted}
+            if args.org in GITHUB_ORGS
+            else {}
+        ),
         # The lookup's other classes, reported beside its sensitivity as registered.
         "lookup_counts": {
             name: lookup["windows"][args.window][name]
@@ -200,6 +268,11 @@ def main() -> None:
         {name: len(ids) for name, ids in removed.items()},
         f"of {len(rows)};",
         f"{len(unsearched)} unsearched",
+        *(
+            [f"{len(unread)} of unread branch, {sum(unlisted.values())} in unlisted projects"]
+            if args.org in GITHUB_ORGS
+            else []
+        ),
     )
     print(f"wrote {args.out}")
 

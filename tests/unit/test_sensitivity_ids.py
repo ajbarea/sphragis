@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from sphragis.corpus.backports import GITHUB_READING, github_backport
+
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
     "sensitivity_ids", ROOT / "scripts" / "sensitivity_ids.py"
@@ -231,23 +233,98 @@ def test_a_lookup_that_did_not_read_exactly_these_examples_is_refused(
         script.found_before_checkpoint(lookup, "openstack", "dev", ["a", "b"])
 
 
-def test_a_github_listing_reads_what_was_asked_and_leaves_backports_out(tmp_path: Path) -> None:
-    """A GitHub row holds no branch and no merge date: an empty backport listing would pass for a
-    reading, and a merge date never held would call every example unsearched."""
+def test_a_github_listing_reads_its_own_backport_rule(tmp_path: Path) -> None:
+    """A GitHub row holds no branch and no merge date: read by the Gerrit hosts' rule, every one
+    would pass for not a backport, and every one would be unsearched."""
     _corpus(tmp_path / "corpus", "apache")
     org = {"changes_ai": ["p c1"], "changes_read": ["c1", "c2", "c4", "c5"]}
     trailers = tmp_path / "trailers.json"
     trailers.write_text(json.dumps({**TRAILERS, "orgs": {"apache": org}}))
     out = tmp_path / "ids.json"
     lookup = _lookup(tmp_path / "lookup.json", [], org="apache")
-    _run(
-        [
-            "--root", str(tmp_path / "corpus"), "--org", "apache",
-            "--ai-trailers", str(trailers), "--lookup", str(lookup), "--out", str(out),
-        ]
-    )  # fmt: skip
+    argv = [
+        "--root", str(tmp_path / "corpus"), "--org", "apache",
+        "--ai-trailers", str(trailers), "--lookup", str(lookup), "--out", str(out),
+    ]  # fmt: skip
+    with pytest.raises(SystemExit, match="needs --release-lines and --answers"):
+        _run(argv)
+    lines = tmp_path / "lines.json"
+    line = {"default": "main", "busiest": "main", "merged_back": {}}
+    fixed = {"org": "apache", "reading": GITHUB_READING, "repositories": {"p": line}}
+    lines.write_text(json.dumps(fixed))
+    answers = tmp_path / "answers.jsonl"
+    held = [
+        {"change_id": "c1", "base": "main"},
+        {"change_id": "c2", "base": "branch-3.1"},
+        {"change_id": "c3", "gone": True},
+        {"change_id": "c4", "base": "feature/3.1"},
+        {"change_id": "c5", "base": "main"},
+    ]
+    answers.write_text("".join(json.dumps(a) + "\n" for a in held))
+    argv += ["--release-lines", str(lines), "--answers", str(answers)]
+    _run(argv)
     listing = json.loads(out.read_text())
-    assert set(listing["ids"]) == {"ai_assisted", "layout_only", "found_before_checkpoint"}
-    assert "backport_only" not in listing["rules"]
+    assert listing["ids"]["backport_only"] == ["apache:c2:f.py:1"]
+    assert listing["backport_unread"] == ["apache:c3:f.py:1"]
+    assert listing["backport_unlisted"] == {}
     assert listing["ids"]["ai_assisted"] == ["apache:c1:f.py:1"]
     assert listing["ai_unsearched"] == ["apache:c3:f.py:1"]
+    answers.write_text("".join(json.dumps(a) + "\n" for a in held[:4]))
+    with pytest.raises(SystemExit, match="lacks 1 changes"):
+        _run(argv)
+    for reading in ({**GITHUB_READING, "merge_pattern": "x"}, None):
+        lines.write_text(json.dumps({**fixed, "reading": reading}))
+        with pytest.raises(SystemExit, match="under other patterns or dates"):
+            _run(argv)
+    del fixed["reading"]
+    lines.write_text(json.dumps(fixed))
+    with pytest.raises(SystemExit, match="under other patterns or dates"):
+        _run(argv)
+
+
+@pytest.mark.parametrize(
+    ("line", "base", "backport"),
+    [
+        ({"default": "main", "busiest": "main", "merged_back": {}}, "release/9.0", True),
+        ({"default": "main", "busiest": None, "merged_back": {}}, "main", False),
+        # Where release branches are merged back, the change on one is the original.
+        ({"default": "main", "merged_back": {"release/8.0": 1}}, "release/9.0", False),
+        # The main line can itself be named for a release.
+        ({"default": "8.0.x", "busiest": "7.0.x", "merged_back": {}}, "7.0.x", False),
+        ({"default": "8.0.x", "busiest": "7.0.x", "merged_back": {}}, "8.0.x", False),
+        ({"default": "8.0.x", "busiest": "7.0.x", "merged_back": {}}, "6.2.x", True),
+        # A repository no frozen window held: its default branch alone is known.
+        ({"default": "main"}, "release/9.0", True),
+        ({"default": "4.x"}, "4.x", False),
+    ],
+)  # fmt: skip
+def test_a_github_backport_is_off_the_main_line_and_never_merged_back(
+    line: dict, base: str, backport: bool
+) -> None:
+    assert github_backport(base, line) is backport
+
+
+def test_a_repository_first_seen_in_the_test_window_reads_its_own_default(tmp_path: Path) -> None:
+    lines, answers = tmp_path / "lines.json", tmp_path / "answers.jsonl"
+    fixed = {"org": "dotnet", "reading": GITHUB_READING}
+    lines.write_text(json.dumps({**fixed, "repositories": {"d/gone": {"gone": True}}}))
+    held = [
+        {"change_id": "d/new#1", "base": "4.x", "default": "4.x"},
+        {"change_id": "d/new#2", "base": "3.x", "default": "4.x"},
+        {"change_id": "d/gone#1", "base": "main"},
+    ]
+    answers.write_text("".join(json.dumps(a) + "\n" for a in held))
+    rows = [
+        {"id": a["change_id"], "change_id": a["change_id"], "project": a["change_id"].split("#")[0]}
+        for a in held
+    ]
+    assert script.github_backports(rows, "dotnet", lines, answers)[:3] == (
+        ["d/new#2"],
+        [],
+        {"d/gone": 1, "d/new": 2},
+    )
+    with pytest.raises(SystemExit, match="holds dotnet, not apache"):
+        script.github_backports(rows, "apache", lines, answers)
+    answers.write_text(json.dumps({"change_id": "d/gone#1", "base": "release/9.0"}) + "\n")
+    with pytest.raises(SystemExit, match="no default branch known"):
+        script.github_backports(rows[2:], "dotnet", lines, answers)

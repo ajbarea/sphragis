@@ -10,8 +10,9 @@ count only backports that keep their Change-Id. One definition, read by `backpor
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import Path
+from typing import Any
 
 from sphragis.corpus.github import GITHUB_ORGS
 from sphragis.corpus.storage import iter_snapshot
@@ -74,6 +75,67 @@ MERGE_UP = {
     ),
 }
 
+#: Release branches as Apache's and .NET's repositories name them, beside `BACKPORT` (registered
+#: decisions, "Added after registration", 2026-12-22): `release/9.0` and `branch-3.1`, `7.0.x`,
+#: `maven-3.9.x`, Airflow's `v2-10-stable`, MSBuild's `vs17.14`, IoTDB's `dev/1.3`, TinkerPop's
+#: `3.7-dev` and Ozone's `ozone-1.4`.
+GITHUB_RELEASE = re.compile(
+    r"^(?:release|branch|stable|support|maintenance|servicing|rel)[-_/](?:[a-z]+-?)?v?\d"
+    r"|^\d+(?:[._]\d+)*[._]x$"
+    r"|^[a-z][\w./-]*-\d+(?:\.\d+)*\.x$"
+    r"|^(?:[\w-]+/)?v\d+-\d+(?:-(?:stable|test))?$"
+    r"|^vs\d+\.\d+$|^dev/\d+\.\d+$|^\d+\.\d+-dev$"
+    r"|^ozone-\d",
+    re.IGNORECASE,
+)
+#: A merge onto a branch as GitHub's repositories title it: git's own titles, .NET's merge-flow
+#: (`from dotnet/merge/release/9.0-to-main`) and a bare `Merge release/9.0 into main`.
+GITHUB_MERGED_FROM = re.compile(
+    r"Merge (?:remote-tracking )?(?:branch(?:es)? )?'(?:origin/|upstream/|apache/)?([\w./-]+)'"
+    r"|from [\w-]+/merge/([\w./-]+?)-to-"
+    r"|^Merge (?!pull request)(?:origin/|upstream/|apache/)?([\w./-]+)(?: |$)",
+    re.IGNORECASE,
+)
+
+
+#: The default branches' commits searched for merges back: the pilot, train and development windows'
+#: months, all before the test window opens.
+MERGED_SINCE, MERGED_UNTIL = "2024-10-01T00:00:00Z", "2025-10-31T23:59:59Z"
+
+#: What a read of the merge-backs depends on. Each read and the artifact made from it record this,
+#: so neither passes for one made under other patterns or dates.
+GITHUB_READING = {
+    "gerrit_pattern": BACKPORT.pattern,
+    "release_pattern": GITHUB_RELEASE.pattern,
+    "merge_pattern": GITHUB_MERGED_FROM.pattern,
+    "merged_since": MERGED_SINCE,
+    "merged_until": MERGED_UNTIL,
+}
+
+
+def release_named(branch: str) -> bool:
+    """Whether a GitHub branch is named for a release."""
+    return bool(BACKPORT.match(branch) or GITHUB_RELEASE.match(branch))
+
+
+def release_merged_back(title: str, default: str) -> str | None:
+    """The release branch a default-branch commit's title says it merged, if it says one."""
+    match = GITHUB_MERGED_FROM.search(title)
+    name = next((group for group in match.groups() if group), "") if match else ""
+    return name if name != default and release_named(name) else None
+
+
+def github_backport(branch: str, line: Mapping[str, Any]) -> bool:
+    """Whether a pull request merged into `branch` is a backport: a release-named branch, not the
+    repository's main line (its default, or the one most of its frozen examples were merged into),
+    in a repository that does not merge its release branches back. `line` is the repository's entry
+    in `github_release_lines.py`'s artifact, or its default branch alone where that holds none."""
+    return (
+        release_named(branch)
+        and branch not in (line["default"], line.get("busiest"))
+        and not line.get("merged_back")
+    )
+
 
 def raw_changes(root: Path, org: str, *, earlier: bool = False) -> Iterator[dict]:
     """Every raw change in an organization's snapshots, month by month; with `earlier`, in the
@@ -108,7 +170,9 @@ def branches_by_change(
     hosts', so every pull request would read as not a backport.
     """
     if org in GITHUB_ORGS:
-        raise SystemExit(f"{org}: the backport rule is defined on Gerrit branches, not GitHub's")
+        raise SystemExit(
+            f"{org}: this rule reads Gerrit branches; a GitHub member's is `github_backport`"
+        )
     return index_changes(root, org, earlier=earlier)[0]
 
 
