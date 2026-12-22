@@ -18,18 +18,20 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 - **Issue #312, the replication members before the fetch (branch `feat/member-pilots`).** Seals,
   the exact near-duplicate filter, the GitHub reading of the capture model. Apache's
-  projection is written, .NET's is refused. Next: on TIGRIS copy the two corpora to
+  projection is written, and .NET's under the rule of 2026-12-22. Next: on TIGRIS copy the two corpora to
   `sphragis-data/corpus-v3/{apache,dotnet}`, then `submit-member.sh <org> pilot` and `planted`,
   then `partition_pilot.py --metric logprob_per_token --replication`, the simulations
   (`partition_sensitivity`, `METRIC=logprob_per_token RUN_TAG=rp1.0 CELLS=1`) and `k_coverage.py`.
+  .NET also needs the null grid at its refused size (`PLANNED_FROM=refused RUNS=<K> NULL_ONLY=1`),
+  given to `k_coverage.py --refused-grid`.
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/corpus/test_split.py
   tests/unit/test_censoring.py tests/unit/experiment/test_neutral.py`.
 
 - **Four steps added after registration, decided 2026-12-22 (branch `docs/four-decisions`).** .NET's
   planned test size, backports on GitHub, deduplicating test examples, reused Change-Ids: registered
-  decisions, "Added after registration", and the research log. Next, each in its own change: the GitHub
-  backport rule and its full repository list, .NET's projection at both sizes, the test-example rules
-  (#314), and the OSF update. Verify: `uv run pytest tests/unit/test_docs_site.py
+  decisions, "Added after registration", and the research log. .NET's size is in the code and its
+  projection artifact (branch `feat/dotnet-test-size`). Next, each in its own change: the GitHub
+  backport rule and its full repository list, the test-example rules (#314), and the OSF update. Verify: `uv run pytest tests/unit/test_docs_site.py
   tests/unit/test_log_tables.py`.
 
 - **Issue #313, the registered H1 sensitivities for Apache and .NET (branch
@@ -188,7 +190,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
-   | .NET: test-size projection | rule decided 2026-12-22: 2,925 changes from the development rate, K also read at 3,445 (registered decisions, "Added after registration"); 📋 the projection artifact, then the simulation after its pilot |
+   | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); 📋 the simulations at both sizes, after its pilot |
    | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
    | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 🔄 pilots queued on TIGRIS 2026-12-22, jobs 1468451 to 1468588, pinned at cace12e; results copied to `sphragis-data-local/github/pilots/` |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |

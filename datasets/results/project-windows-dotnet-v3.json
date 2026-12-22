@@ -16,23 +16,36 @@
     "tolerance": 0.15,
     "reading": "refuse"
   },
-  "test": null,
+  "test": {
+    "months": 12,
+    "fetch": "2027-01",
+    "captured": 0.9884907380074114,
+    "projected_changes": 2925.1407086002387,
+    "rate": "dev"
+  },
   "provenance": {
-    "generated_at": "2026-12-22T13:51:52.530670+00:00",
+    "generated_at": "2026-12-22T20:10:17.028512+00:00",
     "git": {
-      "commit": "c659933b5aac2f27aba0f24770777e41a135110a",
-      "branch": "feat/member-pilots",
-      "uncommitted_code": [
-        "scripts/censoring.py",
-        "sphragis/corpus/dedup.py",
-        "sphragis/experiment/neutral.py"
-      ],
-      "uncommitted_code_sha256": "9f9c7e74947f1dc6b05f0514a0338f02c929c3e378a4e1ad772d40c083bd69e9"
+      "commit": "5886cd69b9c4229d5db8594117e026750824ba97",
+      "branch": "feat/dotnet-test-size"
     },
     "python": "3.14.4",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "packages": {
       "pygments": "2.21.0"
     }
+  },
+  "refused": {
+    "months": 12,
+    "fetch": "2027-01",
+    "captured": 0.9884907380074114,
+    "projected_changes": 3445.5620483072976,
+    "rate": "train"
+  },
+  "dev": {
+    "months": 2,
+    "changes": 385,
+    "captured": 0.7806166719035534,
+    "true_changes_per_month": 246.59990867295198
   }
 }

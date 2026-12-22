@@ -11930,3 +11930,20 @@ page says changes to a registration "should be implemented only to reflect event
 control or include unexpected anomalies", and asks for a written justification. The update therefore
 describes these as gaps found while testing the pipeline, and states all four in its text, since no
 file can be added during an update.
+
+### .NET's planned test size, from the committed rule (2026-12-22)
+
+Issue #312, step 1 of the entry above. `project_windows.py` now sizes a replication member whose
+training rate is refused from its development window's own rate, and keeps the refused rate's size
+beside it. Run on .NET's frozen corpus (`project-windows-dotnet-v3.json`):
+
+| rate | changes a month, uncensored | planned test changes |
+|---|---|---|
+| development, 385 changes over 2 months | 246.6 | 2,925 |
+| training, refused at +17.8% on development | 290.5 | 3,445 |
+
+Such a member's K is accepted only from null simulations at both sizes, the larger K taken, and the
+test read and the replication gate refuse a K or a bound that does not say which sizes it was
+simulated for (`k_coverage.py --refused-grid`, `cells.require_both_sizes`). The bound is simulated at 2,925. The Gerrit
+organizations' K artifacts and gates read as before. No K or bound for .NET exists yet: its pilot
+runs are queued.
