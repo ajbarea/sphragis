@@ -50,8 +50,9 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
   lookups on development, the GitHub backport rule with its fixed repository list
   (`github_release_lines.py`, `backports.github_backport`), and both development listings
   (`sensitivity-ids-{apache,dotnet}-dev.json`). Next: read them beside the development pilots; after
-  the fetch, the same readers on the test window. The layout rule does not read C#, so .NET's
-  layout-only listing is empty by construction. Verify: `uv run pytest tests/unit/test_github_release_lines.py
+  the fetch, the same readers on the test window. The layout rule does not read C#: in
+  the paper .NET's reading without layout-only revisions is marked not informative for C#, never as a
+  check passed (research log, 2026-12-22). Verify: `uv run pytest tests/unit/test_github_release_lines.py
   tests/unit/test_github_merges.py tests/unit/test_sensitivity_ids.py
   tests/unit/corpus/test_backports.py tests/unit/corpus/test_lookup.py`.
 
@@ -208,7 +209,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
    | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 🔄 pilots queued on TIGRIS 2026-12-22, jobs 1468451 to 1468588, pinned at cace12e; results copied to `sphragis-data-local/github/pilots/` |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |
-   | Apache, .NET: the four registered H1 sensitivities | layout ✅; AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; 📋 the readings beside the pilots. `partition_pilot.py` refuses a test read without all four |
+   | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; 📋 the readings beside the pilots. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |

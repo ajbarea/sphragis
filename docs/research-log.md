@@ -12126,8 +12126,35 @@ All four registered sensitivities can now be listed for both members on developm
 | Apache, of 3,699 | 76 | 23 | 56 | 216 |
 | .NET, of 752 | 37 | 9 | 0 | 42 |
 
-.NET's 0 under layout only is not a finding. The registered layout rule does not read C#, the language
-of 483 of .NET's 752 development examples: 14 C# revisions there change whitespace alone and stay in.
-Seven .NET examples, all from `dotnet/roslyn#80568`, count as not searched for an AI trailer: GitHub
-returns 250 of that pull request's 337 commits. They stay in. The readings without the listed examples
-wait for the development pilots.
+.NET's 0 under layout only is not a finding (next entry). Seven .NET examples, all from
+`dotnet/roslyn#80568`, count as not searched for an AI trailer: GitHub returns 250 of that pull
+request's 337 commits. They stay in. The readings without the listed examples wait for the
+development pilots.
+
+### .NET's reading without layout-only revisions says nothing about C# (2026-12-22)
+
+The registered reading without layout-only revisions leaves out the edits a formatter would make. Its
+rule reads a fixed list of languages, and every file outside the list "never is" layout-only
+(registered decisions, "Without layout-only revisions", registered 2026-10-18). C# is outside it.
+
+On .NET's development window that leaves the reading almost nothing to work on:
+
+| .NET development examples | count |
+|---|---|
+| all | 752 |
+| in a language the rule reads | 74 |
+| C# | 483 |
+| C# revisions that change whitespace alone, from 9 changes | 14 |
+| listed as layout-only | 0 |
+
+The 14 stay in, and whether a formatter would have made them is not known. The rule stays as
+registered. This is a limit of it, not a deviation from the plan, and it was found before any test
+data were requested.
+
+In the paper and its tables, .NET's reading without layout-only revisions is marked as not
+informative for C#. It is never shown as a check that .NET passed. Lakens (2024, Collabra:
+Psychology 10(1), doi:10.1525/collabra.117094) asks authors to give the reason for each deviation,
+and to judge what it does to the severity of the test and, where relevant, the validity of the
+inference. The same is done here for a limit. The limit takes nothing from .NET's main reading,
+which does not use the rule. It means that for .NET the study cannot say how much of the contrast
+rests on what a formatter would enforce.
