@@ -12074,3 +12074,60 @@ they reach into the test window. The pilot, training and development windows are
 fetched and read as before, and the pilots queued on TIGRIS read only those. A checkout from before
 this change keeps the old floor, so the test fetch and its reads run from a commit that has this one.
 No test data has been requested or read.
+
+### The checkpoint lookup read for Apache and .NET's development windows (2026-12-22)
+
+Issue #313. The registered lookup asks how much of each target's added code already stood in its
+project when the evaluated checkpoint was uploaded (2024-09-17). It ran on the two replication
+members' development windows, from clones of their GitHub repositories, 48 for .NET and 238 for
+Apache (`backport-lookup-{dotnet,apache}.json`). Every repository could be cloned. The three Gerrit
+organizations' rows are those of 2026-10-20:
+
+| organization, dev window | examples | clean | suspicious | found (η ≥ 0.8) | no eligible line | no reference |
+| --- | --- | --- | --- | --- | --- | --- |
+| Apache | 3,699 | 3,056 | 165 | 216 (5.8%) | 262 | 0 |
+| .NET | 752 | 642 | 22 | 42 (5.6%) | 46 | 0 |
+| OpenStack | 515 | 427 | 28 | 27 (5.2%) | 33 | 0 |
+| Wikimedia | 747 | 629 | 14 | 36 (4.8%) | 68 | 0 |
+| Qt | 809 | 666 | 15 | 33 (4.1%) | 66 | 29 |
+
+16 of Apache's repositories and 1 of .NET's had no commit before the upload, so none of their 304 and
+2 examples could be found: 289 and 1 count as clean, and the rest have no eligible line. Over the
+other examples Apache's share is 6.4% and .NET's stays 5.6%. Code such a repository took over from
+another one is not seen. The members' shares are slightly above the Gerrit organizations'. .NET's 42 come from 38 changes, 23
+of the 42 in `dotnet/runtime` and `dotnet/roslyn`; Apache's 216 come from 177 changes, at most 20 in
+one repository. As registered, these examples stay in the primary estimate, and H1 is read again
+without them. The run's commit, 5108130, was squashed into PR #318; the lookup's code there differs
+from the merged code by one import line. Only the development windows were read.
+
+### The GitHub backport rule in the code, and the members' development listings (2026-12-22)
+
+Issue #313, the second step of "Four steps the registered plan does not settle". The rule is
+`backports.github_backport`. Its fixed list was read again in full from the committed code
+(`github-release-lines-{apache,dotnet}.json`, 551 and 108 repositories): it names the same 28 Apache
+and 11 .NET repositories as the first read, with every default branch unchanged. Each file records the
+date range and the name patterns it was read under, and one read under others is refused.
+
+Examples the rule leaves out of the reading without backports:
+
+| | pilot | training | development |
+|---|---|---|---|
+| Apache | 12 of 3,017 | 146 of 28,988 | 23 of 3,699 |
+| .NET | 3 of 734 | 66 of 6,266 | 9 of 752 |
+
+GitHub no longer returns the pull request of 1 Apache pilot and 21 Apache training examples; they
+stay in and are counted. Every frozen example's repository is on the list.
+
+All four registered sensitivities can now be listed for both members on development
+(`sensitivity-ids-{apache,dotnet}-dev.json`):
+
+| examples listed | AI trailer | backport | layout only | found before the checkpoint |
+|---|---|---|---|---|
+| Apache, of 3,699 | 76 | 23 | 56 | 216 |
+| .NET, of 752 | 37 | 9 | 0 | 42 |
+
+.NET's 0 under layout only is not a finding. The registered layout rule does not read C#, the language
+of 483 of .NET's 752 development examples: 14 C# revisions there change whitespace alone and stay in.
+Seven .NET examples, all from `dotnet/roslyn#80568`, count as not searched for an AI trailer: GitHub
+returns 250 of that pull request's 337 commits. They stay in. The readings without the listed examples
+wait for the development pilots.

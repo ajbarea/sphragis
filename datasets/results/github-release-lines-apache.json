@@ -1,0 +1,3981 @@
+{
+  "org": "apache",
+  "reading": {
+    "gerrit_pattern": "^(?:stable(?:/|-|$)|unmaintained/|bugfix/|release_[\\d.]+$|r/stx|(?:fundraising/)?REL\\d|(?:deploy/)?wmf/|wmf_deploy$|deployment$|\\d+(?:\\.\\d+)+$|lts-\\d|qds[/-]\\d|(?:dunfell|gatesgarth|hardknott|honister|kirkstone|langdale|mickledore|nanbield|scarthgap|styhead|walnascar|whinlatter|wrynose|blacksail|garburn)$)",
+    "release_pattern": "^(?:release|branch|stable|support|maintenance|servicing|rel)[-_/](?:[a-z]+-?)?v?\\d|^\\d+(?:[._]\\d+)*[._]x$|^[a-z][\\w./-]*-\\d+(?:\\.\\d+)*\\.x$|^(?:[\\w-]+/)?v\\d+-\\d+(?:-(?:stable|test))?$|^vs\\d+\\.\\d+$|^dev/\\d+\\.\\d+$|^\\d+\\.\\d+-dev$|^ozone-\\d",
+    "merge_pattern": "Merge (?:remote-tracking )?(?:branch(?:es)? )?'(?:origin/|upstream/|apache/)?([\\w./-]+)'|from [\\w-]+/merge/([\\w./-]+?)-to-|^Merge (?!pull request)(?:origin/|upstream/|apache/)?([\\w./-]+)(?: |$)",
+    "merged_since": "2024-10-01T00:00:00Z",
+    "merged_until": "2025-10-31T23:59:59Z"
+  },
+  "merge_back": [
+    "apache/accumulo",
+    "apache/accumulo-testing",
+    "apache/answer",
+    "apache/brpc",
+    "apache/cloudstack",
+    "apache/cloudstack-documentation",
+    "apache/felix-dev",
+    "apache/fesod",
+    "apache/fineract",
+    "apache/grails-core",
+    "apache/grails-data-mapping",
+    "apache/grails-doc",
+    "apache/grails-forge",
+    "apache/grails-geb",
+    "apache/grails-gradle-plugin",
+    "apache/grails-gradle-publish",
+    "apache/grails-profiles",
+    "apache/grails-spring-security",
+    "apache/grails-views",
+    "apache/guacamole-client",
+    "apache/guacamole-manual",
+    "apache/guacamole-server",
+    "apache/logging-log4j-transform",
+    "apache/logging-log4j2",
+    "apache/shardingsphere",
+    "apache/struts",
+    "apache/thrift",
+    "apache/tinkerpop"
+  ],
+  "repositories": {
+    "apache/accumulo": {
+      "default": "main",
+      "merged_back": {
+        "2.1": 18
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 107
+    },
+    "apache/accumulo-access": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 12,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/accumulo-proxy": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 39,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/accumulo-testing": {
+      "default": "main",
+      "merged_back": {
+        "2.0": 1,
+        "2.1": 5,
+        "3.1": 2
+      },
+      "titles_read": 38,
+      "busiest": "2.1",
+      "examples_on_release_names": 1
+    },
+    "apache/accumulo-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 37,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/activemq": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 243,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/activemq-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 113,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/age": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 18,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/airavata": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 454,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/airavata-custos": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 44,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/airavata-data-catalog": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 3,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/airflow": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 7967,
+      "busiest": null,
+      "examples_on_release_names": 14
+    },
+    "apache/airflow-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 147,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/airflow-site-archive": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 117,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ambari": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 145,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/amoro": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 280,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/amoro-site": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 46,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/answer": {
+      "default": "main",
+      "merged_back": {
+        "release/1.6.0": 1,
+        "release/1.7.0": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/answer-plugins": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 103,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/answer-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 93,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ant": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 48,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/apisix": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 300,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/apisix-dashboard": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 54,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/apisix-helm-chart": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 35,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/apisix-ingress-controller": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 155,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/apisix-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 116,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/aries": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 614,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/aries-antora-site": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/aries-typedevent": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 25,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1392,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-adbc": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 939,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-cookbook": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-dotnet": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 446,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-experiments": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 10,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-go": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 271,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-java": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1744,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-js": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 551,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-nanoarrow": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 114,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-rs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1085,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-rs-object-store": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 144,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 129,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/arrow-swift": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 93,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/artemis": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 775,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/artemis-console": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 165,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/asyncband": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 85,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/atlas": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 183,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/attic": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 220,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/auron": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 572,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/avro": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 280,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/avro-rs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 286,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/axis-axis2-java-core": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 480,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/beam": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2766,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/beam-starter-typescript": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/bifromq": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 206,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/bigtop": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 89,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/bigtop-manager": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 184,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/bookkeeper": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 96,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/brpc": {
+      "default": "master",
+      "merged_back": {
+        "1.14.1": 1,
+        "1.15": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/buildstream": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 238,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/buildstream-plugins": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 53,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/burr": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 180,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/bval": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 41,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/calcite": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 503,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/calcite-avatica": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 46,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/camel": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 4732,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/camel-k": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 436,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/camel-karaf": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 66,
+      "busiest": "camel-karaf-4.8.x",
+      "examples_on_release_names": 2
+    },
+    "apache/camel-quarkus": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 933,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/camel-quarkus-examples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 158,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/camel-spring-boot": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 599,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/camel-spring-boot-examples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 54,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/camel-upgrade-recipes": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 69,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/camel-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 309,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/carbondata": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 9,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 28,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-jcasbin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 21,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-jcasbin-hibernate-adapter": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 3,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-jcasbin-java-cli": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 16,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-jcasbin-postgres-watcher": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-jcasbin-string-adapter": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-node-casbin-expression-eval": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 10,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-pycasbin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 38,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-python-cli": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 12,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-redis-adapter": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-rust-redis-watcher": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 7,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-rust-string-adapter": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 7,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-ucon": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 5,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/casbin-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 43,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 1240,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-accord": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 134,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-analytics": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 56,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-builds": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 30,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-dtest": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-easy-stress": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 25,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-gocql-driver": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 61,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-java-driver": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 53,
+      "busiest": "4.x",
+      "examples_on_release_names": 40
+    },
+    "apache/cassandra-nodejs-driver": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 12,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-python-driver": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 19,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-sidecar": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 132,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cassandra-website": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 45,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cayenne": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 52,
+      "busiest": "STABLE-4.2",
+      "examples_on_release_names": 1
+    },
+    "apache/celeborn-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/celix": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 112,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudberry": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2423,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudberry-backup": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 46,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudberry-devops-release": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 19,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudberry-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 132,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudstack": {
+      "default": "main",
+      "merged_back": {
+        "4.19": 1,
+        "4.20": 4
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 74
+    },
+    "apache/cloudstack-cloudmonkey": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudstack-csbench": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudstack-documentation": {
+      "default": "main",
+      "merged_back": {
+        "4.20": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 5
+    },
+    "apache/cloudstack-go": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 45,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudstack-terraform-provider": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 98,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cloudstack-www": {
+      "default": "staging-site",
+      "merged_back": {},
+      "titles_read": 140,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/comdev-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 101,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-cli": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 320,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-collections": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 397,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-compress": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 960,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-configuration": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 277,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-csv": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 410,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-daemon": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 173,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-dbutils": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 174,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-fileupload": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 238,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-geometry": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 218,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-io": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 733,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-jxpath": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 408,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-lang": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 827,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-net": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 436,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-parent": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 475,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-text": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 308,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-validator": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 389,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/commons-vfs": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 330,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-android": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 69,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-common": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 23,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-docs": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 66,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-fetch": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 17,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-plugin-camera": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 21,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-plugin-file": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 13,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-plugin-media-capture": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 14,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cordova-serve": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/couchdb": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 426,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/couchdb-admin": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/couchdb-glazier": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 13,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/couchdb-ibrowse": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/couchdb-rebar": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/couchdb-www": {
+      "default": "asf-site",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/creadur-rat": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 929,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/curator": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 38,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/cxf": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 725,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/daffodil": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 207,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/daffodil-infrastructure": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 17,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/daffodil-sbt": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 40,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/daffodil-schema.g8": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 4,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/daffodil-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 51,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/daffodil-vscode": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 190,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datafusion": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2824,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datafusion-ballista": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 167,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datafusion-comet": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 778,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datafusion-python": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 155,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datafusion-ray": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 42,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datafusion-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 60,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datafusion-sqlparser-rs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 406,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datasketches-bigquery": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 180,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datasketches-cpp": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 55,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datasketches-go": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 125,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datasketches-java": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 257,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/datasketches-memory": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 139,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/datasketches-python": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 14,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datasketches-spark": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 101,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/datasketches-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 138,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/db-jdo": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 11,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/devlake": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 138,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dolphinscheduler": {
+      "default": "dev",
+      "merged_back": {},
+      "titles_read": 236,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/doris": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 6066,
+      "busiest": null,
+      "examples_on_release_names": 14
+    },
+    "apache/doris-flink-connector": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 58,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/doris-kafka-connector": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 31,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/doris-mcp-server": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 61,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/doris-operator": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 291,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/doris-spark-connector": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 65,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/doris-thirdparty": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 10,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/doris-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1425,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/drill": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 47,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/druid": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 925,
+      "busiest": null,
+      "examples_on_release_names": 3
+    },
+    "apache/dubbo": {
+      "default": "3.3",
+      "merged_back": {},
+      "titles_read": 483,
+      "busiest": "3.3",
+      "examples_on_release_names": 30
+    },
+    "apache/dubbo-admin": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 13,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dubbo-getty": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 7,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dubbo-go": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 152,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dubbo-go-hessian2": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 18,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dubbo-go-pixiu": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 72,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dubbo-go-pixiu-samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 143,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dubbo-go-samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 103,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/dubbo-hessian-lite": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 21,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/echarts": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 596,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/echarts-doc": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 190,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/echarts-handbook": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 74,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/eventmesh": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 46,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/felix-dev": {
+      "default": "master",
+      "merged_back": {
+        "maintenance/FELIX-6774-IT-demonstrating-the-issue": 1
+      },
+      "titles_read": 200,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/fesod": {
+      "default": "main",
+      "merged_back": {
+        "feature-1.x": 1
+      },
+      "titles_read": 247,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/fineract": {
+      "default": "develop",
+      "merged_back": {
+        "release/1.13.0": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1268,
+      "busiest": null,
+      "examples_on_release_names": 12
+    },
+    "apache/flink-agents": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 193,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-cdc": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 322,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/flink-connector-aws": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 22,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-connector-cassandra": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 17,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-connector-elasticsearch": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 9,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-connector-http": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 133,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-connector-jdbc": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 14,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-connector-kafka": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 73,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-connector-kudu": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-connector-mongodb": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 11,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-docker": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 14,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-kubernetes-operator": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 131,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/flink-web": {
+      "default": "asf-site",
+      "merged_back": {},
+      "titles_read": 113,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/fluss": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 871,
+      "busiest": null,
+      "examples_on_release_names": 3
+    },
+    "apache/fluss-rust": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 16,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/fory": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 530,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/fory-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 237,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/geaflow": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 114,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/geaflow-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 12,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/geode": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 48,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/gluten": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1784,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/gobblin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 80,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/grails-core": {
+      "default": "8.0.x",
+      "merged_back": {
+        "7.0.x": 11,
+        "7.1.x": 2
+      },
+      "titles_read": 100,
+      "busiest": "7.0.x",
+      "examples_on_release_names": 341
+    },
+    "apache/grails-data-hibernate6": {
+      "default": "9.0.x",
+      "merged_back": {},
+      "titles_read": 82,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/grails-data-mapping": {
+      "default": "9.0.x",
+      "merged_back": {
+        "5.0.x": 2
+      },
+      "titles_read": 400,
+      "busiest": "9.0.x",
+      "examples_on_release_names": 31
+    },
+    "apache/grails-doc": {
+      "default": "7.0.x",
+      "merged_back": {
+        "4.0.x": 3,
+        "6.1.x": 1,
+        "6.2.x": 3
+      },
+      "titles_read": 200,
+      "busiest": "7.0.x",
+      "examples_on_release_names": 28
+    },
+    "apache/grails-forge": {
+      "default": "7.0.x",
+      "merged_back": {
+        "6.0.x": 1,
+        "6.1.x": 1,
+        "6.2.x": 1
+      },
+      "titles_read": 400,
+      "busiest": "7.0.x",
+      "examples_on_release_names": 44
+    },
+    "apache/grails-forge-ui": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 40,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/grails-geb": {
+      "default": "5.0.x",
+      "merged_back": {
+        "4.1.x": 1,
+        "4.2.x": 7
+      },
+      "titles_read": 100,
+      "busiest": "5.0.x",
+      "examples_on_release_names": 57
+    },
+    "apache/grails-github-actions": {
+      "default": "asf",
+      "merged_back": {},
+      "titles_read": 121,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/grails-gradle-plugin": {
+      "default": "7.0.x",
+      "merged_back": {
+        "6.2.x": 1
+      },
+      "titles_read": 100,
+      "busiest": "7.0.x",
+      "examples_on_release_names": 47
+    },
+    "apache/grails-gradle-publish": {
+      "default": "main",
+      "merged_back": {
+        "7.0.x": 2
+      },
+      "titles_read": 67,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/grails-profiles": {
+      "default": "7.0.x",
+      "merged_back": {
+        "6.0.x": 10,
+        "9.0.x": 1
+      },
+      "titles_read": 300,
+      "busiest": "7.0.x",
+      "examples_on_release_names": 9
+    },
+    "apache/grails-quartz": {
+      "default": "4.0.x",
+      "merged_back": {},
+      "titles_read": 120,
+      "busiest": "4.0.x",
+      "examples_on_release_names": 5
+    },
+    "apache/grails-redis": {
+      "default": "5.0.x",
+      "merged_back": {},
+      "titles_read": 150,
+      "busiest": "5.0.x",
+      "examples_on_release_names": 2
+    },
+    "apache/grails-spring-security": {
+      "default": "7.0.x",
+      "merged_back": {
+        "5.0.x": 1
+      },
+      "titles_read": 400,
+      "busiest": "7.0.x",
+      "examples_on_release_names": 18
+    },
+    "apache/grails-static-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 284,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/grails-views": {
+      "default": "7.0.x",
+      "merged_back": {
+        "4.0.x": 1
+      },
+      "titles_read": 200,
+      "busiest": "4.0.x",
+      "examples_on_release_names": 13
+    },
+    "apache/grails-wrapper": {
+      "default": "7.0.x",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": "7.0.x",
+      "examples_on_release_names": 2
+    },
+    "apache/gravitino": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1399,
+      "busiest": null,
+      "examples_on_release_names": 3
+    },
+    "apache/gravitino-playground": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 36,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/gravitino-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 84,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/griffin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 0,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/groovy": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 831,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/groovy-geb": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 241,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/groovy-website": {
+      "default": "asf-site",
+      "merged_back": {},
+      "titles_read": 281,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/guacamole-client": {
+      "default": "main",
+      "merged_back": {
+        "1.6.0": 11
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/guacamole-manual": {
+      "default": "main",
+      "merged_back": {
+        "1.6.0": 7
+      },
+      "titles_read": 78,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/guacamole-server": {
+      "default": "main",
+      "merged_back": {
+        "1.6.0": 7,
+        "1.6.1": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hadoop": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 582,
+      "busiest": null,
+      "examples_on_release_names": 6
+    },
+    "apache/hamilton": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 185,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hbase": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 450,
+      "busiest": null,
+      "examples_on_release_names": 5
+    },
+    "apache/hbase-operator-tools": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 10,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hbase-thirdparty": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 31,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/helix": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 77,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hertzbeat": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 621,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hive": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 491,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hive-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 81,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hop": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1197,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/horaedb": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 58,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/horaedb-docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/httpcomponents-client": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 194,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/httpcomponents-core": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 171,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/httpcomponents-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 31,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hudi": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1039,
+      "busiest": null,
+      "examples_on_release_names": 12
+    },
+    "apache/hudi-rs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 140,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hugegraph": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 115,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hugegraph-ai": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 126,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hugegraph-doc": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 33,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/hugegraph-toolchain": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 21,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iceberg": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1608,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/iceberg-cpp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 206,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iceberg-go": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 296,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iceberg-python": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 855,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iceberg-rust": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 608,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iggy": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 395,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iggy-setup": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ignite": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 612,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ignite-3": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2135,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ignite-extensions": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 121,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-baremaps": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 44,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-graphar": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 68,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-kie": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 769,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-kie-docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2204,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/incubator-kie-examples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 72,
+      "busiest": null,
+      "examples_on_release_names": 6
+    },
+    "apache/incubator-kie-kogito-apps": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 120,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-kie-kogito-docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 41,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/incubator-kie-kogito-runtimes": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 271,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-kie-kogito-serverless-operator": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 17,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-kie-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 440,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-kie-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 62,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-pegasus": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 105,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-pegasus-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-resilientdb": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 48,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-seata": {
+      "default": "2.x",
+      "merged_back": {},
+      "titles_read": 303,
+      "busiest": "2.x",
+      "examples_on_release_names": 53
+    },
+    "apache/incubator-seata-go": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 65,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-seata-website": {
+      "default": "docusaurus",
+      "merged_back": {},
+      "titles_read": 114,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-toree": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 22,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/incubator-xtable": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 86,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-abc": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 27,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-actions": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 482,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-asfpy": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 50,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-asfquart": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 36,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-asfyaml": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 299,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-gha-notifier": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 6,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-selfserve-portal": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 27,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/infrastructure-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 215,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/inlong": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 362,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/inlong-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 52,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iotdb": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1840,
+      "busiest": null,
+      "examples_on_release_names": 6
+    },
+    "apache/iotdb-client-go": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iotdb-docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 465,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/iotdb-extras": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 59,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/jackrabbit": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 85,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/jackrabbit-filevault": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 74,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/jackrabbit-oak": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 1008,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/james-jdkim": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 33,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/james-jspf": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 23,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/james-mime4j": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/james-project": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1187,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/jena": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 843,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/jena-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 35,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/jmeter": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 158,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/jspwiki": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 89,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/kafka": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 2671,
+      "busiest": null,
+      "examples_on_release_names": 19
+    },
+    "apache/kafka-site": {
+      "default": "markdown",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/knox": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 135,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/kvrocks": {
+      "default": "unstable",
+      "merged_back": {},
+      "titles_read": 362,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/kvrocks-controller": {
+      "default": "unstable",
+      "merged_back": {},
+      "titles_read": 95,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/kvrocks-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 82,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/kylin": {
+      "default": "kylin5",
+      "merged_back": {},
+      "titles_read": 111,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/kyuubi-docker": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/kyuubi-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 16,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/linkis": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 67,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/logging-log4cxx": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 134,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/logging-log4j-samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 181,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/logging-log4j-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 25,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/logging-log4j-transform": {
+      "default": "main",
+      "merged_back": {
+        "0.2.0": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/logging-log4j2": {
+      "default": "2.x",
+      "merged_back": {
+        "2.24.x": 2
+      },
+      "titles_read": 300,
+      "busiest": "2.x",
+      "examples_on_release_names": 39
+    },
+    "apache/logging-log4net": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 180,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/logging-parent": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 192,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/lucene": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1066,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/lucene-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 67,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/lucenenet": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 169,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/lucenenet-codeanalysis-dev": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/mahout": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 177,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 808,
+      "busiest": null,
+      "examples_on_release_names": 13
+    },
+    "apache/maven-apache-resources": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 16,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-archetype": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 83,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-archiver": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 35,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-build-cache-extension": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 64,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-changes-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 101,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-checkstyle-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 31,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-clean-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 35,
+      "busiest": "maven-clean-plugin-3.x",
+      "examples_on_release_names": 7
+    },
+    "apache/maven-compiler-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 35,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/maven-dependency-analyzer": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 32,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-dependency-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 140,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-deploy-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 17,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-doxia": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 54,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-doxia-book-renderer": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 7,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-doxia-converter": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 18,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-ear-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 46,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-enforcer": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 74,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-fluido-skin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 32,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-gh-actions-shared": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 28,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-gpg-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 27,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-invoker-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 51,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-jar-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 25,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-javadoc-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 109,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-jlink-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 62,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-parent": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 177,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-plugin-testing": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 49,
+      "busiest": "maven-plugin-testing-3.x",
+      "examples_on_release_names": 1
+    },
+    "apache/maven-pmd-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 75,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-project-info-reports-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-remote-resources-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 28,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-reporting-impl": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 29,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-resolver": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 255,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-resolver-ant-tasks": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-scm": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 81,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-scm-publish-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 26,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-site": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 399,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-site-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 28,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/maven-surefire": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 92,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/mina-sshd": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 193,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/myfaces": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 154,
+      "busiest": "4.1.x",
+      "examples_on_release_names": 2
+    },
+    "apache/myfaces-tobago": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 622,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/mynewt-blinky": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 6,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/mynewt-core": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 260,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/mynewt-mcumgr": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 14,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/mynewt-newt": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 27,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/mynewt-nimble": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 248,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/netbeans": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1132,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/netbeans-antora-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 22,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/netbeans-antora-tutorials": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 11,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/netbeans-antora-wiki": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 9,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/netbeans-mavenutils-nbm-maven-plugin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 137,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/netbeans-native-installers": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/netbeans-nbpackage": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 57,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/nifi": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1029,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/nifi-api": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 33,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/nifi-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 46,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/nutch": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 76,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/nuttx": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 4350,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/nuttx-apps": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 731,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/nuttx-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 16,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ofbiz-framework": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 245,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/opendal": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 880,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/openjpa": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 69,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/opennlp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 188,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/opennlp-addons": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 67,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/opennlp-sandbox": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 191,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/openserverless-operator": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 144,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/openserverless-streamer": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 41,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/otava": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 57,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ozone": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1649,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/ozone-docker": {
+      "default": "latest",
+      "merged_back": {},
+      "titles_read": 16,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ozone-docker-runner": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 21,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ozone-site": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/paimon": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 1758,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/paimon-python": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 32,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/paimon-trino": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 13,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/parquet-format": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 48,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/parquet-java": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 144,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/parquet-site": {
+      "default": "production",
+      "merged_back": {},
+      "titles_read": 39,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/parquet-testing": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 19,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pekko": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 499,
+      "busiest": null,
+      "examples_on_release_names": 4
+    },
+    "apache/pekko-connectors": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 385,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pekko-grpc": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 131,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pekko-http": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 179,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/pekko-management": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 198,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pekko-persistence-jdbc": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 112,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pekko-persistence-r2dbc": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 90,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pekko-samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pekko-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 38,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/phoenix": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 217,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/phoenix-connectors": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/phoenix-queryserver": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 19,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/phoenix-thirdparty": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 7,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pinot": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2045,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/poi": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 445,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/polaris": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1797,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/polaris-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 32,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pouchdb": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 73,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 812,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-adapters": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-client-cpp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 40,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-client-go": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 89,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-client-node": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 22,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-client-reactive": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-dotpulsar": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 123,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-helm-chart": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 89,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-java-contrib": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 7,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/pulsar-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 315,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ranger": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 310,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/ratis": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 115,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/reqsign": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 101,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/rocketmq": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 306,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/rocketmq-apis": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 13,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/rocketmq-clients": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 71,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/rocketmq-flink": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/rocketmq-spring": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 23,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/samza": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 8,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/santuario-xml-security-java": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 133,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sdap-nexus": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 44,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/seatunnel": {
+      "default": "dev",
+      "merged_back": {},
+      "titles_read": 833,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/seatunnel-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 3,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/seatunnel-web": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 57,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/seatunnel-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 43,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/security-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 58,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sedona": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 514,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sedona-db": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 359,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sedona-spatialbench": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 86,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sedona-testing": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 11,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/servicecomb-docs": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 5,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/servicecomb-java-chassis": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 258,
+      "busiest": null,
+      "examples_on_release_names": 15
+    },
+    "apache/servicecomb-service-center": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 0,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/shardingsphere": {
+      "default": "master",
+      "merged_back": {
+        "5.5.1": 1
+      },
+      "titles_read": 3200,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/shardingsphere-elasticjob": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 18,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/shenyu": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 313,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/shenyu-client-golang": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 3,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/shenyu-website": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 46,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/shiro": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 680,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 282,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-banyandb": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 254,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-booster-ui": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 88,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-cli": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 29,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-data-collect-protocol": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-go": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 23,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-java": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 48,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-mcp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 17,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-python": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-query-protocol": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 15,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-rover": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 48,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-satellite": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 49,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/skywalking-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 64,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 25,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-api": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 32,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-auth-core": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 14,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-auth-oauth-client": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 88,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-connection-timeout-agent": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 23,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-discovery-standalone": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 5,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-engine": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 43,
+      "busiest": null,
+      "examples_on_release_names": 3
+    },
+    "apache/sling-org-apache-sling-event": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 23,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-graphql-core": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 12,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-i18n": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 10,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-jcr-packageinit": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 7,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-models-impl": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-org-apache-sling-resourceresolver": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 96,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/sling-site": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 216,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/solr": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 817,
+      "busiest": null,
+      "examples_on_release_names": 4
+    },
+    "apache/solr-operator": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 26,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/solr-sandbox": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 14,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/solr-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 50,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/spark": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 3568,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/spark-docker": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 22,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/spark-website": {
+      "default": "asf-site",
+      "merged_back": {},
+      "titles_read": 79,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/steve": {
+      "default": "trunk",
+      "merged_back": {},
+      "titles_read": 184,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/storm": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 324,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/stormcrawler": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 303,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/streampark": {
+      "default": "dev",
+      "merged_back": {},
+      "titles_read": 76,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/streampipes": {
+      "default": "dev",
+      "merged_back": {},
+      "titles_read": 339,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/struts": {
+      "default": "main",
+      "merged_back": {
+        "release/struts-7-0-x": 1
+      },
+      "titles_read": 400,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/superset": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 2024,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/syncope": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 481,
+      "busiest": "3_0_X",
+      "examples_on_release_names": 20
+    },
+    "apache/teaclave-trustzone-sdk": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 127,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/teaclave-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 44,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/texera": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 653,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/tez": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 53,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/thrift": {
+      "default": "master",
+      "merged_back": {
+        "0.22.0": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/tinkerpop": {
+      "default": "master",
+      "merged_back": {
+        "3.7-dev": 6,
+        "3.8-dev": 32
+      },
+      "titles_read": 100,
+      "busiest": "3.8-dev",
+      "examples_on_release_names": 104
+    },
+    "apache/tomcat": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1242,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "apache/tomee": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 583,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/tomee-quartz-shade": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 24,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/tooling-docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 218,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/trafficserver": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 532,
+      "busiest": null,
+      "examples_on_release_names": 5
+    },
+    "apache/tsfile": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 231,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/tvm": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 615,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/tvm-ffi": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 285,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/uniffle": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 270,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/uniffle-website": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 19,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/unomi": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 42,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/velocity-engine": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 12,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/wayang": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 483,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/wicket": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 307,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "apache/www-site": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 253,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/xerces-j": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 34,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/yunikorn-release": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 12,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/zeppelin": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 178,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/zeppelin-site": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 47,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "apache/zookeeper": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 81,
+      "busiest": null,
+      "examples_on_release_names": 0
+    }
+  },
+  "provenance": {
+    "generated_at": "2026-12-22T21:10:31.617255+00:00",
+    "git": {
+      "commit": "d98802c1d7e3763bd3240bee2e7dcff0991eaa87",
+      "branch": "feat/github-backports"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

@@ -1,0 +1,826 @@
+{
+  "org": "dotnet",
+  "reading": {
+    "gerrit_pattern": "^(?:stable(?:/|-|$)|unmaintained/|bugfix/|release_[\\d.]+$|r/stx|(?:fundraising/)?REL\\d|(?:deploy/)?wmf/|wmf_deploy$|deployment$|\\d+(?:\\.\\d+)+$|lts-\\d|qds[/-]\\d|(?:dunfell|gatesgarth|hardknott|honister|kirkstone|langdale|mickledore|nanbield|scarthgap|styhead|walnascar|whinlatter|wrynose|blacksail|garburn)$)",
+    "release_pattern": "^(?:release|branch|stable|support|maintenance|servicing|rel)[-_/](?:[a-z]+-?)?v?\\d|^\\d+(?:[._]\\d+)*[._]x$|^[a-z][\\w./-]*-\\d+(?:\\.\\d+)*\\.x$|^(?:[\\w-]+/)?v\\d+-\\d+(?:-(?:stable|test))?$|^vs\\d+\\.\\d+$|^dev/\\d+\\.\\d+$|^\\d+\\.\\d+-dev$|^ozone-\\d",
+    "merge_pattern": "Merge (?:remote-tracking )?(?:branch(?:es)? )?'(?:origin/|upstream/|apache/)?([\\w./-]+)'|from [\\w-]+/merge/([\\w./-]+?)-to-|^Merge (?!pull request)(?:origin/|upstream/|apache/)?([\\w./-]+)(?: |$)",
+    "merged_since": "2024-10-01T00:00:00Z",
+    "merged_until": "2025-10-31T23:59:59Z"
+  },
+  "merge_back": [
+    "dotnet/aspnetcore",
+    "dotnet/command-line-api",
+    "dotnet/dotnet-docker",
+    "dotnet/efcore",
+    "dotnet/extensions",
+    "dotnet/fsharp",
+    "dotnet/maui",
+    "dotnet/msbuild",
+    "dotnet/roslyn",
+    "dotnet/sdk",
+    "dotnet/workload-versions"
+  ],
+  "repositories": {
+    "dotnet/AspNetCore.Docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1339,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/BenchmarkDotNet": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 114,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/ClangSharp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 135,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/EntityFramework.Docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 183,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/HttpRepl": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 16,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/Kerberos.NET": {
+      "default": "develop",
+      "merged_back": {},
+      "titles_read": 80,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/LLVMSharp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 73,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/MQTTnet": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 42,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/Nerdbank.GitVersioning": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 450,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/NuGet.BuildTasks": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 93,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/Open-XML-SDK": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 59,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/ResXResourceManager": {
+      "default": "master",
+      "merged_back": {},
+      "titles_read": 97,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/Scaffolding": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 254,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "dotnet/Silk.NET": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 38,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/SqlClient": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 435,
+      "busiest": null,
+      "examples_on_release_names": 8
+    },
+    "dotnet/TorchSharp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 109,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/ai-samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 31,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/android": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 751,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/android-libraries": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 436,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/android-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 19,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/apisof.net": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 91,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/arcade": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 758,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/arcade-services": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 814,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/aspnet-api-versioning": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 3,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/aspnetcore": {
+      "default": "main",
+      "merged_back": {
+        "release/10.0": 3,
+        "release/10.0-rc2": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 8
+    },
+    "dotnet/blazor-samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 191,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/cli-lab": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 97,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/command-line-api": {
+      "default": "main",
+      "merged_back": {
+        "release/10.0": 2
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 4
+    },
+    "dotnet/core": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 217,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/crank": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 72,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/csharplang": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 767,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/csharpstandard": {
+      "default": "draft-v8",
+      "merged_back": {},
+      "titles_read": 249,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/deployment-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 96,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/designs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 47,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dev-proxy": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 272,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/diagnostics": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 512,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dnceng": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 276,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dnceng-shared": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 22,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/docfx": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 385,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/docker-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 266,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 3999,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/docs-aspire": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1922,
+      "busiest": null,
+      "examples_on_release_names": 34
+    },
+    "dotnet/docs-desktop": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 99,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/docs-maui": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 264,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/docs-mobile": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 20,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/docs-tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 127,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dotnet": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 4617,
+      "busiest": null,
+      "examples_on_release_names": 7
+    },
+    "dotnet/dotnet-api-docs": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 488,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dotnet-buildtools-prereqs-docker": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 238,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dotnet-docker": {
+      "default": "main",
+      "merged_back": {
+        "release/2025-09B": 1,
+        "release/2025-10B": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dotnet-monitor": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 791,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/dotnet-operator-sdk": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 151,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/eShop": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 91,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/eShopSupport": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 18,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/ef6tools": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 18,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/efcore": {
+      "default": "main",
+      "merged_back": {
+        "release/10.0": 11,
+        "release/8.0": 2,
+        "release/9.0": 6
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 13
+    },
+    "dotnet/extensions": {
+      "default": "main",
+      "merged_back": {
+        "release/9.9": 1
+      },
+      "titles_read": 200,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/fsharp": {
+      "default": "main",
+      "merged_back": {
+        "release/dev17.14": 7
+      },
+      "titles_read": 400,
+      "busiest": null,
+      "examples_on_release_names": 2
+    },
+    "dotnet/hotreload-utils": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 103,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/install-scripts": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 71,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/interactive": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 220,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/iot": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 58,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/issue-labeler": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 43,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/java-interop": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 79,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/jitutils": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 18,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/machinelearning": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 112,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/macios": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 2325,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/maintenance-packages": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 83,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/maui": {
+      "default": "main",
+      "merged_back": {
+        "release/9.0.1xx": 1
+      },
+      "titles_read": 2400,
+      "busiest": null,
+      "examples_on_release_names": 3
+    },
+    "dotnet/maui-samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 402,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/msbuild": {
+      "default": "main",
+      "merged_back": {
+        "vs17.10": 2,
+        "vs17.11": 2,
+        "vs17.12": 2,
+        "vs17.14": 2,
+        "vs17.8": 1,
+        "vs18.0": 3
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 11
+    },
+    "dotnet/orleans": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 247,
+      "busiest": null,
+      "examples_on_release_names": 18
+    },
+    "dotnet/performance": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 397,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/project-system": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 552,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/razor": {
+      "default": "archive",
+      "merged_back": {},
+      "titles_read": 0,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/reactive": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 21,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/roslyn": {
+      "default": "main",
+      "merged_back": {
+        "17.15": 1
+      },
+      "titles_read": 6100,
+      "busiest": null,
+      "examples_on_release_names": 30
+    },
+    "dotnet/roslyn-analyzers": {
+      "default": "archive",
+      "merged_back": {},
+      "titles_read": 1,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/roslynator": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 74,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/runtime": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 4864,
+      "busiest": null,
+      "examples_on_release_names": 6
+    },
+    "dotnet/runtime-assets": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 73,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/runtimelab": {
+      "default": "docs",
+      "merged_back": {},
+      "titles_read": 3,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/samples": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 66,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/scenario-tests": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 112,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/sdk": {
+      "default": "main",
+      "merged_back": {
+        "release/10.0.1xx": 4,
+        "release/10.0.2xx": 8,
+        "release/9.0.1xx": 1
+      },
+      "titles_read": 100,
+      "busiest": null,
+      "examples_on_release_names": 87
+    },
+    "dotnet/sign": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 95,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/signalr-client-swift": {
+      "default": "dev",
+      "merged_back": {},
+      "titles_read": 96,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/source-build": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 19,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/source-build-assets": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 314,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/source-build-externals": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 99,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/source-indexer": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 22,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/sourcelink": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 166,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/spark": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 17,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/symreader": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 37,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/symreader-portable": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 39,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/systemweb-adapters": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 48,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/test-templates": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 74,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/vblang": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 4,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/vscode-csharp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1557,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/vscode-dotnet-runtime": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 315,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/wcf": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 158,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/windowsdesktop": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 400,
+      "busiest": "release/10.0",
+      "examples_on_release_names": 7
+    },
+    "dotnet/winforms": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 1126,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "dotnet/workload-versions": {
+      "default": "main",
+      "merged_back": {
+        "release/8.0.4xx": 2
+      },
+      "titles_read": 300,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/wpf": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 613,
+      "busiest": null,
+      "examples_on_release_names": 1
+    },
+    "dotnet/xcsync": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 72,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/xharness": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 82,
+      "busiest": null,
+      "examples_on_release_names": 0
+    },
+    "dotnet/yarp": {
+      "default": "main",
+      "merged_back": {},
+      "titles_read": 123,
+      "busiest": null,
+      "examples_on_release_names": 0
+    }
+  },
+  "provenance": {
+    "generated_at": "2026-12-22T20:31:30.932374+00:00",
+    "git": {
+      "commit": "d98802c1d7e3763bd3240bee2e7dcff0991eaa87",
+      "branch": "feat/github-backports"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

@@ -41,16 +41,19 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
   deduplicating test examples and reused Change-Ids, decided 2026-12-22 (PR #319); relation chains for
   test changes, proposed 2026-12-22 and decided by filing the OSF update (branch
   `feat/314-frozen-windows-join`): registered decisions, "Added after registration", and the research
-  log. .NET's size is in the code (PR #320). Next: the GitHub backport rule and its repository list
-  (branch `feat/github-backports`), and the OSF update. Verify: `uv run pytest
+  log. All five are in the code (PRs #320, #322 and branch `feat/github-backports`). Next: the OSF
+  update. Verify: `uv run pytest
   tests/unit/test_docs_site.py tests/unit/test_log_tables.py`.
 
 - **Issue #313, the registered H1 sensitivities for Apache and .NET (branch
-  `feat/github-sensitivities`).** Done: the AI-trailer reading (`github_merges.py`, one definition for
-  merge, squash and rebase), clone sources for the checkpoint lookup, and the refusal of the backport
-  rule on GitHub. Next: the two checkpoint lookups on development, and the GitHub backport rule,
-  decided 2026-12-22 and not yet in the code. Verify: `uv run pytest tests/unit/test_github_merges.py
-  tests/unit/test_sensitivity_ids.py tests/unit/test_backport_share.py tests/unit/corpus/test_lookup.py`.
+  `feat/github-backports`).** Done: the AI-trailer reading (`github_merges.py`), both checkpoint
+  lookups on development, the GitHub backport rule with its fixed repository list
+  (`github_release_lines.py`, `backports.github_backport`), and both development listings
+  (`sensitivity-ids-{apache,dotnet}-dev.json`). Next: read them beside the development pilots; after
+  the fetch, the same readers on the test window. The layout rule does not read C#, so .NET's
+  layout-only listing is empty by construction. Verify: `uv run pytest tests/unit/test_github_release_lines.py
+  tests/unit/test_github_merges.py tests/unit/test_sensitivity_ids.py
+  tests/unit/corpus/test_backports.py tests/unit/corpus/test_lookup.py`.
 
 - **Issue #302, readers and the git route follow the seal: done, PR #315 merged (795a88b).**
   `corpus/windowed.py` decides what a reader sees; `EVAL_WINDOW=test` runs the partition chain on the
@@ -205,7 +208,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
    | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 🔄 pilots queued on TIGRIS 2026-12-22, jobs 1468451 to 1468588, pinned at cace12e; results copied to `sphragis-data-local/github/pilots/` |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |
-   | Apache, .NET: the four registered H1 sensitivities | layout ✅; AI trailers ✅ read for the earlier windows; checkpoint lookup 🔄 .NET's development window read, Apache's running; backports: rule decided 2026-12-22 and every held repository read, ❌ the code and the list's artifact not merged. `partition_pilot.py` refuses a test read without all four |
+   | Apache, .NET: the four registered H1 sensitivities | layout ✅; AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; 📋 the readings beside the pilots. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |
