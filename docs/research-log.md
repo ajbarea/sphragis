@@ -11947,3 +11947,96 @@ test read and the replication gate refuse a K or a bound that does not say which
 simulated for (`k_coverage.py --refused-grid`, `cells.require_both_sizes`). The bound is simulated at 2,925. The Gerrit
 organizations' K artifacts and gates read as before. No K or bound for .NET exists yet: its pilot
 runs are queued.
+
+### The test fetch joins the frozen windows without moving them (2026-12-22)
+
+Issue #314, the open items of "The loader asks the seal" (2026-12-22). The code still rebuilt the
+earlier windows from every month held, so a later fetch could have changed them.
+
+- **Late changes join no window: a clarification, dated before any test data was read.** It reads two
+  registered sentences: "A change open at collection is missing", and "Freeze by digest every pre-test
+  window, admissible split and foreign pool". The test fetch also returns changes created before
+  2025-11-01 that settled after collection. They stay missing from the earlier windows, which stay the
+  frozen files that K, the bounds and the splits rest on. This closes that entry's first open item.
+  Once a corpus holds a month of that fetch, its pilot, training and
+  development windows are read from the frozen split files (`corpus/frozen.py`), checked against the
+  manifest and, row by row, against the refined text. The late changes stay in the raw snapshots and
+  are counted in the fetch record (`created_before_test_window`). The scripts that report on the
+  earlier windows read only the months from before that fetch, their raw changes included.
+- **A half cut after the fetch is not deduplicated again.** It holds what the organization's
+  deduplication kept. Judged again beside test examples, its share of boilerplate moved: with the
+  boundary at 2025-04-01, an Apache half lost one frozen example on 2 of 3 partition seeds tried. A
+  planted half is cut from the months before the fetch alone, since no planted run reads the test
+  window.
+- **Test changes get a chain file of their own.** This changes a registered step and is no
+  clarification: the next entry records it. `relation_chains.py --test-window` builds their
+  chains by the registered rule, over every merged change then held. A test read takes both files:
+  the frozen one must match what K and the bound were drawn from, the new one is what it resamples,
+  and the report records both digests.
+
+**Still open:** `freeze` writes the windows before the test window only, so the test window has no
+digest of its own yet and no row in the dataset funnel, which reads the manifest.
+
+**The two rules on test examples.** Both were decided on 2026-12-22 (registered decisions, "Added
+after registration"). Each is one function.
+
+1. *Deduplication* (`dedup_against_frozen`): a test example that copies a frozen one, or an earlier
+   test one, is left out, and so is one the registered boilerplate rule removes when judged beside
+   the frozen ones. No frozen example is ever removed.
+2. *A reused Change-Id* (`leave_out_reused_change_ids`): when a test-window change reuses a
+   Change-Id already in a frozen window, the test-window copy joins neither window and is counted.
+   The frozen change is unchanged.
+
+**What they do on the frozen windows, development standing in for test.**
+
+| | later examples | left out by deduplication | left out by Change-Id | frozen examples moved |
+|---|---|---|---|---|
+| OpenStack | 564 | 49 | 0 | 0 |
+| Wikimedia | 768 | 21 | 0 | 0 |
+| Qt | 865 | 55 | 1 | 0 |
+| Apache | 3,816 | 117 | 0 | 0 |
+| .NET | 789 | 37 | 0 | 0 |
+
+In all five the join returns exactly the development split that was frozen. The other choice for the
+first rule, one more pass over everything, leaves out the same examples; with the boundary moved to
+2025-04-01, which about doubles the corpus as the test window will, it moves one example of Apache's
+17,694 and none elsewhere. No sealed data was read.
+
+### Relation chains for test changes: a second chain file, a fifth step for the OSF update (2026-12-22)
+
+`# research(2026-12)`. Issue #314, the second open item of "The loader asks the seal". It was first
+taken for a clarification. Read against the registered text it is not one. The registered decisions,
+at the commit the registration pins (f0a17f0), say that the read, its K and its bounds "all three
+draw the same chains, which each records by a digest". The code there refuses a test read whose chain
+file differs from the one K and the bounds were made from. That file covers the pilot, training and
+development windows, so no Gerrit test read could run as written.
+
+**Who decides, and when.** The change was proposed on 2026-12-22, after the author had decided the
+four steps of "Four steps the registered plan does not settle". The author has not decided it. It is
+the fifth item of the same OSF update, and the author decides it by filing that update. No test data
+is fetched before the update is filed, so nothing is read under this step before then.
+
+**The step.** Test changes get a second chain file, built by the registered definition (2026-10-21)
+over every merged change held after the fetch. The first file is unchanged and must still match K and
+the bounds. The read resamples the second file, and its report records both digests.
+
+**What was set aside.** One file rebuilt with the test changes in it would change its digest, so K and
+the bounds would be made again after the fetch. Rebuilding it without the digest check would remove a
+registered guard. A second file that joined test changes only to each other would change the
+registered definition of a chain.
+
+**What to expect, with the development window standing in for test** (`relation-chains-<org>.json`
+and the frozen splits):
+
+| | changes | chains | chains that also reach an earlier window | changes per chain, development | changes per chain, training |
+|---|---|---|---|---|---|
+| OpenStack | 214 | 211 | 2 | 1.01 | 1.05 |
+| Wikimedia | 448 | 441 | 1 | 1.02 | 1.02 |
+| Qt | 409 | 368 | 9 | 1.11 | 1.16 |
+
+**Weak points.** The simulations behind K and the bounds plan by the training window's chains. Power
+falls as cluster sizes vary more (Lauer, Kleinman and Reich 2015, doi:10.1371/journal.pone.0119074,
+on cluster-randomized trials), so longer or more uneven chains in the test window could leave K or the
+smallest detectable effect too small. Development's chains are no longer on average than training's,
+which is reassuring but is two months. No published source was found for a study that fixes its
+number of runs on one set of chains and reads another.

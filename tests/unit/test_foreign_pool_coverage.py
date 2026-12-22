@@ -82,6 +82,7 @@ def _stop_rule_run(tmp_path: Path, monkeypatch, name: str, cache: type = dict) -
     }
     for module in (cover, holdout):
         monkeypatch.setattr(module, "refined_examples", lambda root, org: list(rows[org]))
+    monkeypatch.setattr(cover, "earlier_examples", lambda root, org: list(rows[org]))
     monkeypatch.setattr(cover, "_DEDUPED", cache())
     monkeypatch.setattr(cover, "_CLEARED", cache())
     need = {

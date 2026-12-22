@@ -29,7 +29,7 @@ from pathlib import Path
 
 from sphragis.corpus.load import sealed_reason
 from sphragis.corpus.storage import read_snapshot_record, refused_snapshot, snapshot_path
-from sphragis.corpus.windows import WINDOWS
+from sphragis.corpus.windows import TEST_WINDOW_START, WINDOWS
 from sphragis.provenance import provenance_header
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -150,14 +150,17 @@ KEPT_UNCHECKED = (
 )
 
 
-def merged_changes(root: Path, org: str) -> tuple[int, list[str]]:
-    """Merged changes in the months the build read (those with a drops record), and the months.
+def merged_changes(root: Path, org: str, *, through_test: bool = False) -> tuple[int, list[str]]:
+    """Merged changes in the months the build read (those with a drops record), and the months:
+    those before the test window, unless the manifest counts it (`through_test`).
 
     Each count is the row count the snapshot's record holds, read once `refused_snapshot` has
     passed the snapshot as a finished write.
     """
     months = sorted(
-        p.name.removesuffix(".drops.json") for p in (root / org / "examples").glob("*.drops.json")
+        p.name.removesuffix(".drops.json")
+        for p in (root / org / "examples").glob("*.drops.json")
+        if through_test or p.name[:7] < TEST_WINDOW_START[:7]
     )
     if not months:
         raise ValueError(f"{org} has no built month under {root}")
@@ -212,7 +215,7 @@ def funnel(root: Path, org: str) -> dict:
         counted = (*COUNTED, "test")
     if unplaced := unplaced_drops(stats):
         raise ValueError(f"{org}'s build counts {unplaced}, which no funnel row reads")
-    changes, months = merged_changes(root, org)
+    changes, months = merged_changes(root, org, through_test="test" in counted)
     label, section, key = KEPT_UNCHECKED
     return {
         "manifest_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),

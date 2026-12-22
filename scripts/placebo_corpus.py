@@ -33,8 +33,16 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from sphragis.corpus.frozen import read_kept
 from sphragis.corpus.halves import assign, project_counts
-from sphragis.corpus.load import built_dir, mark_derived, refined_dir, refined_month_files
+from sphragis.corpus.load import (
+    built_dir,
+    in_test_window,
+    mark_derived,
+    refined_dir,
+    refined_month_files,
+)
+from sphragis.corpus.windows import TEST_WINDOW_START, WINDOWS
 from sphragis.experiment.planted import PLANT_CONVENTIONS, ROW_CONVENTIONS, plant
 from sphragis.provenance import provenance_header
 
@@ -98,27 +106,35 @@ def main() -> None:
         month.name: [json.loads(line) for line in month.read_text().splitlines() if line]
         for month in months
     }
+    fetched = {month for month in rows_by_month if month[:7] >= TEST_WINDOW_START[:7]}
+    if not args.dedup_org and (
+        fetched or any(in_test_window(r) for rows in rows_by_month.values() for r in rows)
+    ):
+        raise SystemExit(
+            f"{args.org} holds months of the test fetch: halve it with --dedup-org, so the earlier "
+            "windows stay as they were frozen"
+        )
     dedup_removed: dict[str, int] | None = None
     if args.dedup_org:
         # Once over the organization, so no pair of duplicates can land in different halves and
-        # survive in both: each half's own dedup in the runner then removes nothing, and every
-        # partition is scored on the same examples.
-        from sphragis.corpus.pipeline import run_dedup
-
-        # Tagged by position, not by example id: dedup copies rows, and an id is not unique
-        # across cherry-picks until dedup itself has settled it.
+        # survive in both, and every partition is scored on the same examples. A half that holds
+        # the test window is not deduplicated again (`frozen.read_kept`).
+        # By position, not by example id: an id is not unique across cherry-picks until dedup
+        # itself has settled it.
         flat = [(month, row) for month, rows in rows_by_month.items() for row in rows]
-        kept, dedup_removed = run_dedup([dict(row, _position=i) for i, (_, row) in enumerate(flat)])
-        survivors = {row["_position"] for row in kept}
+        held = read_kept(args.root, args.org)
+        dedup_removed, survivors = held.removed, set(held.positions)
         rows_by_month = {month: [] for month in rows_by_month}
         for i, (month, row) in enumerate(flat):
             if i in survivors:
                 rows_by_month[month].append(row)
+    if args.plant is not None:
+        # A planted run is never read on the test window. Without its months a planted half is the
+        # one it was before the fetch, deduplicated again after its text is rewritten.
+        rows_by_month = {m: rows for m, rows in rows_by_month.items() if m not in fetched}
     # The split balances the window the adapters train on, because that is the budget a side
     # could be advantaged by. Every other window follows the same project assignment, so no
     # window is balanced twice and the evaluation sets are whatever the assignment gives.
-    from sphragis.corpus.windows import WINDOWS
-
     train_counts = project_counts(
         (row for rows in rows_by_month.values() for row in rows), WINDOWS[args.train_window]
     )

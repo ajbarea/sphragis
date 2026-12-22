@@ -10,6 +10,10 @@ authored patch set, and is otherwise counted as unknown. Per window, the example
 in a chain of two or more changes, the chain sizes, and the map from each example's Change-Id to
 its chain, which the bootstrap reads as its cluster.
 
+The file over the pilot, training and development windows is frozen: K and the bounds record its
+digest. `--test-window` writes a second file for the test window's changes alone, by the same rule
+over every merged change the corpus then holds, once the seal is open.
+
     uv run --no-sync --no-active python scripts/relation_chains.py \\
         --root ~/ajsoftworks/sphragis-data-local/reference --org openstack \\
         --clones ~/ajsoftworks/sphragis-data-local/lookup/clones \\
@@ -28,6 +32,7 @@ from typing import Any
 
 from sphragis.corpus import chains, lookup
 from sphragis.corpus.storage import read_snapshot
+from sphragis.corpus.windows import TEST_WINDOW_START
 from sphragis.provenance import provenance_header
 
 WINDOWS_READ = ["pilot", "train", "dev"]
@@ -38,6 +43,11 @@ parser.add_argument("--org", required=True)
 parser.add_argument("--clones", type=Path, required=True, help="the backport lookup's clones")
 parser.add_argument("--lookup", type=Path, required=True, help="backport_lookup.py's artifact")
 parser.add_argument("--parents", type=Path, required=True, help="fetch_parents.py's output")
+parser.add_argument(
+    "--test-window",
+    action="store_true",
+    help="the chains of the test window's changes, in a file beside the frozen one",
+)
 parser.add_argument("--out", type=Path, required=True)
 
 
@@ -46,7 +56,15 @@ def main() -> None:
     found = json.loads(args.lookup.read_text())
     if found.get("org") != args.org:
         raise SystemExit(f"{args.lookup} is not {args.org}'s lookup")
-    rows = lookup.read_windows(args.root, args.org, WINDOWS_READ)
+    if args.test_window and args.out.exists():
+        raise SystemExit(f"{args.out} exists: the test window's chains go in a file of their own")
+    months = [path.name[:7] for path in (args.root / args.org / "raw").glob("*.ndjson.gz")]
+    if not args.test_window and max(months, default="") >= TEST_WINDOW_START[:7]:
+        raise SystemExit(
+            f"{args.org} holds months from the test fetch, whose changes would join old chains: "
+            "the frozen chain file is not rebuilt, and --test-window writes the test window's"
+        )
+    rows = lookup.read_windows(args.root, args.org, ["test"] if args.test_window else WINDOWS_READ)
     projects = sorted({row["project"] for held in rows.values() for row in held})
     every = chains.merged(
         row

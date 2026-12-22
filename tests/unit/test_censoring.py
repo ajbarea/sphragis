@@ -52,3 +52,17 @@ def test_a_gerrit_row_settles_at_its_last_update_and_is_counted_once(tmp_path: P
     _snapshots(tmp_path, {"2025-01": [held], "2025-02": [again]})
     end = censoring.month_index("2025-03-01")
     assert censoring.observations("o", end, root=tmp_path) == [(2, 3)]
+
+
+def test_a_month_of_the_test_fetch_moves_no_reading(tmp_path: Path) -> None:
+    """The windows were cut from what was collected before it, and are sized by that alone."""
+    _snapshots(tmp_path, {"2025-10": [_row(1, "2025-09", github={})]})
+    end = censoring.month_index("2025-10")
+    before = censoring.observations("o", end, root=tmp_path)
+    _snapshots(tmp_path, {"2025-12": [_row(2, "2025-09", github={})]})
+    assert censoring.observations("o", end, root=tmp_path) == before == [(1, 1)]
+    examples = tmp_path / "o" / "examples"
+    examples.mkdir()
+    for month in ("2025-10", "2025-12"):
+        (examples / f"{month}.jsonl").write_text("")
+    assert censoring.last_collected("o", tmp_path) == "2025-10"

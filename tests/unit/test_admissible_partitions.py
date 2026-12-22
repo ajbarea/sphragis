@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from sphragis.corpus.frozen import Kept
+
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
     "admissible_partitions", ROOT / "scripts" / "admissible_partitions.py"
@@ -35,8 +37,7 @@ class _Serial:
 
 
 def _main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, qualifying: set[int], *flags: str):
-    monkeypatch.setattr(ap, "refined_examples", lambda root, org: [])
-    monkeypatch.setattr(ap, "run_dedup", lambda rows: ([], {"exact": 0}))
+    monkeypatch.setattr(ap, "read_kept", lambda root, org: Kept([], [], [], {"exact": 0}))
     monkeypatch.setattr(ap, "organization_train", lambda rows, windows: [])
     monkeypatch.setattr(ap, "excluded_projects", lambda rows, window: [])
     monkeypatch.setattr(ap, "provenance_header", lambda: {})

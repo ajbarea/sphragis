@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -95,3 +96,25 @@ def test_concentration_credits_every_reviewer_of_an_item() -> None:
 
 def test_concentration_without_any_reviewer_is_none() -> None:
     assert script.concentration([set(), set()]) is None
+
+
+def test_a_reviewer_the_test_fetch_lists_joins_no_earlier_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sphragis.corpus.storage import write_snapshot
+
+    def change(name: str, reviewer: str) -> dict:
+        people = {"1": {"account": {"_account_id": reviewer}}}
+        return {"project": name, "change_id": name, "owner": {}, "attention_set": people}
+
+    write_snapshot(tmp_path, "o", "2025-09", [change("p", "r1"), change("q", "r2")], record={})
+    write_snapshot(tmp_path, "o", "2025-12", [change("q", "r1")], record={})
+    train, dev = _row("p", "p") | {"created": "2025-01-10"}, _row("q", "q")
+    other = _row("q", "t") | {"created": "2025-01-10"}
+    monkeypatch.setattr(script, "earlier_examples", lambda root, org: [train, other])
+    monkeypatch.setattr(script, "read_split", lambda *a: ({"train": [train], "dev": [dev]}, 2, {}))
+    monkeypatch.setattr(sys, "argv", ["x", "--root", f"o={tmp_path}", "--out", str(tmp_path / "r")])
+    script.main()
+    read = json.loads((tmp_path / "r").read_text())["orgs"]["o"]
+    assert read["dev_examples_with_reviewers"] == 1
+    assert read["dev_examples_sharing_a_sibling_reviewer"] == 0

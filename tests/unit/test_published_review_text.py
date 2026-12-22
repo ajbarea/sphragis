@@ -597,7 +597,9 @@ PRODUCED = {
         "foreign_pool": {"pool_sha256": SHA, "pool_examples": 3},
         "training": {"foreign-chromium-for-qt-a-s1": {"adapter_sha256": SHA}},
     },
-    "scripts/partition_pilot.py": {"cluster_unit": {"unit": "chain", "sha256": SHA, "chains": 3}},
+    "scripts/partition_pilot.py": {
+        "cluster_unit": {"unit": "chain", "sha256": SHA, "test_sha256": SHA, "chains": 3}
+    },
     "scripts/foreign_pool_coverage.py": {
         "pool": {"examples": 3, "digest": SHA},
         "stop_rule": {"pool": {"examples": 2}, "digest": SHA},

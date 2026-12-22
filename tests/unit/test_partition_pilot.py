@@ -163,6 +163,16 @@ def _chains(tmp_path: Path, org: str) -> list[str]:
     return ["--chains", str(path)]
 
 
+def _test_chains(tmp_path: Path, org: str, windows: tuple[str, ...] = ("test",)) -> list[str]:
+    """The test window's own chain artifact, its first two changes in one chain."""
+    path = tmp_path / "test-chains.json"
+    chains = {f"c{i}": f"chain-c{max(i, 1)}" for i in range(2 * N)}
+    counts = {"clusters_by_change": 2 * N, "clusters_by_chain": 2 * N - 1}
+    held = {"org": org, "change_chain": chains, "windows": dict.fromkeys(windows, counts)}
+    path.write_text(json.dumps(held))
+    return ["--test-chains", str(path)]
+
+
 def _by_chain(path: Path, chains: str) -> None:
     """Mark an artifact as made under relation chains, as a chain simulation writes it."""
     artifact = json.loads(path.read_text())
@@ -651,9 +661,51 @@ def _gerrit_test_argv(
         "--sensitivity",
         str(sensitivity),
         *chains,
+        *_test_chains(tmp_path, "openstack"),
         *extra,
     ]
     return [*_registered_metric(argv), "--out", str(tmp_path / "o.json")]
+
+
+def test_a_test_read_draws_the_test_chains_and_records_both_digests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _gerrit_test_argv(tmp_path)
+    _main(monkeypatch, argv)
+    recorded = json.loads((tmp_path / "o.json").read_text())["cluster_unit"]
+    frozen, test = (argv[argv.index(name) + 1] for name in ("--chains", "--test-chains"))
+    assert recorded["sha256"] == _chain_unit(frozen)["sha256"]
+    assert recorded["test_sha256"] == chains_sha256(json.loads(Path(test).read_text()), "test")
+    assert (recorded["changes"], recorded["chains"]) == (2 * N, 2 * N - 1)
+
+
+def test_a_test_read_by_chain_needs_the_test_windows_own_chains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _gerrit_test_argv(tmp_path)
+    at = argv.index("--test-chains")
+    with pytest.raises(SystemExit, match="--test-chains goes with --chains"):
+        _main(monkeypatch, [*argv[:at], *argv[at + 2 :]])
+    _test_chains(tmp_path, "openstack", ("test", "train"))
+    with pytest.raises(SystemExit, match="not test"):
+        _main(monkeypatch, argv)
+
+
+def test_the_test_windows_chains_do_not_stand_in_for_the_frozen_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), "--chains", _test_chains(tmp_path, "openstack")[1]]
+    with pytest.raises(SystemExit, match="has no training chains"):
+        _main(monkeypatch, [*argv, "--out", str(tmp_path / "o.json")])
+
+
+def test_a_development_read_takes_no_test_chains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), *_chains(tmp_path, "openstack")]
+    argv += _test_chains(tmp_path, "openstack")
+    with pytest.raises(SystemExit, match="--test-chains goes with --chains"):
+        _main(monkeypatch, [*argv, "--out", str(tmp_path / "o.json")])
 
 
 def test_a_chain_test_read_takes_the_k_artifact_k_coverage_writes(
@@ -1542,6 +1594,7 @@ def _h2_test_argv(tmp_path: Path) -> list[str]:
         "--sensitivity",
         str(sensitivity),
         *chains,
+        *_test_chains(tmp_path, "qt"),
         "--hypothesis",
         "H2",
         "--foreign-source",

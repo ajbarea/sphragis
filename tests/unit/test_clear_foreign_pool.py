@@ -147,6 +147,7 @@ def test_the_written_pool_is_the_one_the_coverage_stop_rule_read(
     cover = sys.modules["foreign_pool_coverage"]
     for module in (cover, clear, holdout):
         monkeypatch.setattr(module, "refined_examples", refined)
+    monkeypatch.setattr(cover, "earlier_examples", refined)
     monkeypatch.setattr(holdout, "run_dedup", lambda pool: (list(pool), {}))
     need = {
         "need": {"in_language": {"examples": 1}, "other": {"examples": 1}},

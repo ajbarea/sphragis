@@ -145,3 +145,11 @@ def test_a_mode_counter_reads_zero_when_absent_and_its_count_when_written(tmp_pa
         40,
         12,
     )
+
+
+def test_a_month_of_the_test_fetch_counts_only_with_the_test_window(tmp_path: Path) -> None:
+    root = _corpus(tmp_path)
+    write_snapshot(root, "acme", "2025-12", [{"n": 1}] * 7, record={})
+    (root / "acme" / "examples" / "2025-12.drops.json").write_text("{}")
+    assert funnel.funnel(root, "acme")["merged_changes"] == 5
+    assert funnel.merged_changes(root, "acme", through_test=True)[0] == 12

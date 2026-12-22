@@ -29,8 +29,7 @@ from typing import Any
 
 from sphragis.corpus.load import (
     derived_sources,
-    in_test_window,
-    refined_examples,
+    earlier_examples,
     training_file_rows,
     write_derived_file,
 )
@@ -76,8 +75,7 @@ def main() -> None:
     sources: list[tuple[Path, str]] | None
     if args.org:
         # A planted corpus is trained on, so the test window stays out of it, its seal open or not.
-        held = refined_examples(args.root, args.org)
-        rows, sources = [r for r in held if not in_test_window(r)], [(args.root, args.org)]
+        rows, sources = earlier_examples(args.root, args.org), [(args.root, args.org)]
     else:
         rows = training_file_rows(args.examples, legacy=args.legacy_corpus)
         sources = None if args.legacy_corpus else derived_sources(args.examples)

@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 
 from sphragis.corpus.halves import assign, project_counts
-from sphragis.corpus.load import in_test_window, refined_examples
+from sphragis.corpus.load import earlier_examples
 from sphragis.corpus.pipeline import run_dedup, run_split
 from sphragis.corpus.windows import WINDOWS
 from sphragis.experiment.neutral import closest_training_match
@@ -37,7 +37,7 @@ parser.add_argument("--out", type=Path, default=None)
 
 def windows_by_half(root: Path, org: str) -> dict[str, dict[str, list[dict]]]:
     """Train and dev windows for each placebo half of one organization."""
-    rows = [row for row in refined_examples(root, org) if not in_test_window(row)]
+    rows = earlier_examples(root, org)
     if not rows:
         raise SystemExit(f"{org}: no refined examples under {root / org}")
     # The assignment is the placebo's own: counted on the built rows before dedup, exactly as

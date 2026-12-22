@@ -72,12 +72,12 @@ def main() -> None:
     report: dict = {"backport_branches": BACKPORT.pattern, "orgs": {}}
     for spec in args.root:
         org, root = spec.split("=", 1)
-        branches = branches_by_change(Path(root), org)
+        branches = branches_by_change(Path(root), org, earlier=True)
         try:
             windows, _, _ = read_split(Path(root), org)
         except ValueError as error:
             raise SystemExit(str(error)) from error
-        found = merge_up_projects(Path(root), org)
+        found = merge_up_projects(Path(root), org, earlier=True)
         merge_up = registered_merge_up(org, found)
         report["orgs"][org] = {
             **bounds(windows, branches, merge_up),

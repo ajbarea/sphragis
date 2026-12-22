@@ -430,7 +430,7 @@ def test_a_chain_pool_takes_each_chains_one_project(tmp_path: Path, monkeypatch)
         {"change_id": "I2", "project": "p"},
         {"change_id": "I3", "project": "q"},
     ]
-    monkeypatch.setattr(module, "refined_examples", lambda corpus, org: rows)
+    monkeypatch.setattr(module, "earlier_examples", lambda corpus, org: rows)
     from sphragis.measure.stats import Cluster
 
     clusters = [Cluster("chain-1", (1.0,), (0.0,)), Cluster("chain-3", (1.0,), (0.0,))]
@@ -724,3 +724,28 @@ def test_the_sbatch_names_the_refused_rates_size(env: dict, expected: str | None
     env = {"PATH": "/usr/bin:/bin", **env}
     run = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
     assert (run.stdout.strip() or None) == expected
+
+
+def test_a_scored_change_the_organizations_dedup_removes_keeps_its_project(
+    tmp_path: Path,
+) -> None:
+    """Halves deduplicated apart score both copies of a pair that straddles them."""
+    from sphragis.corpus.load import refined_dir, write_build_record, write_source_record
+    from sphragis.corpus.pipeline import run_dedup
+    from sphragis.measure.stats import Cluster
+
+    row = {"path": "f.py", "org": "o", "comments": ["c"], "before": "a b c", "after": "a b d"}
+    rows = [
+        {**row, "id": f"o:{c}:f:1", "change_id": c, "project": p, "created": f"2025-01-{d} 00"}
+        for c, p, d in (("I1", "p", 10), ("I2", "q", 11))
+    ]
+    assert len(run_dedup(rows)[0]) == 1
+    built = tmp_path / "o" / "examples" / "2025-01.jsonl"
+    refined = refined_dir(tmp_path, "o") / built.name
+    for path in (built, refined):
+        path.parent.mkdir(parents=True)
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    write_build_record(built, None, complete=True)
+    write_source_record(tmp_path, "o", built, refined)
+    pool = _module().with_projects([Cluster("I2", (1.0,), (0.0,))], tmp_path, "o")
+    assert [project for _, project in pool] == ["q"]

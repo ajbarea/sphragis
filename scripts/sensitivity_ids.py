@@ -122,8 +122,11 @@ def main() -> None:
         raise SystemExit(str(error)) from error
     lookup = json.loads(args.lookup.read_text())
     ai = flagged_changes(trailers, args.org)
-    branches, merged = index_changes(args.root, args.org)
-    merge_up = registered_merge_up(args.org, merge_up_projects(args.root, args.org))
+    earlier = args.window != "test"
+    branches, merged = index_changes(args.root, args.org, earlier=earlier)
+    merge_up = registered_merge_up(
+        args.org, merge_up_projects(args.root, args.org, earlier=earlier)
+    )
     # The searches are bounded by merge date and windows by creation date, so an example whose
     # change merged on or after the search bound, or never, was never searched: counted, so the
     # AI-assisted reading states what it could not see.

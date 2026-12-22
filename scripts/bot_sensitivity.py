@@ -50,7 +50,7 @@ def automated_ids(corpus: Path, orgs: list[str]) -> set[str]:
     if missing:
         raise SystemExit(f"no built examples for {missing} under {corpus}")
     for org in sorted(sources):
-        for row in built_examples(corpus, org):
+        for row in built_examples(corpus, org, late=False):
             comments = row.get("comments") or []
             if comments and all(matched_bot(c) is not None for c in comments):
                 found.add(row["id"])

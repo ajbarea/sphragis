@@ -57,10 +57,10 @@ from pathlib import Path
 from statistics import fmean, stdev
 
 from sphragis.corpus.chains import chain_map, chains_sha256, relabel
+from sphragis.corpus.frozen import read_kept
 from sphragis.corpus.halves import assign, organization_train, project_counts, split_criteria
 from sphragis.corpus.halves import halves as build_halves
-from sphragis.corpus.load import refined_examples
-from sphragis.corpus.pipeline import run_dedup
+from sphragis.corpus.load import earlier_examples
 from sphragis.corpus.windows import WINDOWS
 from sphragis.experiment.across import one_sided_p
 from sphragis.experiment.cells import (
@@ -226,7 +226,9 @@ def with_projects(
 ) -> Pool:
     """Each cluster with its change's, or chain's, project, which must be exactly one."""
     project_of: dict[str, set[str]] = defaultdict(set)
-    for row in refined_examples(corpus, org):
+    # Not deduplicated: a pilot whose halves were deduplicated apart scored changes the
+    # organization's own deduplication removes.
+    for row in earlier_examples(corpus, org):
         key = row["change_id"] if chain_of is None else chain_of.get(row["change_id"])
         if key is not None:
             project_of[key].add(row["project"])
@@ -270,7 +272,7 @@ def partition_pool(
     counts, and `split_criteria` read at the fixed size against the reference's ceiling
     (`organization_train`: after the organization's dedup a half's own removes nothing).
     """
-    rows = run_dedup(refined_examples(corpus, org))[0]
+    rows = read_kept(corpus, org).rows
     train = organization_train(rows, WINDOWS)
     ref = json.loads(reference.read_text())["halves"]
     counts = dict(project_counts(rows, WINDOWS["train"]))

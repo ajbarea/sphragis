@@ -151,7 +151,9 @@ def organization_train(
     Each dedup stage removes a row on a condition a subset of the rows can only weaken (an exact
     copy, a near-duplicate pair, a repeat count), so once the organization is deduplicated a
     half's own dedup removes nothing; and windows are assigned by date, not by half. One split
-    therefore serves every seed.
+    therefore serves every seed. The repeat count is held to a share of the rows, so a half that is
+    small beside its boilerplate could lose some; none has over the earlier windows, and a half
+    that holds the test window is not deduplicated again (`frozen.read_kept`).
     """
     from sphragis.corpus.pipeline import run_split
 

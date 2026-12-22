@@ -20,9 +20,8 @@ import json
 import math
 from pathlib import Path
 
+from sphragis.corpus.frozen import read_kept
 from sphragis.corpus.halves import halves, organization_train
-from sphragis.corpus.load import refined_examples
-from sphragis.corpus.pipeline import run_dedup
 from sphragis.corpus.windows import WINDOWS
 from sphragis.provenance import provenance_header
 
@@ -40,7 +39,7 @@ parser.add_argument("--out", type=Path, required=True)
 
 def main() -> None:
     args = parser.parse_args()
-    rows, _ = run_dedup(refined_examples(args.root, args.org))
+    rows = read_kept(args.root, args.org).rows
     train = organization_train(rows, WINDOWS)
     smaller = []
     for seed in range(1, args.splits + 1):
