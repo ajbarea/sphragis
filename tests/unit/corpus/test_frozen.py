@@ -25,7 +25,7 @@ from sphragis.corpus.pipeline import freeze_windows, run_dedup, run_split, windo
 from sphragis.corpus.windowed import read_split
 from sphragis.corpus.windows import WINDOWS
 
-OPENED = {"osf_update_at": "2026-12-19"}
+OPENED = {"osf_update_at": split.SEAL_OPENERS["osf_update_at"]}
 Row = dict[str, Any]
 
 

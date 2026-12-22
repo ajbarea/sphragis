@@ -34,7 +34,7 @@ from sphragis.experiment.holdout import window_split
 
 SCRIPTS = Path(__file__).resolve().parents[3] / "scripts"
 DAYS = {"pilot": "2024-10-10", "train": "2025-01-10", "dev": "2025-09-10", "test": "2025-12-10"}
-OPENED = {"osf_update_at": "2026-12-19"}
+OPENED = {"osf_update_at": split.SEAL_OPENERS["osf_update_at"]}
 
 
 def _text(windows: tuple[str, ...]) -> str:
@@ -95,7 +95,13 @@ def on(monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.mark.parametrize(
-    ("seal", "day"), [(None, "2027-02-01"), (OPENED, "2027-01-31"), ({}, "2027-02-01")]
+    ("seal", "day"),
+    [
+        (None, "2027-02-01"),
+        (OPENED, "2027-01-31"),
+        ({}, "2027-02-01"),
+        ({"osf_update_at": "2026-12-19"}, "2027-02-01"),  # the first OSF update
+    ],
 )
 def test_a_closed_seal_refuses_a_corpus_holding_the_window_to_every_reader(
     tmp_path: Path, on, seal: dict | None, day: str

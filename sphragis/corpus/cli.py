@@ -899,7 +899,7 @@ def refuse_if_sealed(root: Path, org: str, month: str) -> None:
     """Exit before any request if `month` could return test-window content while sealed.
 
     The test window is fetched only once its seal opens (`split.seal_refusal`: in-principle
-    acceptance or a filed OSF update, and never before the registered fetch horizon); fetch
+    acceptance or the second OSF update, and never before the registered fetch horizon); fetch
     timestamps are the evidence that collection followed both.
 
     Every month from the window's start onward is refused, not only the months inside it.

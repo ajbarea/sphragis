@@ -70,12 +70,13 @@ def seal(definition: Mapping[str, Any]) -> dict[str, Any]:
 
 
 # What can open the seal, one field per route, each holding the date `YYYY-MM-DD` it happened:
-# in-principle acceptance of the registered report, or the OSF update, filed on the registration
-# before any fetch, that moved the trigger to the registered fetch horizon (research log,
-# 2026-12-08). Neither opens it before `fetch_horizon()`. Each maps to the earliest date it can
-# truly hold: acceptance follows the Stage 1 submission, the update follows the registration,
-# so a slipped year or a placeholder date opens nothing.
-SEAL_OPENERS = {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-03"}
+# in-principle acceptance of the registered report, or the second OSF update, filed on the
+# registration before any fetch, that adds five steps to the plan (registered decisions,
+# "Added after registration"). Neither opens it before `fetch_horizon()`. Each maps to
+# the earliest date it can truly hold: acceptance follows the Stage 1 submission, and the second
+# update cannot predate the day its text was written. So a slipped year, a placeholder date or the
+# date of the first update, 2026-12-19, opens nothing (research log, 2026-12-22).
+SEAL_OPENERS = {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-22"}
 
 _ISO_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 

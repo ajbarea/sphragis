@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,8 @@ from sphragis.corpus.split import (
 from sphragis.corpus.windows import WINDOWS, fetch_horizon
 from sphragis.experiment.decomposition import ADMITTED_ORGANIZATIONS, REPLICATION_MEMBERS
 
+# The first day the second OSF update opens the seal from.
+FILED = SEAL_OPENERS["osf_update_at"]
 BOUNDS = {
     "pilot": ("2024-10-01", "2024-11-01"),
     "train": ("2024-11-01", "2025-09-01"),
@@ -93,7 +96,7 @@ def test_the_fetch_horizon_is_three_whole_months_after_the_window_ends() -> None
 
 @pytest.mark.parametrize("opener", SEAL_OPENERS)
 def test_either_route_opens_the_seal_on_the_horizon_and_not_a_day_before(opener: str) -> None:
-    record = {**seal({"query": "q"}), opener: "2026-12-10"}
+    record = {**seal({"query": "q"}), opener: SEAL_OPENERS[opener]}
     assert seal_refusal(record, today="2027-01-31") == "the registered fetch horizon is 2027-02-01"
     assert is_test_window_unlocked(record, today="2027-01-31") is False
     assert is_test_window_unlocked(record, today="2027-02-01") is True
@@ -139,14 +142,14 @@ def test_an_opener_opens_from_its_earliest_possible_date(opener: str, earliest: 
     assert is_test_window_unlocked({opener: before}, today="2027-03-01") is False
 
 
-def test_the_openers_floors_are_the_submission_and_the_registration() -> None:
-    assert SEAL_OPENERS == {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-03"}
+def test_the_openers_floors_are_the_submission_and_the_second_osf_update() -> None:
+    assert SEAL_OPENERS == {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-22"}
 
 
 def test_an_unknown_field_opens_nothing_and_a_bad_today_is_refused() -> None:
     assert is_test_window_unlocked({"opened_at": "2026-12-10"}, today="2027-03-01") is False
     with pytest.raises(ValueError, match="today must be a date"):
-        is_test_window_unlocked({"osf_update_at": "2026-12-10"}, today="soon")
+        is_test_window_unlocked({"osf_update_at": FILED}, today="soon")
 
 
 def test_a_bad_clock_is_refused_by_the_value_it_gave(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -154,7 +157,7 @@ def test_a_bad_clock_is_refused_by_the_value_it_gave(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr(split, "today_utc", lambda: "later")
     with pytest.raises(ValueError, match="not 'later'"):
-        split.is_test_window_unlocked({"osf_update_at": "2026-12-10"})
+        split.is_test_window_unlocked({"osf_update_at": FILED})
 
 
 def test_the_default_today_is_the_utc_date(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -165,7 +168,7 @@ def test_the_default_today_is_the_utc_date(monkeypatch: pytest.MonkeyPatch) -> N
     before = datetime.now(UTC).date()
     assert split.today_utc() in {before.isoformat(), (before + timedelta(days=1)).isoformat()}
 
-    record = {"osf_update_at": "2026-12-10"}
+    record = {"osf_update_at": FILED}
     monkeypatch.setattr(split, "today_utc", lambda: "2027-01-31")
     assert split.is_test_window_unlocked(record) is False
     monkeypatch.setattr(split, "today_utc", lambda: "2027-02-01")
@@ -178,12 +181,12 @@ def test_a_missing_seal_is_locked_and_a_malformed_one_refused(tmp_path) -> None:
     (tmp_path / "openstack" / "seal.json").write_text('["osf_update_at"]')
     with pytest.raises(ValueError, match="not a seal record"):
         seal_open(tmp_path, "openstack", today="2027-03-01")
-    (tmp_path / "openstack" / "seal.json").write_text('{"osf_update_at": "2026-12-10"}')
+    (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"osf_update_at": FILED}))
     assert seal_open(tmp_path, "openstack", today="2027-03-01") is True
 
 
 @pytest.mark.parametrize("org", [*(ADMITTED_ORGANIZATIONS or ()), *(REPLICATION_MEMBERS or ())])
-def test_every_organization_read_has_a_committed_seal_that_opens_at_the_horizon(org: str) -> None:
+def test_every_committed_seal_stays_shut_until_the_second_osf_update_is_filed(org: str) -> None:
     # The corpus the study reads: Qt's from its grant, a member's from GitHub.
     roots = {"qt": "gerrit-granted", **dict.fromkeys(REPLICATION_MEMBERS or (), "gerrit-github")}
     root = Path(__file__).resolve().parents[3] / "datasets" / roots.get(org, "gerrit")
@@ -192,7 +195,14 @@ def test_every_organization_read_has_a_committed_seal_that_opens_at_the_horizon(
     assert definition["org"] == org
     assert (definition["created_from"], definition["created_before"]) == WINDOWS["test"]
     assert record["definition_sha256"] == seal(definition)["definition_sha256"]
-    # The OSF update of 2026-12-19 is what opens it, and only from the registered horizon.
+    # The first OSF update, of 2026-12-19, opens nothing: the test read waits for the second.
     assert record["accepted_at"] is None and record["osf_update_at"] == "2026-12-19"
-    assert not is_test_window_unlocked(record, today="2027-01-31")
-    assert is_test_window_unlocked(record, today="2027-02-01")
+    for today in ("2027-01-31", "2027-02-01", "2027-02-02", "2028-01-01"):
+        assert seal_refusal(record, today=today) == (
+            "records neither in-principle acceptance nor a filed OSF update dated by today"
+        )
+    # A second update filed on or after 2026-12-22 opens it, from the registered horizon on.
+    for filed in ("2026-12-22", "2027-01-15", "2027-02-01"):
+        renewed = {**record, "osf_update_at": filed}
+        assert not is_test_window_unlocked(renewed, today="2027-01-31")
+        assert is_test_window_unlocked(renewed, today="2027-02-01")
