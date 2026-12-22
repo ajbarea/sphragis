@@ -603,6 +603,7 @@ PRODUCED = {
         "stop_rule": {"pool": {"examples": 2}, "digest": SHA},
     },
     "scripts/label_audit_decision.py": {"model": "m", "digest": SHA, "items": 2},
+    "sphragis/corpus/split.py": {"definition": {"window": "test"}, "definition_sha256": SHA},
     "scripts/clear_foreign_pool.py": {"cleared_pool": {"examples": 2, "digest": SHA}},
 }
 
@@ -617,6 +618,7 @@ def test_a_producers_hashes_of_artifacts_pass_the_guard(tmp_path: Path, producer
 #: seed named by their slots.
 SURVEYED = frozenset(
     {
+        ("", "definition_sha256"),
         ("", "initial_adapter_sha256"),
         ("", "manifest_sha256"),
         ("", "pipeline"),

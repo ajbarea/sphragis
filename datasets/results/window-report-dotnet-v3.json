@@ -1,0 +1,232 @@
+{
+  "dotnet": {
+    "months_built": 13,
+    "examples": 8056,
+    "after_dedup": 7752,
+    "dedup_removed": {
+      "exact": 192,
+      "near_duplicate": 112,
+      "boilerplate": 0,
+      "shared_change_id": 0
+    },
+    "windows": {
+      "pilot": {
+        "examples": 734,
+        "changes": 355,
+        "content": {
+          ".cs": 497,
+          ".md": 89,
+          ".cpp": 33,
+          ".csproj": 16,
+          ".yml": 12,
+          ".h": 10,
+          ".targets": 10,
+          ".props": 8,
+          ".fs": 8,
+          ".resx": 7,
+          ".json": 7,
+          ".ts": 6,
+          ".xml": 5,
+          ".xaml": 3,
+          ".txt": 3,
+          "(none)": 3,
+          ".xlf": 2,
+          ".config": 2,
+          ".cmd": 2,
+          ".proj": 2,
+          ".vb": 1,
+          ".c": 1,
+          ".diff": 1,
+          ".fsi": 1,
+          ".patch": 1,
+          ".projitems": 1,
+          ".razor": 1,
+          ".tt": 1,
+          ".ps1": 1
+        }
+      },
+      "train": {
+        "examples": 6266,
+        "changes": 2847,
+        "content": {
+          ".cs": 4110,
+          ".md": 711,
+          ".cpp": 332,
+          ".c": 122,
+          ".yml": 113,
+          ".h": 100,
+          ".csproj": 91,
+          ".props": 80,
+          ".targets": 70,
+          ".proj": 51,
+          ".json": 47,
+          ".ts": 43,
+          ".resx": 38,
+          "(none)": 34,
+          ".txt": 34,
+          ".fs": 27,
+          ".vb": 25,
+          ".xml": 20,
+          ".cc": 19,
+          ".xaml": 19,
+          ".sh": 18,
+          ".py": 14,
+          ".swift": 12,
+          ".s": 12,
+          ".ps1": 11,
+          ".hpp": 8,
+          ".cmake": 7,
+          ".java": 7,
+          ".xlf": 7,
+          ".in": 6,
+          ".asm": 4,
+          ".razor": 4,
+          ".mdesc": 4,
+          ".cshtml": 3,
+          ".cmd": 3,
+          ".config": 3,
+          ".inl": 3,
+          ".projitems": 3,
+          ".def": 3,
+          ".fsy": 3,
+          ".inc": 3,
+          ".xsd": 2,
+          ".sql": 2,
+          ".patch": 2,
+          ".nuspec": 2,
+          ".iss": 2,
+          ".hh": 1,
+          ".windows": 1,
+          ".bsl": 1,
+          ".gdntsa": 1,
+          ".js": 1,
+          ".sfxproj": 1,
+          ".yaml": 1,
+          ".fsproj": 1,
+          ".mdx": 1,
+          ".html": 1,
+          ".sln": 1,
+          ".rc": 1,
+          ".zsh": 1,
+          ".template": 1,
+          ".download-file": 1,
+          ".apkdesc": 1,
+          ".install-pkgs": 1,
+          ".tasks": 1,
+          ".esproj": 1,
+          ".wxi": 1,
+          ".bundleproj": 1,
+          ".thm": 1,
+          ".m": 1,
+          ".properties": 1,
+          ".gradle": 1,
+          ".wxs": 1,
+          ".download-appliance": 1,
+          ".css": 1,
+          ".jsonc": 1,
+          ".syft": 1,
+          ".svg": 1,
+          ".linux": 1
+        }
+      },
+      "dev": {
+        "examples": 752,
+        "changes": 385,
+        "content": {
+          ".cs": 483,
+          ".md": 92,
+          ".cpp": 45,
+          ".yml": 18,
+          ".xml": 17,
+          ".h": 13,
+          ".ts": 9,
+          ".resx": 8,
+          ".txt": 7,
+          ".vb": 7,
+          ".fs": 7,
+          ".targets": 6,
+          ".csproj": 6,
+          ".json": 5,
+          ".props": 5,
+          ".proj": 4,
+          ".wxs": 3,
+          ".fsi": 2,
+          ".swift": 2,
+          ".swr": 2,
+          ".c": 1,
+          ".in": 1,
+          ".vcxproj": 1,
+          ".nanoserver": 1,
+          ".windowsservercore-iis": 1,
+          ".ps1": 1,
+          ".js": 1,
+          ".html": 1,
+          ".inl": 1,
+          ".vsixmanifest": 1,
+          ".patch": 1
+        }
+      }
+    },
+    "straddling_changes": 0,
+    "unassigned_changes": 0,
+    "near_duplicate_rate": {
+      "pilot->train": {
+        "0.8": {
+          "rate": 0.0,
+          "near_duplicates": 0
+        },
+        "0.7": {
+          "rate": 0.00015959144589849984,
+          "near_duplicates": 1
+        },
+        "0.6": {
+          "rate": 0.0006383657835939994,
+          "near_duplicates": 4
+        },
+        "0.5": {
+          "rate": 0.0017555059048834983,
+          "near_duplicates": 11
+        },
+        "max_similarity": 0.7766990291262136
+      },
+      "train->dev": {
+        "0.8": {
+          "rate": 0.0,
+          "near_duplicates": 0
+        },
+        "0.7": {
+          "rate": 0.0026595744680851063,
+          "near_duplicates": 2
+        },
+        "0.6": {
+          "rate": 0.003989361702127659,
+          "near_duplicates": 3
+        },
+        "0.5": {
+          "rate": 0.007978723404255319,
+          "near_duplicates": 6
+        },
+        "max_similarity": 0.7301587301587301
+      }
+    },
+    "dedup_note": "dedup runs before the split at Jaccard 0.8, so the 0.8 rate is partly zero by construction; read the looser thresholds"
+  },
+  "provenance": {
+    "generated_at": "2026-12-22T13:34:28.373168+00:00",
+    "git": {
+      "commit": "c659933b5aac2f27aba0f24770777e41a135110a",
+      "branch": "feat/member-pilots",
+      "uncommitted_code": [
+        "scripts/censoring.py",
+        "sphragis/corpus/dedup.py",
+        "sphragis/experiment/neutral.py"
+      ],
+      "uncommitted_code_sha256": "77a964a5cbed9d10da9a3255d11a0b76afd37a580b8fbce3e26a2315efbc72e5"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

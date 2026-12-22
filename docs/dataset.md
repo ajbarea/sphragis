@@ -8,8 +8,11 @@ such a pair, so most of it is removed, by rules fixed before any outcome was rea
 ## The rules, in order
 
 **Collection.** Only merged changes, created on or after 2024-10-01, after the base model's
-release. Each host is read at the pace its robots.txt or written terms set, by one client, and
-every account is replaced by a salted pseudonym as the data arrives.
+release. The collector reads each host at the pace its robots.txt or written terms set, and has
+enforced it since 2026-09-23. OpenStack's corpus is older than that: it was collected on
+2026-09-15 faster than the crawl delay that host's robots.txt asks for, and it has not been collected
+again ([registered decisions](registered-decisions.md#data-read-before-this-report)). Every account
+is replaced by a salted pseudonym as the data arrives.
 
 **Comments.** A comment is dropped when it sits on the commit message or on the patch set as a
 whole (Gerrit's pseudo-files, not code anyone revised), when the change's own author wrote it (it can describe the edit it precedes), when a bot account wrote it (bots enforce
@@ -43,7 +46,8 @@ would not return, is dropped and counted rather than stopping the build.
 
 **Windows.** Examples are split by when the change was created: pilot (2024-10), train (2024-11
 to 2025-08) and development (2025-09 to 2025-10). The test window (2025-11 to 2026-10) is defined
-and hashed now and fetched only after in-principle acceptance, so it is not counted here.
+by its dates and stays sealed until 2027-02-01, three months after it ends, so it is not counted
+here.
 
 ## What each rule removed
 

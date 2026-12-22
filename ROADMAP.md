@@ -59,8 +59,9 @@ the paper plan is `org-house-style/ASE-PLAN.md` in the `papers` repo.
   keeps (`scripts/censoring.py`): creation windows stand. The confound is the dev window
   abutting the collection boundary (39.1% of OpenStack's example-bearing cohort missing
   against 28.8% of Qt's, a 10.33 point differential), not creation assignment. The test
-  window is fetched after in-principle acceptance, five months after it closes, where the
-  differential is 0.36 points. The decision has survived three revisions of these figures.
+  window is fetched no earlier than three months after it closes, where the differential
+  lies between 0.75 points (collected through 2027-02) and 1.73 (through 2026-12;
+  `censoring.json`). The decision has survived three revisions of these figures.
 - [x] **Test the stationarity assumption rather than assert it** (`scripts/quasi_independence.py`).
   The per-cohort rate comparison is biased by the truncation it is meant to detect: a
   stationary law reproduces most of the apparent trend. Tsai's conditional Kendall tau rejects
@@ -853,7 +854,7 @@ as the unit; the evidence says the codebase is.
   itself stays sealed.
 - [x] Registered: equal-size training, the pooled estimand, and strictly-above-zero at the
   pass rule's boundary.
-- [ ] The confirmatory RQ1 contrast, on the frozen windows after in-principle acceptance.
+- [ ] The confirmatory RQ1 contrast, on the frozen windows once the test seal opens (2027-02-01).
 
 **Metric change forced by a real run (2026-09-14).** The model answers refinement prompts
 correctly and wraps the answer in prose and a markdown fence, so raw exact match scored 1
@@ -915,9 +916,9 @@ Every registered decision, with the evidence that chose it, is on the docs site:
 
 These are not style rules. CI asserts them, and loosening one has to show up in a diff.
 
-- **The test window is sealed.** It is defined and hashed at Stage 1 and fetched only after
-  in-principle acceptance, so fetch timestamps are the Stage 2 evidence that collection
-  followed acceptance.
+- **The test window is sealed.** It is defined and hashed in `seal.json` and fetched no earlier than
+  2027-02-01, under the OSF update of 2026-12-19, so fetch timestamps are the evidence that
+  collection followed the registration.
 - **One binding metric.** Exact match decides the gate. Normalized EM and edit similarity are
   reported and are not part of the pass rule. LLM-as-judge is excluded from both.
 - **The measurement runs without a GPU.**

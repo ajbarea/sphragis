@@ -11655,3 +11655,72 @@ easy anonymity: the target review is double-anonymous, so the paper links an ano
 this repository and withholds the named registration until after review. What the registration
 still gives is a dated plan whose hypotheses, pass rule and analysis code were fixed before the
 test window was fetched, with that window defined by its query bounds and filters.
+
+### The seals record the filed OSF update; Apache's test window is projected, .NET's refused (2026-12-22)
+
+**The seals.** The OSF update that moves the test window's trigger from in-principle acceptance to
+the registered fetch horizon was filed and approved on OSF on 2026-12-19 (https://osf.io/jhnva;
+entry of 2026-12-08). `seal.json` now stands beside the corpus of each organization the study reads,
+OpenStack, Wikimedia, Qt (its granted corpus), Apache and .NET, with `osf_update_at` 2026-12-19 and
+the window's definition: changes merged, created from 2025-11-01 and before 2026-11-01. Nothing
+opens before 2027-02-01: `split.seal_refusal` still answers with the horizon, and a test holds the
+seal of every admitted organization and member to it. The registration's own seal hash is the hash of a test split with nothing in
+it, as each frozen manifest records; the hash in `seal.json` is the definition's. Chromium,
+LLVM, Grafana and Qt's corpus from before its grant have no seal, so theirs stays locked. No
+test-window data has been requested or read.
+
+**Near-duplicate removal compares only the pairs that can match.** `dedup` compared every example
+with every one kept. On Apache's thirteen months, the largest corpus here, that took about 100
+minutes on the collecting machine, and every partition run repeats it on its GPU node, with twelve
+more months to come from the test window. `dedup.first_of_near_duplicates` now compares two
+examples only when they share one of their rarest shingles, which any pair at the registered
+Jaccard 0.8 must (prefix filtering: Chaudhuri, Ganti and Kaushik, ICDE 2006; Bayardo, Ma and
+Srikant, WWW 2007). The rule and the threshold are unchanged, and so is every decision: run over the refined
+examples of all five corpora the study reads (Apache, .NET, OpenStack, Wikimedia, Qt), it gives the
+example hash and count of every window in each frozen manifest (Wikimedia's is held locally), and the same removals by stage. A
+test holds it to comparing every pair on generated examples. Apache's dedup now takes about 37
+seconds on the same machine.
+
+**The test-size projection reads GitHub's rows.** A simulation takes its cell's projected test size
+from `project_windows.py`, whose capture model reads each change's last update, the date a Gerrit
+month is listed by. A GitHub month lists the pull requests merged in it, and its rows carry no
+update date, so the model now takes the merge month from the snapshot that lists it: the same
+quantity, what the collection boundary selects on.
+
+**The same for the leakage reading.** `neutral.closest_training_match`, which outcome-neutral check
+4 and `window_report.py` read, compared every held-out example with every training one. It now
+compares it only with those sharing a shingle, which alone can be similar at all. A test holds it
+to every pair, and .NET's window report is the same read either way.
+
+**Apache's test window is projected; .NET's is refused.** `project-windows-{apache,dotnet}-v3.json`,
+from `window-report-{apache,dotnet}-v3.json` on the frozen corpora:
+
+| | train changes | a month, uncensored | dev predicted | dev actual | miss | test window |
+|---|---|---|---|---|---|---|
+| Apache | 11,414 | 1,158.7 | 1,803 | 1,779 | +1.3% | 13,795 changes projected |
+| .NET | 2,847 | 290.5 | 453 | 385 | **+17.8%** | none: past the 15% tolerance |
+
+.NET's miss is its own, not the reading's: the same code misses Apache by 1.3%, and .NET's monthly
+changes run lower over the last collected months, so its training rate could overstate the sealed
+window, which is what the tolerance refuses (entry of 2026-10-01). **Consequence:** .NET has no
+planned test size, `partition_sensitivity.py` refuses to simulate it, and its K under the coverage
+rule and its registered bound cannot be fixed until the size has a rule. No rule was added here and the
+tolerance was not moved. A rule is proposed, not in force, in
+`docs/superpowers/specs/2026-12-22-dotnet-test-size-proposal.md`. Its pilot runs and check 5 do not
+need the size.
+
+**Apache costs far more to read than any Gerrit organization.** A decoding pass scores the base
+model and two adapters on both halves' windows. Qt's twenty planted runs put a generation at 1.2 to
+2.1 seconds, from the gap between a partition result and its rescoring, queue wait included; its
+pilot runs' gaps are longer, 3.3 seconds or more, and cannot be told from waiting. At the planted
+runs' rate Apache's development window (3,699 examples) takes roughly four to seven hours
+a pass, past `decoder_check.sbatch`'s three-hour limit, so its pilot is submitted with longer
+limits. Its projected test window, at the development window's examples a change, is about 29,000
+examples: roughly 29 to 51 hours a pass, two passes a run, for each of its K runs. That is an
+estimate, to be replaced by the pilot's own accounting before the test runs are planned.
+
+**Corrected in the dataset page.** It said every host was read at the pace its robots.txt or terms
+set. OpenStack's corpus was not: its thirteen months were collected on 2026-09-15, faster than that
+host's crawl delay (entry of 2026-09-23, "A rebased test reached chromium-review"), before the code
+enforced one, and every later version of the corpus was cut from those snapshots offline. It has not been
+collected again. The registered report's ethics paragraph and registered-decisions already said so.

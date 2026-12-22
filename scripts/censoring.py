@@ -1,8 +1,9 @@
 """How much of each window's true cohort the collection boundary removes.
 
-Snapshots select changes by *last update*; windows assign them by *creation*. A change
-created inside a window whose last update falls after the final collected month is absent
-from the corpus altogether, and the absence is not random: it is exactly the slow reviews.
+Snapshots select changes by *last update*, a GitHub snapshot by merge; windows assign them by
+*creation*. A change created inside a window whose last update falls after the final collected
+month is absent from the corpus altogether, and the absence is not random: it is exactly the
+slow reviews.
 The two organizations settle at different speeds, so a fixed boundary censors them by
 different amounts, which makes it a confound in a comparison between them rather than
 shared noise.
@@ -25,6 +26,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from sphragis.corpus.github import GITHUB_KEY
 from sphragis.corpus.load import refined_month_files
 from sphragis.corpus.storage import iter_snapshot
 from sphragis.corpus.windows import WINDOWS as _CLI_WINDOWS
@@ -61,7 +63,7 @@ def last_collected(org: str, root: Path = ROOT) -> str:
 
 
 class Observation(NamedTuple):
-    lag: int  # months from creation to last update
+    lag: int  # months from creation to last update, or to merge on GitHub
     horizon: int  # the largest lag this change could have shown and still been collected
 
 
@@ -92,7 +94,11 @@ def example_bearing(org: str, root: Path = ROOT) -> set[tuple[str, str, str]]:
 
 
 def observations(
-    org: str, last_collected: int, *, only: set[str] | None = None, root: Path = ROOT
+    org: str,
+    last_collected: int,
+    *,
+    only: set[tuple[str, str, str]] | None = None,
+    root: Path = ROOT,
 ) -> list[Observation]:
     """(lag, horizon) per change, optionally restricted to a set of change ids.
 
@@ -101,17 +107,23 @@ def observations(
     are the changes someone argued about, and they settle much more slowly: fitting the lag
     model to every merged change and applying it to the corpus understates the loss.
     """
-    seen: set[str] = set()
+    seen: set[str | tuple[str, str, str]] = set()
     out: list[Observation] = []
     for path in sorted((root / RAW.format(org=org)).glob("*.ndjson.gz")):
         for row in iter_snapshot(path):
-            if row["id"] in seen:
+            # A GitHub month lists the pull requests merged in it (`cli._stage_fetch_github`), so
+            # the merge is what the boundary selects on there, as the last update is on Gerrit,
+            # and a row, which carries neither date nor a Gerrit id, was merged in its file's month.
+            github = GITHUB_KEY in row
+            identity = change_key(row) if github else row["id"]
+            if identity in seen:
                 continue
-            seen.add(row["id"])
+            seen.add(identity)
             if only is not None and change_key(row) not in only:
                 continue
             created = month_index(row["created"])
-            out.append(Observation(month_index(row["updated"]) - created, last_collected - created))
+            settled = month_index(path.name if github else row["updated"])
+            out.append(Observation(settled - created, last_collected - created))
     return out
 
 

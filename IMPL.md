@@ -8,15 +8,19 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## In flight
 
-- **Issue #302, readers and the git route follow the seal (branch `feat/302-follow-the-seal`).**
-  `corpus/windowed.py` reads a corpus's windows under its seal: it refuses test-window rows until the
-  seal of the corpus they were fetched into opens (a half follows its source's), and reads every
-  window after. `lookup.read_windows`, `holdout.window_split`, `backport_share.py`,
-  `reviewer_overlap.py` and `ai_trailers.py` go through it. `EVAL_WINDOW=test` runs the partition
-  chain on the test window, tagged `-test`. `fetch --via git` refuses the window's months, open seal
-  or not. Next: independent review until clean, then merge. Verify: `uv run pytest
-  tests/unit/corpus/test_windowed.py tests/unit/experiment/test_holdout.py
-  tests/unit/experiment/test_cluster_env.py`.
+- **Issue #312, the replication members before the fetch (branch `feat/member-pilots`).** Seals,
+  the exact near-duplicate filter, the GitHub reading of the capture model. Apache's
+  projection is written, .NET's is refused. Next: on TIGRIS copy the two corpora to
+  `sphragis-data/corpus-v3/{apache,dotnet}`, then `submit-member.sh <org> pilot` and `planted`,
+  then `partition_pilot.py --metric logprob_per_token --replication`, the simulations
+  (`partition_sensitivity`, `METRIC=logprob_per_token RUN_TAG=rp1.0 CELLS=1`) and `k_coverage.py`.
+  Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/corpus/test_split.py
+  tests/unit/test_censoring.py tests/unit/experiment/test_neutral.py`.
+
+- **Issue #302, readers and the git route follow the seal: done, PR #315 merged (795a88b).**
+  `corpus/windowed.py` decides what a reader sees; `EVAL_WINDOW=test` runs the partition chain on the
+  test window, tagged `-test`; `fetch --via git` refuses the window's months. What a Gerrit test read
+  still needs is issue #314.
 
 - **Issue #277, check 5 and δ from one plant (papers S1): done, PR #281 merged (bc68789).** δ's
   plant (quote style on Python/PHP/JS, control-keyword spacing on C++/Java/C#, f = 1.0) is check 5
@@ -151,20 +155,30 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## Next
 
-0. **The regular-track route (decided 2026-12-08; research log, same date).** The study runs
-   under its OSF registration (jhnva) and goes to ASE 2027 (paper 2027-03-10), ICSE 2028 the
-   fallback. The seal's OSF route with the horizon enforced is issue #299. In order from here:
-   (a) AJ files the OSF update drafted in the fleet briefing (`review/sphragis-osf-update-draft.md`);
-   (b) one commit per organization writes `seal.json` (`{"osf_update_at": "<the update's date>"}`
-   beside the seal's definition and hash) under each corpus root, for OpenStack, Wikimedia and
-   Qt and the members Apache and .NET; `fetch` still refuses until 2027-02-01;
-   (c) each member's development pilot for K and its simulation, before its test window;
-   (d) before the fetch, the readers that refuse any test-window row and the git route's drop
-   follow the seal (issue #302);
-   (e) from 2027-02-01: fetch, freeze, the outcome-neutral checks, then the registered runs on
-   TIGRIS through `make submit`; (f) an anonymous, history-free export of this repository,
-   renamed, for the double-anonymous submission (the OSF link waits for camera-ready: the
-   registered PDF names the author).
+0. **Ready for 2027-02-01 (the route: research log, 2026-12-08).** The study runs under its OSF
+   registration (jhnva) and goes to ASE 2027 (abstract 2027-03-04, paper 2027-03-10), ICSE 2028 the
+   fallback. What the fetch, the runs and the paper need, as of 2026-12-22:
+
+   | Needed | State |
+   |---|---|
+   | OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19; seals on this branch; copy each beside the corpus the fetch writes to, here and on TIGRIS |
+   | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
+   | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
+   | Apache: test-size projection | ✅ 13,795 changes |
+   | .NET: test-size projection | ❌ refused: the dev window is over-predicted by 17.8%, past the 15% tolerance; its simulation, K and bound wait for a size rule (proposed, not in force: `docs/superpowers/specs/2026-12-22-dotnet-test-size-proposal.md`) |
+   | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
+   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 📋 not run; needs a TIGRIS login; `sphragis-data-local/github/submit-member.sh` |
+   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 📋 not run; the same script |
+   | Apache, .NET: the four registered H1 sensitivities | ❌ missing. `partition_pilot.py` refuses a test read without them; `ai_trailers.py` reads Gerrit only, no GitHub row holds its base branch (backports), and `lookup.SOURCES` names neither organization. Fetch the missing fields by a listing of their own: a new field in `github.py` makes the frozen months stale |
+   | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
+   | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`--through-test`, `--window test`); `relation_chains.py` still reads the earlier windows only (`WINDOWS_READ`) |
+   | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; dedup now sees test rows, so a training row or the boilerplate count may move |
+   | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist |
+   | A Gerrit test read end to end (#314) | ❌ changes created after the window stop the corpus loading, late changes move train and dev, test changes have no chain, two scripts can train on test rows, some readers never open |
+   | Anonymous, history-free export of this repository for double-anonymous review | ❌ not started |
+   | Paper: sections that need no results | 📋 papers#178, open |
+   | TIGRIS maintenance 2027-01-05 and 2027-02-09, 08:00 to 20:00 | plan runs around both |
+
 1. Done (#298): `REPLICATION_MEMBERS` is Apache and .NET, as the registered plan's Table II
    names them; `replication_gate()` reads the family from them.
 2. Done (#298): `ADMITTED_ORGANIZATIONS` is OpenStack, Wikimedia and Qt, as the registered plan

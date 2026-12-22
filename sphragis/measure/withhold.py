@@ -134,6 +134,7 @@ ALLOWED_HASHES: tuple[HashField, ...] = (
     HashField("foreign_pool", "pool_sha256", "scripts/rq1_pilot.py"),
     HashField("cluster_unit", "sha256", "scripts/partition_pilot.py"),
     HashField("", "digest", "scripts/label_audit_decision.py"),
+    HashField("", "definition_sha256", "sphragis/corpus/split.py"),
 )
 #: A bot-audit list of short real review comments, which no published artifact carries, and the
 #: one key a row of it has: `scripts/data_audit.py` writes `{"changes": n}`.

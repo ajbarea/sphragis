@@ -87,9 +87,10 @@ Repo-specific facts the techne skills read. Logic lives in the skills; only fact
   else stating a number states status and points at the log.
 - The study invariants are deliberate and test-asserted, not style: nothing under
   `sphragis/measure/` or `sphragis/experiment/` imports a GPU stack except
-  `experiment/model.py` (the `*_purity` tests), a seal without in-principle acceptance stays
-  locked (`test_cli.py`), and exact match is byte identity (`test_score.py`). Comments
-  explaining any of these are load-bearing.
+  `experiment/model.py` (the `*_purity` tests); a seal without a recorded acceptance or OSF
+  update stays locked, and none opens before the fetch horizon (`test_cli.py`,
+  `test_split.py`); and exact match is byte identity (`test_score.py`). Comments explaining
+  any of these are load-bearing.
 - Long comments in `Makefile` recipes and `scripts/` record a failure that happened once
   (a Slurm job that died at IO setup, an index written before `git add`). Keep them.
 

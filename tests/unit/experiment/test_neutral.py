@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
 import pytest
 
+from sphragis.corpus.dedup import jaccard, pair_text, shingles
 from sphragis.experiment.neutral import (
     LEAKAGE_MAX_RATE,
     LEAKAGE_THRESHOLD,
@@ -135,6 +137,25 @@ def test_closest_training_match_reports_similarity_per_held_out_example() -> Non
     matches = dict(closest_training_match(train, held_out))
     assert matches["h1"] == pytest.approx(1.0)
     assert matches["h2"] < 0.2
+
+
+def test_the_closest_match_is_the_one_comparing_every_pair_finds() -> None:
+    rng = random.Random(0)
+
+    def rows(name: str, n: int) -> list[dict]:
+        texts = [["".join(rng.choices("ab(", k=rng.randint(0, 9))) for _ in "xy"] for _ in range(n)]
+        return [_pair(f"{name}{i}", *text) for i, text in enumerate(texts)]
+
+    train = [*rows("t", 60), _pair("empty", "", ""), _pair("same", "ab(ab(", "ba(ba(")]
+    held_out = [*rows("h", 60), _pair("e", "", ""), _pair("copy", "ab(ab(", "ba(ba(")]
+    signature = {r["id"]: shingles(pair_text(r)) for r in (*train, *held_out)}
+    every_pair = [
+        (h["id"], max(jaccard(signature[h["id"]], signature[t["id"]]) for t in train))
+        for h in held_out
+    ]
+    assert closest_training_match(train, held_out, chunk=7) == every_pair
+    values = {similarity for _, similarity in every_pair}
+    assert 1.0 in values and 0.0 in values and len(values) > 5
 
 
 def test_closest_training_match_and_the_rate_agree() -> None:

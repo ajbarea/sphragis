@@ -2,9 +2,18 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
-from sphragis.corpus.dedup import dedup, jaccard, normalize, shingles
+import pytest
+
+from sphragis.corpus.dedup import (
+    dedup,
+    first_of_near_duplicates,
+    jaccard,
+    normalize,
+    shingles,
+)
 
 
 def _ex(example_id: str, before: str, after: str, created: str = "2024-10-01") -> dict[str, Any]:
@@ -81,3 +90,45 @@ def test_identical_copies_are_still_counted_as_exact_not_as_shared_ids() -> None
     assert len(kept) == 1
     assert removed["exact"] == 1
     assert removed["shared_change_id"] == 0
+
+
+def _every_pair(signatures: list[frozenset[str]], threshold: float) -> list[int]:
+    """The definition: a signature stays when no earlier kept one is within the threshold."""
+    kept: list[int] = []
+    for i, signature in enumerate(signatures):
+        if not any(jaccard(signature, signatures[j]) >= threshold for j in kept):
+            kept.append(i)
+    return kept
+
+
+@pytest.mark.parametrize("threshold", [0.0, 0.3, 0.5, 0.7, 0.8, 0.9, 1.0])
+def test_the_near_duplicate_filter_keeps_what_comparing_every_pair_keeps(threshold: float) -> None:
+    rng = random.Random(20261222)
+    removed = at_threshold = 0
+    for _ in range(150):
+        alphabet = [str(i) for i in range(rng.choice([6, 20, 60]))]
+        base = [frozenset(rng.sample(alphabet, rng.randint(1, len(alphabet)))) for _ in range(6)]
+        signatures = [frozenset()] * 2
+        for _ in range(30):
+            # Edits of a few shingles, so many pairs sit at or beside the threshold.
+            edits = rng.sample(alphabet, rng.randint(0, 3))
+            signatures.append(rng.choice(base) ^ frozenset(edits))
+        rng.shuffle(signatures)
+        expected = _every_pair(signatures, threshold)
+        kept, held = first_of_near_duplicates(signatures, threshold)
+        assert kept == expected
+        assert held == [signatures[i] for i in kept]
+        removed += len(signatures) - len(kept)
+        at_threshold += sum(
+            jaccard(a, b) == threshold for i, a in enumerate(signatures) for b in signatures[:i]
+        )
+    assert removed and at_threshold  # the draws reach both sides of the boundary, and it
+
+
+def test_the_prefix_keeps_one_shingle_past_a_bound_the_float_rounds_up() -> None:
+    """0.55 * 100 is a hair over 55 in floating point. The pair is at the threshold, and its first
+    common shingle is the last one the prefix must hold."""
+    whole = frozenset(f"{i:03d}" for i in range(100))
+    part = frozenset(sorted(whole)[45:])
+    assert jaccard(whole, part) == 0.55
+    assert first_of_near_duplicates([whole, part], 0.55)[0] == [0]

@@ -22,7 +22,7 @@ make verify   # lint + test; read its LINT_RC=, TEST_RC= and ALL GREEN / NOT GRE
 - `.env` holds `SPHRAGIS_CORPUS_SALT` and `SPHRAGIS_PREDICTION_KEY`; it stays out of git and the values are never printed or shared. Scripts read them from the environment (`set -a; . ./.env; set +a` in the main checkout, or `set -a; . "$MAIN/.env"; set +a` from a worktree). A worktree has no `.env` and no raw `datasets/gerrit*/` snapshots: use the main checkout's (`MAIN=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)`, as `scripts/fetch_chromium.sh` does). Never generate a new salt or key.
 - Corpus fetches reach only the hosts in `cli.REST_PERMITTED` and `notedb.GIT_PERMITTED`, each under a written grant (README, research log). Widening either needs a new grant.
 - Corpus text, generation runs of written-grant hosts and `datasets/gerrit*/` raw snapshots stay out of git; `.gitignore` lists them. Publish model text only through `scripts/withhold_text.py`.
-- The study invariants are tested on purpose: only `experiment/model.py` imports a GPU stack under `sphragis/measure/` or `sphragis/experiment/`, a seal without in-principle acceptance stays locked, and exact match is byte identity. Do not loosen a test to make a change pass.
+- The study invariants are tested on purpose: only `experiment/model.py` imports a GPU stack under `sphragis/measure/` or `sphragis/experiment/`, a seal stays locked without a dated opener and before the fetch horizon (`split.seal_refusal`), and exact match is byte identity. Do not loosen a test to make a change pass.
 - Long comments in `Makefile` recipes and `scripts/` record a failure that happened once. Keep them.
 
 ## State

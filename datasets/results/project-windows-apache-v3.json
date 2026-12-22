@@ -1,0 +1,43 @@
+{
+  "org": "apache",
+  "root": "/home/ajbar/ajsoftworks/sphragis-data-local/github/gerrit",
+  "window_report": "datasets/results/window-report-apache-v3.json",
+  "collected_through": "2025-10",
+  "train": {
+    "months": 10,
+    "changes": 11414,
+    "captured": 0.98506172835779,
+    "true_changes_per_month": 1158.7091114613127
+  },
+  "dev_check": {
+    "predicted": 1802.5295648608503,
+    "actual": 1779,
+    "miss": 0.01322628716180456,
+    "tolerance": 0.15,
+    "reading": "holds"
+  },
+  "test": {
+    "months": 12,
+    "fetch": "2027-01",
+    "captured": 0.9921185451356401,
+    "projected_changes": 13794.921574780894
+  },
+  "provenance": {
+    "generated_at": "2026-12-22T13:36:50.022139+00:00",
+    "git": {
+      "commit": "c659933b5aac2f27aba0f24770777e41a135110a",
+      "branch": "feat/member-pilots",
+      "uncommitted_code": [
+        "scripts/censoring.py",
+        "sphragis/corpus/dedup.py",
+        "sphragis/experiment/neutral.py"
+      ],
+      "uncommitted_code_sha256": "77a964a5cbed9d10da9a3255d11a0b76afd37a580b8fbce3e26a2315efbc72e5"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}
