@@ -70,16 +70,21 @@ def sensitivity(path: Path) -> str:
 
 
 def k_coverage(path: Path) -> str:
-    """The coverage rule's grid: each K's null false-positive rates and whether both hold."""
+    """The coverage rule's grid: each K's null false-positive rates and whether all hold, at the
+    levels the organization reads; with a refused rate's grid, both, each under its test size."""
     report = json.loads(path.read_text())
+    levels = [level for level in LEVELS if level in report["nominal"]]
+    beside = report.get("refused_rate")
     rows = [
-        [str(g["runs"])]
-        + [str(g["null_false_positive"][level]) for level in LEVELS]
+        ([str(at["planned_changes"])] if beside else [])
+        + [str(g["runs"])]
+        + [str(g["null_false_positive"][level]) for level in levels]
         + ["yes" if g["within_nominal"] else "no"]
-        for g in report["grid"]
+        for at in ((report, beside) if beside else (report,))
+        for g in at["grid"]
     ]
-    header = ["K", *(f"null false positive, {_percent(level)}" for level in LEVELS)]
-    return _table([*header, "within nominal"], rows)
+    header = ["K", *(f"null false positive, {_percent(level)}" for level in levels)]
+    return _table([*(["test changes"] if beside else []), *header, "within nominal"], rows)
 
 
 def _pair(values: dict | None) -> str:

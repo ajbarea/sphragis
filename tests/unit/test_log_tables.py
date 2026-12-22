@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -108,3 +109,25 @@ def test_sizing_refuses_a_run_it_cannot_read_by_name(name: str) -> None:
         SystemExit, match=f"{re.escape(name)}: not a full partition-sensitivity run"
     ):
         log_tables.sizing([RESULTS / name])
+
+
+def test_a_k_found_at_two_sizes_prints_both_grids(tmp_path: Path) -> None:
+    def at(size: int, *rates: tuple[int, float, bool]) -> dict:
+        grid = [
+            {"runs": k, "null_false_positive": {"0.975": rate}, "within_nominal": held}
+            for k, rate, held in rates
+        ]
+        return {"planned_changes": size, "grid": grid}
+
+    path = tmp_path / "k.json"
+    beside = at(3_445, (10, 0.02, False), (12, 0.012, True))
+    whole = {**at(2_925, (10, 0.01, True)), "nominal": {"0.975": 0.0125}, "refused_rate": beside}
+    path.write_text(json.dumps(whole))
+    printed = log_tables.k_coverage(path).strip().split("\n")
+    rows = [[cell.strip() for cell in row.strip("|").split("|")] for row in printed]
+    assert rows[0][:2] == ["test changes", "K"]
+    assert [r for r in rows if r[0].isdigit()] == [
+        ["2925", "10", "0.01", "yes"],
+        ["3445", "10", "0.02", "no"],
+        ["3445", "12", "0.012", "yes"],
+    ]

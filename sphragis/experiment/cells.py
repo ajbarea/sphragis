@@ -339,6 +339,25 @@ def _number(value: Any) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
 
 
+def require_both_sizes(org: str, k_from: Mapping[str, Any], simulation: Mapping[str, Any]) -> None:
+    """Refuse a replication member's read unless its K and its bound were found at one planned size,
+    and K also at the size a refused training rate gives, where one was refused (registered
+    decisions, "Added after registration", 2026-12-22). Artifacts that do not say are refused."""
+    for name, source in (("K source", k_from), ("simulation", simulation)):
+        if "refused_changes" not in source or not is_count(source.get("planned_changes")):
+            raise ValueError(f"{org}: its {name} does not record the test sizes simulated")
+    if k_from["planned_changes"] != simulation["planned_changes"]:
+        raise ValueError(
+            f"{org}: K was simulated at {k_from['planned_changes']} planned changes, its bounds at "
+            f"{simulation['planned_changes']}"
+        )
+    if k_from["refused_changes"] != simulation["refused_changes"]:
+        raise ValueError(
+            f"{org}: K was simulated at the refused size {k_from['refused_changes']}, and its "
+            f"projection refused {simulation['refused_changes']}"
+        )
+
+
 def require_test_read(
     report: Mapping[str, Any], *, org: str, expected: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -451,6 +470,8 @@ def require_test_read(
             f"{org}: its K source is not the coverage rule read at K = {report['runs']!r} "
             f"(k_coverage.py --registered-runs), so its null was not simulated at its K"
         )
+    if expected.get("both_sizes"):
+        require_both_sizes(org, report["k_from"], report["sensitivity"])
     if not isinstance(report["levels"], list | tuple):
         raise ValueError(f"{org}: levels {report['levels']!r} is not a list of levels")
     try:
