@@ -21,7 +21,7 @@ import torch
 from peft import get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from sphragis.corpus.load import derived_file_rows
+from sphragis.corpus.load import training_file_rows
 from sphragis.corpus.pipeline import run_dedup
 from sphragis.experiment.holdout import holdout_by_change, verbatim_overlap
 from sphragis.experiment.model import (
@@ -52,7 +52,7 @@ parser.add_argument("--bootstrap-seed", type=int, default=7)
 parser.add_argument("--max-new-tokens", type=int, default=MAX_NEW_TOKENS)
 args = parser.parse_args()
 
-rows = derived_file_rows(args.examples, legacy=args.legacy_corpus)
+rows = training_file_rows(args.examples, legacy=args.legacy_corpus)
 
 # Deduplicate FIRST, exactly as the real pipeline does. Skipping it measured the pilot
 # under conditions the study will never reproduce: 27 of 201 OpenStack examples are

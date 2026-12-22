@@ -1,9 +1,9 @@
 """Every script that trains through `build_supervised` must read its corpus through the loader.
 
-`derived_file_rows`/`refined_examples` (`sphragis.corpus.load`) refuse a corpus file that is
-stale, unrecorded or empty; a bare `json.load(s)` over a file's lines bypasses that refusal
-silently, and `built_examples` reads a month before the label rules touch it. The rule enforced
-here: a script that calls `build_supervised` must call `derived_file_rows` or `refined_examples`,
+`training_file_rows`/`derived_file_rows`/`refined_examples` (`sphragis.corpus.load`) refuse a corpus
+file that is stale, unrecorded or empty; a bare `json.load(s)` over a file's lines bypasses that
+refusal silently, and `built_examples` reads a month before the label rules touch it. The rule
+enforced here: a script that calls `build_supervised` must call one of them,
 must not call `json.load`/`json.loads`, and must not import `built_examples` -- each resolved
 through any import form (a direct name, an aliased name, or a module alias's attribute).
 """
@@ -88,7 +88,7 @@ def _calls_any(tree: ast.AST, *, direct: set[str], attrs: set[str], via: set[str
     return False
 
 
-_LOADERS = {"derived_file_rows", "refined_examples"}
+_LOADERS = {"training_file_rows", "derived_file_rows", "refined_examples"}
 # Readers that load through one of `_LOADERS` themselves (checked below), so calling them is
 # reading through the loader.
 _WRAPPERS = {
@@ -182,7 +182,7 @@ def _imports_built_examples(tree: ast.AST) -> bool:
 @pytest.mark.parametrize("script", _SCRIPTS, ids=lambda p: p.name)
 def test_reads_the_corpus_through_the_loader(script: Path) -> None:
     tree = ast.parse(script.read_text())
-    assert _calls_a_loader(tree), f"{script.name}: does not call derived_file_rows/refined_examples"
+    assert _calls_a_loader(tree), f"{script.name}: calls no corpus loader"
     if script.name not in _JSON_LOADS_ALLOWED:
         assert not _calls_json_loads(tree), f"{script.name}: calls json.load(s) directly"
     assert not _imports_built_examples(tree), f"{script.name}: reads built_examples"
@@ -280,7 +280,7 @@ def test_fdlora_schedule_records_legacy_corpus_in_its_output() -> None:
 
 
 def test_preflight_pilot_reports_a_refused_corpus_rather_than_exiting() -> None:
-    """`derived_file_rows` raises `SystemExit` on a stale corpus; the loop's own `except
+    """`training_file_rows` raises `SystemExit` on a stale corpus; the loop's own `except
     Exception` does not catch it, so every other organization's problems would go unreported
     unless `SystemExit` is caught ahead of it and turned into a normal `problems` entry."""
     text = (_ROOT / "scripts" / "preflight_pilot.py").read_text()

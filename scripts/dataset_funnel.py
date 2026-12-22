@@ -9,7 +9,7 @@ error); hunks dropped as ill-posed pairs; comments removed at refinement (a bot'
 acknowledgement) and examples dropped there (the reviewer's own suggested edit or applied fix, or
 nothing left but acknowledgements or templates); duplicates removed; and the examples left in
 each window. A counter the build did not record reads as not counted, never as zero. The test
-window is sealed and is not counted.
+window is counted once a manifest holds it and its seal is open.
 
 `--docs` rewrites the table between the markers in the dataset page from the artifact, and the
 test suite fails if the page and the artifact differ.
@@ -27,6 +27,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from sphragis.corpus.load import sealed_reason
 from sphragis.corpus.storage import read_snapshot_record, refused_snapshot, snapshot_path
 from sphragis.corpus.windows import WINDOWS
 from sphragis.provenance import provenance_header
@@ -43,7 +44,7 @@ parser.add_argument(
     "tigris:$SPHRAGIS_DATA/corpus-v3",
 )
 
-#: The windows counted; the test window is sealed.
+#: The windows always counted; the test window only where a manifest holds it and its seal is open.
 COUNTED = ("pilot", "train", "dev")
 
 #: Each step, the stats section its counters are kept in, and its rows: (label, unit, counters).
@@ -204,8 +205,11 @@ def funnel(root: Path, org: str) -> dict:
     path = root / org / "manifest.json"
     manifest = json.loads(path.read_text())
     stats = manifest["stats"]
+    counted = COUNTED
     if manifest["counts"].get("test"):
-        raise ValueError(f"{org}'s manifest counts test-window examples; the seal is broken")
+        if reason := sealed_reason(root, org):
+            raise ValueError(f"{org}'s manifest counts test-window examples, sealed ({reason})")
+        counted = (*COUNTED, "test")
     if unplaced := unplaced_drops(stats):
         raise ValueError(f"{org}'s build counts {unplaced}, which no funnel row reads")
     changes, months = merged_changes(root, org)
@@ -226,8 +230,8 @@ def funnel(root: Path, org: str) -> dict:
             for step, section, rows in STEPS
         ],
         "kept_unchecked": {"label": label, "count": _count(stats, section, (key,))},
-        "windows": {window: manifest["counts"][window] for window in COUNTED},
-        "examples": sum(manifest["counts"][window] for window in COUNTED),
+        "windows": {window: manifest["counts"][window] for window in counted},
+        "examples": sum(manifest["counts"][window] for window in counted),
     }
 
 
@@ -261,10 +265,10 @@ def table(artifact: dict) -> str:
             lines.append(
                 f"| {row['reason']} | {row['unit']} | " + " | ".join(cell(n) for n in counts) + " |"
             )
-    for window in COUNTED:
+    for window in [w for w in WINDOWS if any(w in by[o]["windows"] for o in orgs)]:
         lines.append(
             f"| **Examples kept, {window} window** | examples | "
-            + " | ".join(cell(by[o]["windows"][window]) for o in orgs)
+            + " | ".join(cell(by[o]["windows"].get(window)) for o in orgs)
             + " |"
         )
     lines.append(
@@ -296,7 +300,11 @@ def main() -> None:
         artifact = {
             "provenance": provenance_header(),
             "source": args.source,
-            "windows": {window: list(WINDOWS[window]) for window in COUNTED},
+            "windows": {
+                name: list(bounds)
+                for name, bounds in WINDOWS.items()
+                if any(name in organizations[org]["windows"] for org in organizations)
+            },
             "organizations": organizations,
         }
         page = with_table(args.docs.read_text(), artifact) if args.docs else None

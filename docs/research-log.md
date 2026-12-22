@@ -11724,3 +11724,40 @@ set. OpenStack's corpus was not: its thirteen months were collected on 2026-09-1
 host's crawl delay (entry of 2026-09-23, "A rebased test reached chromium-review"), before the code
 enforced one, and every later version of the corpus was cut from those snapshots offline. It has not been
 collected again. The registered report's ethics paragraph and registered-decisions already said so.
+
+### The loader asks the seal, and the fetch ends where the window does (2026-12-22)
+
+Issue #314. The review of #302 ran a Gerrit organization's test read end to end on made-up data and
+found where it would stop or go wrong. This closes the parts the registered design already settles;
+no sealed data was read and no rule was added.
+
+- **The seal is asked where examples are loaded.** `corpus/load.py` refuses a corpus, or a file cut
+  from one, that holds a change created from 2025-11-01 while the seal of the corpus it was fetched
+  into is closed. Until now the analyses that load every row did not ask (`data_audit.py`,
+  `training_size.py`, `admissible_partitions.py`, `split_criteria.py`, `partition_sensitivity.py`
+  and `foreign_pool_coverage.py` among them). A file that names no source and holds such a row is
+  always refused.
+- **The fetch has an upper creation bound.** The window is registered as changes created from
+  2025-11-01 and before 2026-11-01. Its stragglers come from the months after it, which list later
+  changes too, and the corpus would refuse to load with one of those in it. Every route now drops
+  them and records how many (`created_after_windows`).
+- **A corpus file with a test-window example is never trained on, the seal open or not.**
+  `project_corpora.py` and `calibration.py` leave the window out of the corpora they cut, and every
+  script that trains on a corpus file, or checks one before training, reads it through one function
+  that refuses such an example (`load.training_file_rows`; the foreign pool through
+  `holdout.cleared_pool`, which refuses the same). The registered runs read their windows another
+  way, and the third open item below is about them.
+- **The label audit and the dataset funnel read the window once its seal opens.** Both refused it
+  for good.
+- **A run tag may not have `test` as one of its parts** (`test`, `v3-test`): `-test` marks a read of
+  the test window.
+
+**Open, and not decided here.** Each is to be fixed, dated and recorded before the fetch.
+
+1. A fetch can change the earlier windows: it also returns late changes to them, and deduplication
+   runs over the whole corpus, so test changes alone can move which earlier examples it keeps.
+2. Test changes have no relation chain in the committed files, whose digest K and the bounds record.
+3. A Change-Id can return. A change goes whole to the window of its earliest example, so a
+   test-window cherry-pick that reuses an earlier change's Change-Id would join that change's
+   window. If that is training, with the seal open a registered run could train on it. Until the
+   seal opens the loader refuses the corpus, so this cannot happen now.

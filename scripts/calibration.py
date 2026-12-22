@@ -28,9 +28,10 @@ from pathlib import Path
 from typing import Any
 
 from sphragis.corpus.load import (
-    derived_file_rows,
     derived_sources,
+    in_test_window,
     refined_examples,
+    training_file_rows,
     write_derived_file,
 )
 from sphragis.experiment.planted import (
@@ -74,9 +75,11 @@ def main() -> None:
         parser.error("--legacy-corpus reads a file: pass --examples, not --org")
     sources: list[tuple[Path, str]] | None
     if args.org:
-        rows, sources = refined_examples(args.root, args.org), [(args.root, args.org)]
+        # A planted corpus is trained on, so the test window stays out of it, its seal open or not.
+        held = refined_examples(args.root, args.org)
+        rows, sources = [r for r in held if not in_test_window(r)], [(args.root, args.org)]
     else:
-        rows = derived_file_rows(args.examples, legacy=args.legacy_corpus)
+        rows = training_file_rows(args.examples, legacy=args.legacy_corpus)
         sources = None if args.legacy_corpus else derived_sources(args.examples)
     transform = TRANSFORMS[args.transform]
     args.out_dir.mkdir(parents=True, exist_ok=True)

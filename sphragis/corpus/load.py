@@ -21,7 +21,9 @@ from pathlib import Path
 from typing import Any
 
 from sphragis.corpus.rules import BUILD_RULES, FETCH_RULES, GITHUB_RULES, RULES_VERSION
+from sphragis.corpus.split import read_seal, seal_path, seal_refusal
 from sphragis.corpus.storage import read_snapshot_record, refused_snapshot
+from sphragis.corpus.windows import TEST_WINDOW_START
 from sphragis.durable import read_json_object, write_atomic, write_json_atomic
 
 DERIVED = "derived.json"
@@ -246,23 +248,80 @@ def stale_refinements(root: Path, org: str, *, _seen: Seen = frozenset()) -> lis
     return stale
 
 
+def sealed_corpus(root: Path, org: str) -> tuple[Path, str]:
+    """The fetched corpus whose seal governs `org` under `root`.
+
+    A corpus cut from another (a partition's halves) holds its source's examples, so it is under
+    the source's seal; a `seal.json` of its own opens nothing. A corpus with built months of its own
+    was fetched, whatever a derived record in it says, as
+    `stale_refinements` reads it, and is under its own.
+    """
+    seen: set[tuple[Path, str]] = set()
+    at = (Path(root), org)
+    while not built_dir(*at).is_dir() and (record_path := refined_dir(*at) / DERIVED).is_file():
+        if at in seen:
+            raise ValueError(f"{org}: its derived records name each other")
+        seen.add(at)
+        source = (read_json_object(record_path) or {}).get("source")
+        if not isinstance(source, dict) or not {"root", "org"} <= source.keys():
+            raise ValueError(f"{record_path} names no source")
+        at = (Path(source["root"]), str(source["org"]))
+    return at
+
+
+def sealed_reason(root: Path, org: str) -> str | None:
+    """Why the test window of `org`'s corpus under `root` may not be read, or None once it may."""
+    at = sealed_corpus(root, org)
+    try:
+        reason = seal_refusal(read_seal(*at))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{seal_path(*at)} is not a seal record: {error}") from error
+    return None if reason is None else f"{seal_path(*at)}: {reason}"
+
+
+def in_test_window(row: Mapping[str, Any]) -> bool:
+    """Whether an example's change was created in the sealed test window or later."""
+    return str(row.get("created", ""))[:10] >= TEST_WINDOW_START
+
+
+def refuse_sealed(rows: Iterable[Mapping[str, Any]], sources: Iterable[tuple[Path, str]]) -> None:
+    """Refuse `rows` if any is a test-window example and a source's seal is still closed.
+
+    Asked here, where every stage and analysis gets its examples, and before any of them counts or
+    deduplicates: a reader that asked for itself could forget to.
+    """
+    if not any(in_test_window(row) for row in rows):
+        return
+    for root, org in sources:
+        try:
+            reason = sealed_reason(root, org)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+        if reason:
+            raise SystemExit(f"{org}: holds test-window examples; it is sealed ({reason})")
+
+
+def _rows(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
 def refined_month_files(root: Path, org: str) -> list[Path]:
-    """The refined month files, refusing a refinement that no longer matches its sources."""
+    """The refined month files, refusing a refinement that no longer matches its sources, and one
+    holding test-window examples while its seal is closed."""
     stale = stale_refinements(root, org)
     if stale:
         raise SystemExit(
             f"{org}: corpus not current under the build and label rules "
             f"({len(stale)}: {stale[:3]}); rebuild or refine it (`python -m sphragis.corpus`)"
         )
-    return sorted(refined_dir(root, org).glob("*.jsonl"))
+    paths = sorted(refined_dir(root, org).glob("*.jsonl"))
+    refuse_sealed((row for path in paths for row in _rows(path)), [(Path(root), org)])
+    return paths
 
 
 def refined_examples(root: Path, org: str) -> list[dict[str, Any]]:
-    """An organization's refined examples, refusing a stale refinement."""
-    rows: list[dict[str, Any]] = []
-    for path in refined_month_files(root, org):
-        rows.extend(json.loads(line) for line in path.read_text().splitlines() if line)
-    return rows
+    """An organization's refined examples, refused as `refined_month_files` refuses them."""
+    return [row for path in refined_month_files(root, org) for row in _rows(path)]
 
 
 def file_record(path: Path) -> Path:
@@ -335,15 +394,30 @@ def derived_file_rows(path: Path, *, legacy: bool = False) -> list[dict[str, Any
     """
     if not legacy and (reason := stale_derived_file(path)):
         raise SystemExit(reason)
-    rows = [json.loads(line) for line in Path(path).read_text().splitlines() if line]
+    rows = _rows(Path(path))
     if not rows:
         raise SystemExit(f"{path}: holds no examples")
+    sources = derived_sources(path)
+    if not sources and any(in_test_window(row) for row in rows):
+        raise SystemExit(f"{path}: holds test-window examples and names no source to ask a seal of")
+    refuse_sealed(rows, sources)
+    return rows
+
+
+def training_file_rows(path: Path, *, legacy: bool = False) -> list[dict[str, Any]]:
+    """`derived_file_rows` for a caller that trains on some or all of the file.
+
+    Refused when it holds a test-window example, the seal open or not: these callers take a whole
+    file, or hold out part of it at random, so the example could be trained on.
+    """
+    rows = derived_file_rows(path, legacy=legacy)
+    if any(in_test_window(row) for row in rows):
+        raise SystemExit(f"{path}: holds test-window examples, which would be trained on")
     return rows
 
 
 def built_examples(root: Path, org: str) -> list[dict[str, Any]]:
     """Examples as built, before the label rules: only for analysing what the rules remove."""
-    rows: list[dict[str, Any]] = []
-    for path in sorted(built_dir(root, org).glob("*.jsonl")):
-        rows.extend(json.loads(line) for line in path.read_text().splitlines() if line)
+    rows = [row for path in sorted(built_dir(root, org).glob("*.jsonl")) for row in _rows(path)]
+    refuse_sealed(rows, [(Path(root), org)])
     return rows

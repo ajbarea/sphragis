@@ -49,6 +49,11 @@ if [ -z "${RUN_TAG+set}" ]; then
   RUN_TAG="${SLURM_CLUSTER_NAME:-tigris}"
   [ "$RUN_TAG" != tigris ] || RUN_TAG=""
 fi
+# `-test` marks a read of the test window (EVAL_WINDOW=test, below), which readers of the development
+# window leave out by that name, so a tag may not carry it.
+case "-$RUN_TAG-" in
+  *-test-*) echo "RUN_TAG=$RUN_TAG: a result tagged -test is a read of the test window" >&2; exit 1 ;;
+esac
 export RESULT_SUFFIX="${RUN_TAG:+-$RUN_TAG}"
 # LEGACY_CORPUS=1 lets a job read corpus files cut before the current label rules, to reproduce an
 # earlier result, and the result records it. Any other value, 0 included, leaves the check on.

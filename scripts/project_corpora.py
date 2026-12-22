@@ -22,9 +22,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from sphragis.corpus.load import refined_month_files, write_derived_file
+from sphragis.corpus.load import in_test_window, refined_month_files, write_derived_file
 from sphragis.corpus.pipeline import run_dedup
-from sphragis.corpus.windows import WINDOWS
+from sphragis.corpus.windows import TEST_WINDOW_START, WINDOWS
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--org", default="qt")
@@ -35,7 +35,7 @@ parser.add_argument(
     choices=("pilot", "train", "dev", "all"),
     help="repeatable; default train. RQ2's clients need no time split, so they may pool train "
     "and dev, or take `all` months present, which an organization outside the study's windows "
-    "needs. The test window is never offered, and `all` cannot reach it: it is never fetched.",
+    "needs. The test window is never offered, and `all` stops where it starts.",
 )
 parser.add_argument(
     "--projects", action="append", default=[], help="repeatable; default the top two"
@@ -43,15 +43,15 @@ parser.add_argument(
 
 
 def load(org: str, window: str) -> list[dict[str, Any]]:
-    # `all` takes every month built for this organization. The test window is sealed and never
-    # fetched, so there is nothing of it on disk for `all` to reach.
-    first, last = ("0000-00-00", "9999-99-99") if window == "all" else WINDOWS[window]
+    # `all` takes every month built for this organization before the test window. A client's corpus
+    # is trained on, so a test-window example stays out whatever its month and its seal.
+    first, last = ("0000-00-00", TEST_WINDOW_START) if window == "all" else WINDOWS[window]
     rows: list[dict[str, Any]] = []
     for path in refined_month_files(Path("datasets/gerrit"), org):
         if not (first[:7] <= path.stem < last[:7]):
             continue
         rows.extend(json.loads(line) for line in path.open() if line.strip())
-    kept, _ = run_dedup(rows)
+    kept, _ = run_dedup([row for row in rows if not in_test_window(row)])
     return kept
 
 

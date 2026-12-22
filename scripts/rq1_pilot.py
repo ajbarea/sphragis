@@ -15,7 +15,7 @@ from pathlib import Path
 
 import torch
 
-from sphragis.corpus.load import derived_file_rows
+from sphragis.corpus.load import training_file_rows
 from sphragis.corpus.pipeline import run_dedup
 from sphragis.experiment.cells import RERUN_RANK
 from sphragis.experiment.decomposition import (
@@ -164,7 +164,7 @@ for org in orgs:
         # Pilot shape: one month, held out by change. No time separation, so it measures
         # whether the apparatus runs, not the contrast the report claims.
         path = dict(e.split("=", 1) for e in args.corpus)[org]
-        rows = derived_file_rows(Path(path), legacy=args.legacy_corpus)
+        rows = training_file_rows(Path(path), legacy=args.legacy_corpus)
         kept, removed = run_dedup(rows)
         train, evaluate_on = holdout_by_change(kept, seed=args.split_seed)
         source_note, examples = f"holdout seed {args.split_seed} over {path}", len(rows)

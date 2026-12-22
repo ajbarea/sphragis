@@ -23,7 +23,7 @@ import random
 from pathlib import Path
 
 from sphragis.corpus.halves import assign, project_counts
-from sphragis.corpus.load import refined_examples
+from sphragis.corpus.load import refined_examples, sealed_reason
 from sphragis.corpus.pipeline import run_dedup, run_split
 from sphragis.corpus.windows import WINDOWS
 
@@ -79,7 +79,13 @@ def sample(root: Path, org: str, windows: list[str], per_cell: int, seed: int) -
 def main() -> None:
     args = parser.parse_args()
     if "test" in args.windows:
-        raise SystemExit("the test window is sealed and is never sampled")
+        for org in args.org or ["openstack", "qt"]:
+            try:
+                reason = sealed_reason(args.root, org)
+            except ValueError as error:
+                raise SystemExit(str(error)) from error
+            if reason:
+                raise SystemExit(f"{org}'s test window is sealed ({reason})")
     sheet = [
         entry
         for org in args.org or ["openstack", "qt"]

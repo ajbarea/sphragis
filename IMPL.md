@@ -8,6 +8,14 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## In flight
 
+- **Issue #314, a Gerrit organization's test read (branch `fix/314-test-read`).** Done: the loader
+  asks the seal, the fetch ends at the window's end, no corpus file with a test-window example is
+  trained on, the label audit and the funnel follow the seal (research log, 2026-12-22). Open, each
+  needing a dated decision before the fetch: late changes to the earlier windows, relation chains for
+  test changes, and a test-window change that reuses an earlier change's Change-Id. Verify:
+  `uv run pytest tests/unit/corpus/test_windowed.py tests/unit/test_rq1_pilot_guards.py
+  tests/unit/test_dataset_funnel.py tests/unit/corpus/test_cli.py`.
+
 - **Issue #312, the replication members before the fetch (branch `feat/member-pilots`).** Seals,
   the exact near-duplicate filter, the GitHub reading of the capture model. Apache's
   projection is written, .NET's is refused. Next: on TIGRIS copy the two corpora to
@@ -174,7 +182,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`--through-test`, `--window test`); `relation_chains.py` still reads the earlier windows only (`WINDOWS_READ`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; dedup now sees test rows, so a training row or the boilerplate count may move |
    | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist |
-   | A Gerrit test read end to end (#314) | ❌ changes created after the window stop the corpus loading, late changes move train and dev, test changes have no chain, two scripts can train on test rows, some readers never open |
+   | A Gerrit test read end to end (#314) | ❌ the loader, the fetch's end and training on test rows are fixed on this branch; late changes, chains for test changes and reused Change-Ids wait on dated decisions |
    | Anonymous, history-free export of this repository for double-anonymous review | ❌ not started |
    | Paper: sections that need no results | 📋 papers#178, open |
    | TIGRIS maintenance 2027-01-05 and 2027-02-09, 08:00 to 20:00 | plan runs around both |

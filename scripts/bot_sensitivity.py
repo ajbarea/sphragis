@@ -25,6 +25,7 @@ import json
 from pathlib import Path
 
 from sphragis.corpus.automated import matched_bot, registry_digest
+from sphragis.corpus.load import built_examples
 from sphragis.experiment.runs import merge
 from sphragis.experiment.walk import crossed_gate
 from sphragis.provenance import provenance_header
@@ -49,14 +50,10 @@ def automated_ids(corpus: Path, orgs: list[str]) -> set[str]:
     if missing:
         raise SystemExit(f"no built examples for {missing} under {corpus}")
     for org in sorted(sources):
-        for path in sorted((corpus / org / "examples").glob("*.jsonl")):
-            for line in path.read_text().splitlines():
-                if not line:
-                    continue
-                row = json.loads(line)
-                comments = row.get("comments") or []
-                if comments and all(matched_bot(c) is not None for c in comments):
-                    found.add(row["id"])
+        for row in built_examples(corpus, org):
+            comments = row.get("comments") or []
+            if comments and all(matched_bot(c) is not None for c in comments):
+                found.add(row["id"])
     return found
 
 
