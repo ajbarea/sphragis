@@ -87,9 +87,16 @@ def test_organizations_whose_rows_differ_are_refused() -> None:
         funnel.table({"organizations": {"a": org("x"), "b": org("y")}})
 
 
-def test_a_manifest_counting_the_test_window_is_refused(tmp_path) -> None:
-    with pytest.raises(ValueError, match="seal is broken"):
-        funnel.funnel(_corpus(tmp_path, test=1), "acme")
+def test_the_test_window_is_counted_only_once_its_seal_opens(tmp_path, monkeypatch) -> None:
+    root = _corpus(tmp_path, test=6)
+    monkeypatch.setattr("sphragis.corpus.split.today_utc", lambda: "2027-02-01")
+    with pytest.raises(ValueError, match="counts test-window examples, sealed"):
+        funnel.funnel(root, "acme")
+    (root / "acme" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-19"}))
+    read = funnel.funnel(root, "acme")
+    assert read["windows"]["test"] == 6 and read["examples"] == 13
+    table = funnel.table({"organizations": {"acme": read}})
+    assert "| **Examples kept, test window** | examples | 6 |" in table
 
 
 def test_a_page_without_one_pair_of_markers_is_refused() -> None:

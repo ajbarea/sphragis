@@ -607,6 +607,13 @@ def test_results_on_another_cluster_are_named_for_it_unless_tagged(tmp_path: Pat
 
 def test_a_run_tag_names_the_results(tmp_path: Path) -> None:
     assert _suffix(tmp_path, SLURM_CLUSTER_NAME="sporc", RUN_TAG="sporc-a100") == "[-sporc-a100]"
+    assert _suffix(tmp_path, RUN_TAG="tested") == "[-tested]"
+
+
+@pytest.mark.parametrize("tag", ["test", "v3-test", "test-rp1.0"])
+def test_a_run_tag_may_not_name_a_development_read_as_a_test_read(tmp_path: Path, tag: str) -> None:
+    with pytest.raises(AssertionError, match="is a read of the test window"):
+        _suffix(tmp_path, RUN_TAG=tag)
 
 
 @pytest.mark.parametrize(

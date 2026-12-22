@@ -28,7 +28,7 @@ from pathlib import Path
 import torch
 from peft import get_peft_model_state_dict, set_peft_model_state_dict
 
-from sphragis.corpus.load import derived_file_rows
+from sphragis.corpus.load import training_file_rows
 from sphragis.experiment.clients import partition
 from sphragis.experiment.model import (
     MODEL_ID,
@@ -105,7 +105,7 @@ def main() -> None:
     specs = sources(args)
     for spec in specs:
         name, _, path = spec.partition("=")
-        rows = derived_file_rows(args.corpus_root / path, legacy=args.legacy_corpus)
+        rows = training_file_rows(args.corpus_root / path, legacy=args.legacy_corpus)
         usable = []
         for row in rows:
             try:

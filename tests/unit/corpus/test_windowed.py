@@ -13,13 +13,21 @@ import pytest
 from sphragis.corpus import split
 from sphragis.corpus.load import (
     DERIVED,
+    built_examples,
+    derived_file_rows,
+    in_test_window,
     mark_derived,
     refined_dir,
+    refined_examples,
+    refined_month_files,
+    sealed_corpus,
+    training_file_rows,
     write_build_record,
+    write_derived_file,
     write_source_record,
 )
 from sphragis.corpus.lookup import read_windows
-from sphragis.corpus.windowed import read_split, sealed_corpus
+from sphragis.corpus.windowed import read_split
 from sphragis.experiment.holdout import window_split
 
 SCRIPTS = Path(__file__).resolve().parents[3] / "scripts"
@@ -33,6 +41,7 @@ def _text(windows: tuple[str, ...]) -> str:
             {
                 "id": f"o:{window}:f:1",
                 "change_id": window,
+                "path": "f.py",
                 "project": "p",
                 "org": "o",
                 "created": f"{DAYS[window]} 00:00:00.000000000",
@@ -87,14 +96,40 @@ def test_a_closed_seal_refuses_a_corpus_holding_the_window_to_every_reader(
 ) -> None:
     on(day)
     _corpus(tmp_path, seal=seal)
-    with pytest.raises(ValueError, match="holds test-window examples; it is sealed"):
+    with pytest.raises(SystemExit, match="holds test-window examples; it is sealed"):
         read_split(tmp_path, "o")
     for eval_window in ("dev", "test"):
-        with pytest.raises(ValueError, match="sealed"):
+        with pytest.raises((ValueError, SystemExit), match="sealed"):
             window_split(tmp_path, "o", eval_window=eval_window)
     for windows in (["train"], ["test"]):
         with pytest.raises(SystemExit, match="sealed"):
             read_windows(tmp_path, "o", windows)
+
+
+def test_the_loader_refuses_sealed_examples_whichever_way_they_are_read(tmp_path: Path, on) -> None:
+    """The analyses that load every row, and a run handed a corpus file, ask no seal themselves."""
+    on("2027-02-01")
+    corpus = tmp_path / "corpus"
+    _corpus(corpus, seal=OPENED)
+    rows = refined_examples(corpus, "o")
+    cut, unsourced = tmp_path / "cut.jsonl", tmp_path / "unsourced.jsonl"
+    write_derived_file(cut, rows, sources=[(corpus, "o")])
+    unsourced.write_text(cut.read_text())
+    readers = {
+        "refined": lambda: refined_examples(corpus, "o"),
+        "months": lambda: refined_month_files(corpus, "o"),
+        "built": lambda: built_examples(corpus, "o"),
+        "cut": lambda: derived_file_rows(cut),
+    }
+    assert all(read() for read in readers.values())
+    with pytest.raises(SystemExit, match="names no source"):
+        derived_file_rows(unsourced, legacy=True)
+    with pytest.raises(SystemExit, match="which would be trained on"):
+        training_file_rows(cut)
+    split.seal_path(corpus, "o").unlink()
+    for name, read in readers.items():
+        with pytest.raises(SystemExit, match="holds test-window examples; it is sealed"):
+            pytest.fail(f"{name} read {read()}")
 
 
 def test_an_open_seal_reads_the_earlier_windows_and_the_test_window(tmp_path: Path, on) -> None:
@@ -136,7 +171,7 @@ def test_a_half_is_under_the_seal_of_the_corpus_it_was_cut_from(tmp_path: Path, 
     _half(halves, source)
     # A seal beside the half opens nothing: the source's is the one that governs.
     split.seal_path(halves, "o-a").write_text(json.dumps(OPENED))
-    with pytest.raises(ValueError, match="sealed"):
+    with pytest.raises((ValueError, SystemExit), match="sealed"):
         window_split(halves, "o-a", eval_window="test")
     split.seal_path(source, "o").write_text(json.dumps(OPENED))
     assert sealed_corpus(halves, "o-a") == (source.resolve(), "o")
@@ -149,7 +184,7 @@ def test_a_half_whose_source_is_not_on_this_machine_stays_sealed(tmp_path: Path,
     _corpus(source, seal=OPENED)
     _half(halves, source)
     source.rename(tmp_path / "moved")
-    with pytest.raises(ValueError, match="sealed"):
+    with pytest.raises((ValueError, SystemExit), match="sealed"):
         window_split(halves, "o-a", eval_window="test")
 
 
@@ -164,7 +199,7 @@ def test_a_fetched_corpus_is_under_its_own_seal_whatever_a_derived_record_in_it_
     _corpus(tmp_path)
     mark_derived(tmp_path, "o", source_root=other, source_org="o")
     assert sealed_corpus(tmp_path, "o") == (tmp_path, "o")
-    with pytest.raises(ValueError, match="sealed"):
+    with pytest.raises((ValueError, SystemExit), match="sealed"):
         read_split(tmp_path, "o")
 
 
@@ -199,7 +234,7 @@ def test_a_sealed_example_that_copies_an_earlier_one_is_refused_not_counted(
     """Deduplication would drop it and leave the test window empty, its count in the report."""
     on("2027-02-01")
     _corpus(tmp_path, text=_text(tuple(DAYS)).replace(" test", " dev"))
-    with pytest.raises(ValueError, match="sealed"):
+    with pytest.raises((ValueError, SystemExit), match="sealed"):
         read_split(tmp_path, "o")
 
 
@@ -244,3 +279,109 @@ def test_each_listing_script_follows_the_seal(
     split.seal_path(tmp_path, "openstack").write_text(json.dumps(OPENED))
     script.main()
     assert "openstack" in json.loads(out.read_text())["orgs"]
+
+
+def test_a_corpus_cut_for_training_leaves_the_test_window_out_with_the_seal_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on
+) -> None:
+    on("2027-02-01")
+    root = tmp_path / "datasets" / "gerrit"
+    _corpus(root, seal=OPENED)
+    monkeypatch.chdir(tmp_path)
+    project_corpora = _script("project_corpora")
+    assert {row["change_id"] for row in project_corpora.load("o", "all")} == set(DAYS) - {"test"}
+    calibration = _script("calibration")
+    argv = ["calibration", "--root", str(root), "--org", "o", "--out-dir", "out", "--fraction", "0"]
+    monkeypatch.setattr(sys, "argv", argv)
+    calibration.main()
+    written = "".join(path.read_text() for path in Path("out").glob("*.jsonl"))
+    assert "after train" in written and "after test" not in written
+    cut = tmp_path / "cut.jsonl"
+    write_derived_file(cut, refined_examples(root, "o"), sources=[(root, "o")])
+    monkeypatch.setattr(sys, "argv", ["calibration", "--examples", str(cut), "--out-dir", "out"])
+    with pytest.raises(SystemExit, match="which would be trained on"):
+        calibration.main()
+
+
+def test_the_label_audit_samples_the_test_window_only_once_its_seal_opens(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on
+) -> None:
+    script = _script("label_audit_sample")
+    out = tmp_path / "sheet.jsonl"
+    argv = ["label_audit_sample", "--root", str(tmp_path), "--org", "o", "--windows", "test"]
+    monkeypatch.setattr(sys, "argv", [*argv, "--out", str(out)])
+    _corpus(tmp_path, ("train", "dev"), seal=OPENED)
+    on("2027-01-31")
+    with pytest.raises(SystemExit, match="test window is sealed"):
+        script.main()
+    on("2027-02-01")
+    script.main()
+    assert out.exists()
+
+
+@pytest.mark.parametrize(("day", "held"), [("2025-10-31", False), ("2025-11-01", True)])
+def test_the_test_window_starts_on_its_first_day(day: str, held: bool) -> None:
+    assert in_test_window({"created": f"{day} 00:00:00.000000000"}) is held
+
+
+def test_a_file_cut_from_two_corpora_is_refused_while_either_is_sealed(tmp_path: Path, on) -> None:
+    on("2027-02-01")
+    first, second = tmp_path / "first", tmp_path / "second"
+    _corpus(first, seal=OPENED)
+    _corpus(second, seal=OPENED)
+    cut = tmp_path / "cut.jsonl"
+    write_derived_file(cut, refined_examples(first, "o"), sources=[(first, "o"), (second, "o")])
+    assert derived_file_rows(cut)
+    split.seal_path(second, "o").unlink()
+    with pytest.raises(SystemExit, match="it is sealed"):
+        derived_file_rows(cut)
+
+
+@pytest.mark.parametrize("text", ["[]", "{not json"])
+def test_a_malformed_seal_is_refused_by_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on, text: str
+) -> None:
+    on("2027-02-01")
+    _corpus(tmp_path, seal=OPENED)
+    split.seal_path(tmp_path, "o").write_text(text)
+    with pytest.raises(SystemExit, match=r"o/seal\.json is not a seal record"):
+        refined_examples(tmp_path, "o")
+    audit = _script("label_audit_sample")
+    argv = ["--root", str(tmp_path), "--org", "o", "--windows", "test"]
+    monkeypatch.setattr(sys, "argv", ["x", *argv, "--out", str(tmp_path / "sheet.jsonl")])
+    with pytest.raises(SystemExit, match=r"o/seal\.json is not a seal record"):
+        audit.main()
+
+
+def test_the_sibling_leakage_reads_no_test_row(tmp_path: Path, on) -> None:
+    """A test change reusing a training Change-Id would otherwise join a half's training rows."""
+    on("2027-02-01")
+    train = json.loads(_text(("train",)))
+    other = {**train, "id": "o:other:f:1", "change_id": "other", "project": "q", "before": "zq"}
+    pick = json.loads(_text(("test",))) | {"change_id": train["change_id"]}
+    text = "".join(json.dumps(row) + "\n" for row in (train, other, pick))
+    _corpus(tmp_path, seal=OPENED, text=text)
+    halves = _script("sibling_leakage").windows_by_half(tmp_path, "o")
+    held = {row["id"] for half in halves.values() for rows in half.values() for row in rows}
+    assert held == {train["id"], other["id"]}
+
+
+def test_the_bot_sensitivity_asks_the_seal(tmp_path: Path, on) -> None:
+    on("2027-02-01")
+    _corpus(tmp_path)
+    with pytest.raises(SystemExit, match="it is sealed"):
+        _script("bot_sensitivity").automated_ids(tmp_path, ["o"])
+
+
+def test_the_window_report_leaves_the_test_window_out_of_its_totals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on
+) -> None:
+    on("2027-02-01")
+    _corpus(tmp_path, seal=OPENED)
+    out = tmp_path / "report.json"
+    argv = ["window_report", "--root", str(tmp_path), "--org", "o", "--out", str(out)]
+    monkeypatch.setattr(sys, "argv", argv)
+    _script("window_report")
+    report = json.loads(out.read_text())["o"]
+    listed = sum(window["examples"] for window in report["windows"].values())
+    assert report["examples"] == report["after_dedup"] == listed == len(DAYS) - 1
