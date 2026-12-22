@@ -706,10 +706,13 @@ def _replication_cell(
             "org": org,
             "runs": 24,
             "spread_targets": _CALIBRATION,
+            "planned_changes": 2_000,
+            "refused_changes": None,
         },
         "sensitivity": {
             "metric": "logprob_per_token",
             "org": org,
+            "refused_changes": None,
             "cells": 1,
             "runs": 24,
             "spread_target": "sizing_bound_90",
@@ -1087,7 +1090,7 @@ _SIM = {"apache": _sim(0.03)}
                 }
             },
             {"apache": {k: v for k, v in _sim(0.03).items() if k != "planned_changes"}},
-            "apache: planned_changes None",
+            "apache: its simulation does not record the test sizes",
         ),
         ([], _SIM, "cells must map"),
         ({"apache": _GOOD | {"intervals": {"by_cells": {}}}}, _SIM, "apache: intervals"),
@@ -1136,8 +1139,10 @@ def test_a_read_waits_for_its_organizations_to_be_frozen(
         "spread_target": "sizing_bound_90",
         "metric": REGISTERED_METRIC,
         "cluster_unit": "change",
+        "both_sizes": True,
     }
     assert registered_read("openstack")["cluster_unit"] == "chain"
+    assert "both_sizes" not in registered_read("openstack")
 
 
 @pytest.mark.parametrize("bad", [0.0, -0.01, True, float("nan")])
@@ -4166,3 +4171,41 @@ def test_qt_check_5_is_the_marker_plant(admitted) -> None:
                 coprimary_simulations={o: _on_other(s) for o, s in sims.items()},
                 **_h2_reads(h2_report, h2_sim),
             )
+
+
+def test_a_members_k_and_bound_are_at_one_planned_size_and_k_at_a_refused_one_too(frozen) -> None:
+    """.NET is sized from its development rate, its K read at the refused rate's size as well."""
+    frozen("apache")
+
+    def gate(k_from: dict, sensitivity: dict, drop: tuple[str, str] | None = None) -> dict:
+        cell = {
+            **_GOOD,
+            "k_from": {**_GOOD["k_from"], **k_from},
+            "sensitivity": {**_GOOD["sensitivity"], **sensitivity},
+        }
+        if drop:
+            del cell[drop[0]][drop[1]]
+        simulation = _sim(0.03, planned=cell["sensitivity"]["planned_changes"])
+        refused = cell["sensitivity"].get("refused_changes")
+        return replication_gate(
+            {"apache": cell}, simulations={"apache": {**simulation, "refused_changes": refused}}
+        )
+
+    both = {"refused_changes": 2_500}
+    assert gate({}, {})["cells"]["apache"]["verdict"]
+    assert gate(both, both)["cells"]["apache"]["verdict"]
+    with pytest.raises(ValueError, match="refused size None, and its projection refused 2500"):
+        gate({}, both)
+    # The simulation handed to the gate is the one the cell recorded, refused size included.
+    with pytest.raises(ValueError, match="not the one its cell was read under"):
+        replication_gate(
+            {"apache": _GOOD}, simulations={"apache": {**_sim(0.03), "refused_changes": 2_500}}
+        )
+    with pytest.raises(ValueError, match="simulated at 2000 planned changes, its bounds at 1900"):
+        gate({}, {"planned_changes": 1_900})
+    for source, name in (("k_from", "K source"), ("sensitivity", "simulation")):
+        for field in ("refused_changes", "planned_changes"):
+            if (source, field) == ("sensitivity", "planned_changes"):
+                continue
+            with pytest.raises(ValueError, match=f"its {name} does not record the test sizes"):
+                gate({}, {}, drop=(source, field))

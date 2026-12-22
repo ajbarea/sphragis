@@ -673,3 +673,54 @@ def test_main_refuses_a_spread_target_beside_a_test_read(
             "--spread-target",
             "sizing_bound_90",
         )
+
+
+def test_a_refused_rates_size_sizes_k_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The size a refused rate gives is simulated for K's null alone, and every simulation of that
+    projection records it, so `k_coverage.py` can ask for its grid."""
+    committed = ROOT / "datasets/results/project-windows-wikimedia-v3.json"
+    projection = json.loads(committed.read_text())
+    size = int(projection["test"]["projected_changes"])
+    partition_sensitivity = _stubbed_main(monkeypatch)
+    report = _run_main(partition_sensitivity, tmp_path, monkeypatch)
+    assert (report["planned_changes"], report["refused_changes"]) == (size, None)
+    refuses = ("--planned-from", "refused")
+    with pytest.raises(SystemExit, match="refused no rate"):
+        _run_main(partition_sensitivity, tmp_path, monkeypatch, *refuses)
+
+    second = tmp_path / "projection.json"
+    second.write_text(json.dumps({**projection, "refused": {"projected_changes": size + 520.9}}))
+    given = ("--projection", str(second))
+    report = _run_main(partition_sensitivity, tmp_path, monkeypatch, *given)
+    assert (report["planned_changes"], report["refused_changes"]) == (size, size + 520)
+    report = _run_main(partition_sensitivity, tmp_path, monkeypatch, *given, *refuses)
+    assert (report["planned_changes"], report["refused_changes"]) == (size + 520, size + 520)
+    assert "refused.projected_changes" in report["inputs"]["planned_changes"]
+    # A full simulation there would give the bound the rule reads at the planned size alone.
+    monkeypatch.setattr(sys, "argv", [a for a in sys.argv if a != "--null-only"])
+    with pytest.raises(SystemExit, match="sizes K alone"):
+        partition_sensitivity.main()
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({"PLANNED_FROM": "refused", "NULL_ONLY": "1"}, "--planned-from refused|-refused-rate"),
+        ({"PLANNED_FROM": "refused"}, None),
+        ({"PLANNED_FROM": "refused", "NULL_ONLY": "1", "TEST_READ": "read.json"}, None),
+        ({"PLANNED_FROM": "test"}, "|"),
+        ({}, "|"),
+        ({"PLANNED_FROM": "dev"}, None),
+    ],
+)
+def test_the_sbatch_names_the_refused_rates_size(env: dict, expected: str | None) -> None:
+    sbatch = (ROOT / "scripts" / "partition_sensitivity.sbatch").read_text()
+    block = sbatch[sbatch.index("# PLANNED_FROM=") : sbatch.index("# CALIBRATE=1")]
+    script = f"COVERAGE_ARGS=(); RESULT_SUFFIX=''\n{block}" + (
+        'echo "${COVERAGE_ARGS[*]}|$RESULT_SUFFIX"\n'
+    )
+    env = {"PATH": "/usr/bin:/bin", **env}
+    run = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+    assert (run.stdout.strip() or None) == expected

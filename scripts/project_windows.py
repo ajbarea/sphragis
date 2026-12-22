@@ -7,6 +7,10 @@ test window is projected over its registered months (`WINDOWS`, twelve) at the e
 registered horizon permits, on the corpus version the study runs: `--root` and `--window-report`
 name it.
 
+A replication member whose projection is refused is sized from its dev window's own rate instead,
+and the size the refused rate gives is kept beside it as `refused`: its K is simulated at both and
+the larger taken (registered decisions, "Added after registration", 2026-12-22).
+
     uv run --no-sync --no-active python scripts/project_windows.py \\
         --root ../wm-bots/datasets/gerrit --org openstack \\
         --window-report datasets/results/window-report-openstack-v3.json \\
@@ -30,6 +34,7 @@ from censoring import (  # noqa: E402
 )
 
 from sphragis.corpus.windows import FETCH_HORIZON_MONTHS, shift_month  # noqa: E402
+from sphragis.experiment.decomposition import REPLICATION_MEMBERS  # noqa: E402
 from sphragis.provenance import provenance_header  # noqa: E402
 
 # How far the dev-window prediction may miss before the capture model is not usable for
@@ -62,6 +67,16 @@ def dev_reading(miss: float, tolerance: float = DEV_TOLERANCE) -> str:
     if miss > tolerance:
         return "refuse"
     return "lower_bound" if miss < -tolerance else "holds"
+
+
+def planned(reading: str, org: str, train_rate: float, dev_rate: float) -> dict[str, float] | None:
+    """The monthly rates to project the sealed window from: `test`, the planned size's, and for a
+    replication member the check refuses, `refused` beside it. None where the study has no size."""
+    if reading != "refuse":
+        return {"test": train_rate}
+    if org not in (REPLICATION_MEMBERS or ()):
+        return None
+    return {"test": dev_rate, "refused": train_rate}
 
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -121,19 +136,34 @@ def main() -> None:
         f"actual {actual} ({100 * miss:+.1f}%)"
     )
     reading = out["dev_check"]["reading"]
-    if reading == "refuse":
+    dev_rate = actual / dev["mean_captured"] / dev_months
+    rates = planned(reading, args.org, true_rate, dev_rate)
+    if rates is None:
         args.out.write_text(json.dumps(out, indent=2) + "\n")
         raise SystemExit(
             f"refusing to project the sealed window: the dev over-prediction {100 * miss:+.1f}% "
             f"exceeds {100 * DEV_TOLERANCE:.0f}%, so the projection could overstate the window"
         )
     test_months = len(test["months"])
-    out["test"] = {
-        "months": test_months,
-        "fetch": FETCH,
-        "captured": test["mean_captured"],
-        "projected_changes": true_rate * test_months * test["mean_captured"],
-    }
+    for name, rate in rates.items():
+        out[name] = {
+            "months": test_months,
+            "fetch": FETCH,
+            "captured": test["mean_captured"],
+            "projected_changes": rate * test_months * test["mean_captured"],
+        }
+    if "refused" in rates:
+        out["dev"] = {
+            "months": dev_months,
+            "changes": actual,
+            "captured": dev["mean_captured"],
+            "true_changes_per_month": dev_rate,
+        }
+        out["test"]["rate"], out["refused"]["rate"] = "dev", "train"
+        print(
+            f"the train rate is refused at {100 * miss:+.1f}% on dev; it would give "
+            f"{int(out['refused']['projected_changes'])} changes, the second size K is simulated at"
+        )
     if reading == "lower_bound":
         out["test"]["lower_bound"] = True
     args.out.write_text(json.dumps(out, indent=2) + "\n")

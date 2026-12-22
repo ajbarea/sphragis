@@ -380,7 +380,11 @@ def registered_read(org: str, *, hypothesis: str = "H1") -> dict[str, Any]:
             raise ValueError(f"{org} is a replication member, read on H1 alone")
         if REPLICATION_MEMBERS is None or org not in REPLICATION_MEMBERS:
             raise ValueError(f"{org} is not a frozen replication member")
-        return _read_at([REPLICATION_CONFIDENCE], cells=1, cluster_unit="change")
+        return {
+            **_read_at([REPLICATION_CONFIDENCE], cells=1, cluster_unit="change"),
+            # Its K and bound say the sizes they were simulated at (`cells.require_both_sizes`).
+            "both_sizes": True,
+        }
     if ADMITTED_ORGANIZATIONS is None or org not in ADMITTED_ORGANIZATIONS:
         raise ValueError(f"{org} is not among the frozen admitted organizations")
     spec = registered_design(ADMITTED_ORGANIZATIONS)
@@ -675,6 +679,7 @@ def _registered_bounds(
         and simulation.get("org") == recorded.get("org")
         and simulation.get("runs") == recorded.get("runs")
         and simulation.get("planned_changes") == recorded.get("planned_changes")
+        and simulation.get("refused_changes") == recorded.get("refused_changes")
         and same_calibration(simulation.get("spread_targets"), recorded.get("spread_targets"))
         and drawn_as_recorded
     ):

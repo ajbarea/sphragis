@@ -136,6 +136,7 @@ def _sensitivity(
                 "org": org,
                 "runs": len(ADMISSIBLE),
                 "planned_changes": 1,
+                "refused_changes": None,
                 "spread_targets": spread_targets(pilot),
                 "by_target": targets,
             }
@@ -311,6 +312,26 @@ def test_a_replication_member_reads_its_test_window_through_the_gate(
     assert gate["below_projection"] == []
 
 
+def test_a_member_with_a_refused_rate_reads_only_under_a_k_found_at_both_sizes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    """.NET's case: its K and its bound each record the size its refused training rate gives."""
+    argv = _replication_argv(tmp_path, "test")
+    simulated = tmp_path / "sensitivity.json"
+    simulated.write_text(json.dumps({**_simulation(tmp_path), "refused_changes": 9}))
+    with pytest.raises(SystemExit, match="refused size None, and its projection refused 9"):
+        _main(monkeypatch, argv)
+    sizing = tmp_path / "sizing.json"
+    beside = {"refused_rate": {"planned_changes": 9}}
+    sizing.write_text(json.dumps({**json.loads(sizing.read_text()), **beside}))
+    _main(monkeypatch, argv)
+    report = json.loads((tmp_path / "pilot.json").read_text())
+    assert report["k_from"]["refused_changes"] == report["sensitivity"]["refused_changes"] == 9
+    simulations = {"apache": _simulation(tmp_path)}
+    gate = decomposition.replication_gate({"apache": report}, simulations=simulations)
+    assert gate["cells"]["apache"]["verdict"] == "supported"
+
+
 def test_the_gate_refuses_a_members_development_pilot(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
 ) -> None:
@@ -415,6 +436,9 @@ def _registered_metric(argv: list[str]) -> list[str]:
                 "org": pilot.get("org"),
                 "metric": REGISTERED_METRIC,
                 "runs": pilot["sizing"]["runs"],
+                # The sizes K was found at, the simulation's (`cells.require_both_sizes`).
+                "planned_changes": 1,
+                "refused_rate": None,
                 # H2's K is the coverage rule read at its registered K (`k_coverage.py
                 # --registered-runs`).
                 **(

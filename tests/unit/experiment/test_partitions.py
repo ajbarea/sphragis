@@ -365,10 +365,13 @@ def test_a_cell_written_to_json_reads_the_same_through_the_replication_gate(
             "runs": 4,
             "spread_targets": calibration,
             "metric": "logprob_per_token",
+            "planned_changes": cell["changes"] + 1,
+            "refused_changes": None,
         },
         "sensitivity": {
             "metric": "logprob_per_token",
             "org": "apache",
+            "refused_changes": None,
             "cells": 1,
             "runs": 4,
             "spread_target": "sizing_bound_90",

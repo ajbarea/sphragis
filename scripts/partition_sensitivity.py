@@ -180,6 +180,14 @@ parser.add_argument(
 # null alone, without the detectable-effect bisection.
 parser.add_argument("--runs", type=int, help="K to simulate in place of the pilot's sizing")
 parser.add_argument("--null-only", action="store_true", help="the null's rates only, no bisection")
+# A replication member sized from its development rate has its K simulated at the refused rate's
+# size too (registered decisions, 2026-12-22); its bound is simulated at the planned size alone.
+parser.add_argument(
+    "--planned-from",
+    choices=("test", "refused"),
+    default="test",
+    help="the projection's planned size, or the one its refused rate gives (with --null-only)",
+)
 # H2 at K = 40 holds its null at 95% but not at 97.5% (research log, 2026-10-29), so its critical
 # value is calibrated from the simulated null at each spread point (research log, 2026-10-30).
 parser.add_argument(
@@ -768,6 +776,13 @@ def main() -> None:
     projection = json.loads(args.projection.read_text())
     if projection["org"] != args.org or projection["test"] is None:
         raise SystemExit(f"{args.projection}: no test-window projection for {args.org}")
+    refused = projection.get("refused")
+    if args.planned_from == "refused" and (refused is None or not args.null_only):
+        raise SystemExit(
+            f"--planned-from refused: {args.projection} refused no rate"
+            if refused is None
+            else "--planned-from refused sizes K alone; it takes --null-only"
+        )
     # Chains are drawn instead of changes only on a pilot read under chains, and the other way
     # round; the planned test changes become chains at the training window's ratio, the window
     # nearest the test window's size (a larger window joins more of its changes into chains).
@@ -801,7 +816,7 @@ def main() -> None:
             cells=args.cells,
             metric=args.metric,
             placebo=args.placebo,
-            projected=projection["test"]["projected_changes"] * (ratio or 1.0),
+            projected=projection[args.planned_from]["projected_changes"] * (ratio or 1.0),
         )
     except ValueError as error:
         raise SystemExit(str(error)) from error
@@ -909,7 +924,8 @@ def main() -> None:
             "levels": f"{args.pilot}: levels",
             "spread_targets": f"{args.pilot}: per_run and runs_left_out, chi-squared bounds",
             "calibration_changes": f"{args.pilot}: changes",
-            "planned_changes": f"{args.projection}: test.projected_changes, rounded down"
+            "planned_changes": f"{args.projection}: {args.planned_from}.projected_changes, "
+            "rounded down"
             + (
                 ""
                 if ratio is None
@@ -921,6 +937,9 @@ def main() -> None:
             "reference": f"{args.admissible}: reference",
         },
         "planned_changes": args.size,
+        # Set where the development window's rate replaced a refused training rate:
+        # `k_coverage.py` then takes no K without the grid at this size.
+        "refused_changes": None if refused is None else int(refused["projected_changes"]),
         "pilot_changes": len(pool),
         "projects": len({p for _, p in pool}),
         "family_alpha": FAMILY_ALPHA,

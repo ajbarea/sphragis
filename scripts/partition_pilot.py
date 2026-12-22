@@ -508,6 +508,14 @@ def main() -> None:
             "critical_p": sizing_artifact.get("critical_p"),
             # The cell the K was found for, which a test read checks (`require_test_read`).
             "cell": list(cell_of(sizing_artifact)),
+            # The test sizes the coverage rule was simulated at, the second where the training
+            # rate was refused; absent from an artifact that does not say (`require_both_sizes`).
+            "planned_changes": sizing_artifact.get("planned_changes"),
+            **(
+                {"refused_changes": (sizing_artifact["refused_rate"] or {}).get("planned_changes")}
+                if "refused_rate" in sizing_artifact
+                else {}
+            ),
         }
         # Only a test read is checked against its simulation's calibration.
         if window == "test":
@@ -555,6 +563,7 @@ def main() -> None:
             "cells": args.h1_cells,
             "spread_targets": sensitivity.get("spread_targets"),
             "planned_changes": sensitivity.get("planned_changes"),
+            **{key: sensitivity[key] for key in ("refused_changes",) if key in sensitivity},
             "metric": sensitivity.get("metric", "exact_match"),
             "cluster_unit": recorded_cluster(sensitivity, args.sensitivity),
             "calibrated": bool(sensitivity.get("calibrated")),

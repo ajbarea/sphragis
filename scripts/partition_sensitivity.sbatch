@@ -65,6 +65,17 @@ case "${NULL_ONLY:-0}" in
   0) ;;
   *) echo "NULL_ONLY must be 0 or 1, not $NULL_ONLY" >&2; exit 1 ;;
 esac
+# PLANNED_FROM=refused: K's null at the size a member's refused rate gives (registered decisions,
+# 2026-12-22), with RUNS and NULL_ONLY=1, under a result name of its own.
+case "${PLANNED_FROM:-test}" in
+  refused)
+    if [ "${NULL_ONLY:-0}" != 1 ] || [ -n "${TEST_READ:-}" ]; then
+      echo "PLANNED_FROM=refused sizes K alone: it takes NULL_ONLY=1 and no TEST_READ" >&2; exit 1
+    fi
+    COVERAGE_ARGS+=(--planned-from refused); RESULT_SUFFIX="$RESULT_SUFFIX-refused-rate" ;;
+  test) ;;
+  *) echo "PLANNED_FROM must be test or refused, not $PLANNED_FROM" >&2; exit 1 ;;
+esac
 # CALIBRATE=1: the critical p calibrated from the simulated null, where registered (H2 at its K
 # on either score, H1's co-primary score; research log, 2026-10-30), under a result name of its own.
 case "${CALIBRATE:-0}" in
