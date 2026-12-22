@@ -5,10 +5,11 @@ description: Every choice fixed before the seal opens, with the measurement that
 
 # Registered decisions
 
-Each decision below is fixed before the seal opens and stated in the Stage 1 report. Every one is
-recorded with the evidence that chose it, so a reader can check the choice rather than take
-it. Changing one after the test window is fetched is a protocol deviation and has to be
-declared as one.
+Each decision below is fixed before the seal opens and stated in the Stage 1 report, except what
+opens the seal (Fetch horizon, changed 2026-12-08) and four steps added after registration, which
+have a section of their own. Every one is recorded with the evidence that chose it, so a reader can
+check the choice rather than take it. Changing one after the test window is fetched is a protocol
+deviation and has to be declared as one.
 
 They are grouped by where the decision came from. The first group holds choices argued from
 the design and from prior work. The second holds choices a measurement made, under a rule
@@ -143,7 +144,7 @@ LLVM's or Grafana's qualifies, so each is reported as not collected (research lo
 None joins later. Each member is read on H1 only, with the Gerrit
 cells' windows, rules and estimand, on the two-sided 97.5% interval; its K comes from its own
 development pilot and its bound from its own simulation, of that one cell at 97.5%, both fixed
-before its test window is fetched. The family's reported outcome is the partial conjunction r over its members at
+before its test window is fetched (.NET's planned size: "Added after registration"). The family's reported outcome is the partial conjunction r over its members at
 one-sided 0.0125, with each cell's verdict; it binds no verdict on H1 or H2.
 
 ### Boundary: strictly above zero
@@ -207,7 +208,8 @@ refuses any earlier date on every route (`windows.fetch_horizon`, `split.seal_re
 the OSF route the seal opens at this horizon (research log, 2026-12-08). The projection
 artifacts' `fetch` field names the last month collected, 2027-01, not the day of the fetch.
 
-The sealed window's size is projected from the training months' arrival rate. Where the dev window
+The sealed window's size is projected from the training months' arrival rate (.NET's from its
+development rate: "Added after registration"). Where the dev window
 holds more changes than that rate predicts (Wikimedia), the projection is a lower bound, which only
 enlarges the simulated bounds, provided arrivals do not fall below the training rate. So at fetch
 the realised change count is compared with the projection, and a window below it is reported
@@ -308,7 +310,7 @@ hypothesis the gate reads, on the same draws, at the same levels:
   (`backports.MERGE_UP`: Qt Creator, its perfparser and telemetry plugin, Qbs, the installer
   framework and `qttranslations`, none of OpenStack's or Wikimedia's), fixed so a later merge
   cannot move a test read (registered 2026-10-19, before Qt's listing was committed and after a
-  first reading of it).
+  first reading of it). Apache and .NET are read by the rule in "Added after registration".
 - **Without targets found before the checkpoint.** Recomputed without examples whose added lines
   are found at η ≥ 0.8 in their project's branches as they stood at the evaluated weights' upload
   (`scripts/backport_lookup.py`, `sphragis.corpus.lookup`; registered 2026-10-20, before any
@@ -564,6 +566,86 @@ Decided by a determinism check across jobs and nodes, repeated at the registered
 reproduces on every prediction across two jobs on different nodes, where bf16 differs between
 the jobs and within one process (research log, 2026-09-18 and 2026-10-08), at no measurable cost
 in wall time.
+
+## Added after registration, before the test window is fetched
+
+The study was registered on OSF on 2026-12-03. Testing its pipeline on development data then showed
+four steps the registered plan does not settle. Each was decided on 2026-12-22, before any test data
+was requested or read, by the study's author, on the evidence and with the weak points given here.
+All four go into a second OSF update, filed before the test window is fetched (the first, of
+2026-12-19, changed what opens the seal), and the paper reports each as a deviation or an
+unregistered step. No hypothesis, metric, interval, pass rule or δ changes. Clarifications of
+registered wording, such as whose commit message counts for a GitHub AI trailer, are dated in the
+research log.
+
+Numbers and sources: research log, 2026-12-22, "Four steps the registered plan does not settle".
+
+### .NET's planned test size: projected from its development rate (2026-12-22)
+
+A planned test size is projected from the training months' rate, and refused when that rate
+over-predicts the development window by more than 15%. .NET's does, by 17.8%, and the plan gives no
+other way to size a member. **.NET's planned test size is 2,925 changes, projected by the same capture
+model from its development window's own rate.** Its bound is simulated at 2,925. Its K is found by
+the registered coverage rule at 2,925 and at 3,445, the size the refused training rate gives, and
+the larger K is taken. The rule applies only to a member whose projection is refused; the 15%
+tolerance, Apache's projection and the Gerrit organizations' are unchanged.
+
+*Weak points.* The rate rests on two months and 385 changes: counting error alone gives a 95% range
+of about 2,600 to 3,200, and the capture model corrects the second month heavily. The rule was
+chosen after the refusal was seen, and cannot be checked against the window it is fitted to. For K
+the smaller size is the lenient one, which is why K is read at both. If arrivals fall further, the
+registered small-window rule applies. If the window exceeds 3,445 changes, more false positives than
+nominal are possible, and no registered rule reads that unless the spread rule applies; every member
+and organization has this exposure past its projection.
+
+### Backports on GitHub: by release branch, except where a repository merges back (2026-12-22)
+
+The registered reading without backports (Readings beside the pass rule) finds them by the Gerrit
+hosts' branch names, which match none of .NET's release branches and only some of Apache's, and by
+shared Change-Ids, which GitHub does not have. **For Apache and .NET a
+backport is an example whose pull request was merged into a branch named for a release, when that
+branch is not the repository's main line (its default branch, or the branch most of its frozen
+examples were merged into) and the repository does not merge its release branches back into its
+default branch.** Where a repository merges them back, a change on the release branch is the
+original, the registered rule for Qt Creator. The list of repositories that merge back is read from
+the titles of the default branches' commits of 2024-10 to 2025-10; one merge of a release branch
+puts a repository on it. The list and each repository's default branch are read once and fixed
+before the test window is fetched. A repository first seen in the test window is not on the list: it
+counts as never merging back, and its default branch is read with its pull requests. An example
+whose pull request GitHub no longer returns has no known branch: it stays in the reading, and the
+reading says how many there are. Both name patterns and the list are in the research log.
+
+*Weak points.* No published source was found for the merge-back condition; it comes from the
+registered rule for Qt. Published work describes branch-to-branch rules as logic-based, and its own
+dataset matched the word "backport" instead (Chakroborti et al. 2022). Merge-backs are read from
+commit titles, so a project that words them otherwise has its originals left out, and a topic branch
+named like a release can put its repository on the list. Some names that may be release lines are not
+counted as such (`v6`, `v4` and `staging/1.6.0` hold 37 Apache examples).
+The busiest branch can itself be named for a release, most easily where few examples are held: 75
+examples are kept for that reason alone, 6 of them in .NET's development window, where 9 are left
+out. The reading binds no verdict.
+
+### Deduplicating test examples: against the frozen windows, no frozen example touched (2026-12-22)
+
+The plan keeps the earliest copy of near-duplicate examples, and freezes the earlier windows before
+the test window is fetched, but does not say how examples fetched later are deduplicated. **A test
+example is left out when it nearly repeats a frozen example or an earlier test example, or when the
+registered boilerplate rule removes it judged beside them. No frozen example is removed or
+restored.** The threshold and the boilerplate rule are the registered ones.
+
+*Weak points.* Published practice also runs the other way, keeping the test copy and removing the
+training one (Lee et al. 2022). Training is frozen here and K rests on it, so the cost falls on the
+test window: with the development window standing in, 2.7% to 8.7% of its examples, by organization.
+
+### A Change-Id used again in the test window: the later copy joins neither window (2026-12-22)
+
+The plan says no Change-Id straddles a window boundary, but not what happens when a test-window
+change reuses one that a frozen window holds, as a cherry-pick can. **The test-window copy joins
+neither window and is counted. The frozen change is unchanged.**
+
+*Weak points.* No published source was found for this case, and the rule drops confirmatory
+examples. Few are expected: across the training and development boundary it leaves out one of Qt's
+865 examples and none elsewhere. A GitHub pull request's number is its own, so it cannot arise there.
 
 ## Data read before this report
 

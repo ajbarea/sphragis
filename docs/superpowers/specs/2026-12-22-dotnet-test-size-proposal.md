@@ -1,8 +1,9 @@
-# Proposed deviation: .NET's planned test size from its development window
+# .NET's planned test size from its development window
 
-**Status: proposed on 2026-12-22, not registered.** Nothing in the code or in
-[Registered decisions](../../registered-decisions.md) follows it. If adopted, it is recorded there
-with its date before the test window is fetched, and the paper reports it as a deviation.
+**Status: adopted on 2026-12-22**, after registration and before any test data was requested. It is
+recorded in [Registered decisions](../../registered-decisions.md), goes into the OSF update filed
+before the fetch, and the paper reports it as a deviation. The text below is the proposal as it was
+decided on.
 
 ## What the plan says, and where it stops
 
@@ -22,7 +23,7 @@ no planned size, and without one neither its K nor its bound can be fixed.
 .NET's planned test size is projected from its development window's own rate, by the same capture
 model:
 
-| | changes | captured | months | a month | twelve test months, 98.9% captured |
+| | changes | captured | months | a month | twelve test months, 98.8% captured, rounded down |
 |---|---|---|---|---|---|
 | Training rate (refused) | 2,847 | 98.0% | 10 | 290.5 | 3,445 |
 | Development rate (proposed) | 385 | 78.1% | 2 | 246.6 | **2,925** |

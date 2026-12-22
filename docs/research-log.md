@@ -11814,3 +11814,119 @@ sit on release branches (`release/9.0`), and 239 of Apache's 35,704 (34 pilot, 1
 development), on branches such as `2.1` and `4.20`. A GitHub listing is therefore refused by
 `backports.branches_by_change` and left out of a member's listing by `sensitivity_ids.py`, so a test
 read without a rule stops instead of removing nothing and saying so.
+
+### Four steps the registered plan does not settle, decided before any test data is requested (2026-12-22)
+
+`# research(2026-12)`. The study was registered on 2026-12-03 (https://osf.io/jhnva). Running its
+pipeline on development data showed four steps its text leaves open. The author decided all four on
+2026-12-22. They are in the registered decisions under "Added after registration", with their weak
+points, and go into one OSF update before the test window is fetched. No test data has been requested
+or read, and nothing yet relies on them: no simulation of .NET has run, `sensitivity_ids.py` still
+refuses a GitHub backport listing, and the two rules on test examples are not in the code on `main`.
+
+**1. .NET's planned test size: 2,925 changes.** From `project-windows-dotnet-v3.json` and the same
+capture model:
+
+| rate from | changes | captured | months | a month | twelve test months, 98.8% captured, rounded down |
+|---|---|---|---|---|---|
+| training (refused: 17.8% over development) | 2,847 | 98.0% | 10 | 290.5 | 3,445 |
+| development (adopted) | 385 | 78.1% | 2 | 246.6 | **2,925** |
+
+The bound is simulated at 2,925. K is the larger of the coverage rule's at 2,925 and at 3,445, because
+a smaller window is the cautious choice for the bound and the lenient one for K. The reasons, the
+limits and what happens if arrivals move are in
+`docs/superpowers/specs/2026-12-22-dotnet-test-size-proposal.md`.
+
+**2. Backports on GitHub.** A branch is named for a release when it matches the registered Gerrit
+pattern (`backports.BACKPORT`, case kept, printed here as it stood on 2026-12-22):
+
+```text
+^(?:stable(?:/|-|$)|unmaintained/|bugfix/|release_[\d.]+$|r/stx|(?:fundraising/)?REL\d|(?:deploy/)?wmf/|wmf_deploy$|deployment$|\d+(?:\.\d+)+$|lts-\d|qds[/-]\d|(?:dunfell|gatesgarth|hardknott|honister|kirkstone|langdale|mickledore|nanbield|scarthgap|styhead|walnascar|whinlatter|wrynose|blacksail|garburn)$)
+```
+
+or, ignoring case, one of these:
+
+```text
+^(?:release|branch|stable|support|maintenance|servicing|rel)[-_/](?:[a-z]+-?)?v?\d
+^\d+(?:[._]\d+)*[._]x$
+^[a-z][\w./-]*-\d+(?:\.\d+)*\.x$
+^(?:[\w-]+/)?v\d+-\d+(?:-(?:stable|test))?$
+^vs\d+\.\d+$
+^dev/\d+\.\d+$
+^\d+\.\d+-dev$
+^ozone-\d
+```
+
+A commit title says a branch was merged back when one of these, ignoring case, finds a release-named
+branch other than the default:
+
+```text
+Merge (?:remote-tracking )?(?:branch(?:es)? )?'(?:origin/|upstream/|apache/)?([\w./-]+)'
+from [\w-]+/merge/([\w./-]+?)-to-
+^Merge (?!pull request)(?:origin/|upstream/|apache/)?([\w./-]+)(?: |$)
+```
+
+The rule leaves out, on the frozen windows:
+
+| | examples read | match the Gerrit pattern | on a release branch, off the main line | kept: merged back | left out |
+|---|---|---|---|---|---|
+| Apache, pilot | 3,016 | 34 | 50 | 38 | 12 (10 changes) |
+| Apache, training | 28,967 | 183 | 338 | 192 | 146 (90 changes) |
+| Apache, development | 3,699 | 22 | 38 | 15 | 23 (12 changes) |
+| .NET, pilot | 734 | 0 | 19 | 16 | 3 (3 changes) |
+| .NET, training | 6,266 | 0 | 175 | 109 | 66 (26 changes) |
+| .NET, development | 752 | 0 | 42 | 33 | 9 (7 changes) |
+
+The main line is the default branch or the one most of the frozen examples were merged into. The
+second, which is none on a tie, keeps 75 examples that have no other reason to be kept. 40 are on
+cassandra-java-driver's `4.x`, a development line. 16 are on syncope's `3_0_X`, beside a newer
+`4_0_X`, and may be backports. Six are .NET's, all in development: `windowsdesktop`
+holds 10 examples, 6 of them on `release/10.0`, from two pull requests.
+
+22 Apache examples, none in development, are not read here: GitHub no longer returns their pull
+requests. The commit titles of 2024-10-01 to 2025-10-31 on each repository's default branch, as it
+stood on 2026-12-22, were read for every repository the frozen windows hold, 551 of Apache's and 108
+of .NET's, each to its first page with a merge back or to the end. These merge a release branch back:
+
+- .NET, 11: aspnetcore, command-line-api, dotnet-docker, efcore, extensions, fsharp, maui, msbuild,
+  roslyn, sdk, workload-versions.
+- Apache, 28: accumulo, accumulo-testing, answer, brpc, cloudstack, cloudstack-documentation,
+  felix-dev, fesod, fineract, grails-core, grails-data-mapping, grails-doc, grails-forge, grails-geb,
+  grails-gradle-plugin, grails-gradle-publish, grails-profiles, grails-spring-security, grails-views,
+  guacamole-client, guacamole-manual, guacamole-server, logging-log4j-transform, logging-log4j2,
+  shardingsphere, struts, thrift, tinkerpop.
+
+The author decided on counts made from a shorter list, 8 of 17 .NET and 11 of 52 Apache
+repositories, those with an example on a release-named branch off the main line. The full list changes
+none of the counts.
+
+One title is enough, and for 22 of the 39 repositories the page that stopped the read held one or
+two. Those titles were read by eye. Two name branches that do not look like release lines: felix-dev's
+`maintenance/FELIX-6774-IT-demonstrating-the-issue` and fesod's `feature-1.x`. Neither repository
+holds a frozen example on a release branch, so no count depends on them, and the pattern was not
+changed. The list goes into an artifact with the code that applies the rule.
+
+Chakroborti et al. 2022 (arXiv 2204.03764) describe tools that take a pull request from one branch to
+another as a backport, and call them logic-based; their own dataset matched the word "backport".
+.NET's library servicing guide names its servicing branches `release/X.0`. No source was found for
+the merge-back condition, which is the registered rule for Qt.
+
+**3. Deduplicating test examples.** They are judged against the frozen windows and earlier test
+examples, and no frozen example moves. The registered text says deduplication "keeps the earliest
+copy", which is the frozen one. Allamanis 2019 (arXiv 1812.06469) asks that training and test be
+disjoint, which this keeps. Lee et al. 2022 (arXiv 2107.06499) kept the test copy instead, which a
+frozen training window rules out. With development standing in for test the rule leaves out 49 of
+OpenStack's 564 examples, 21 of Wikimedia's 768, 55 of Qt's 865, 117 of Apache's 3,816 and 37 of
+.NET's 789.
+
+**4. A reused Change-Id.** The test-window copy joins neither window and is counted; the frozen change
+is unchanged. The registered text says no Change-Id straddles a boundary. No source was found on
+reused Change-Ids. Across the training and development boundary the rule leaves out one of Qt's 865
+examples and none of the other organizations'.
+
+**How they are reported.** Willroth and Atherton 2024 (doi:10.1177/25152459231213802) give unregistered
+steps their own place beside deviations, and ask for the reason and the timing of each. OSF's help
+page says changes to a registration "should be implemented only to reflect events outside your
+control or include unexpected anomalies", and asks for a written justification. The update therefore
+describes these as gaps found while testing the pipeline, and states all four in its text, since no
+file can be added during an update.
