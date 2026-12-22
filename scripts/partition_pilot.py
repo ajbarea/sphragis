@@ -705,8 +705,14 @@ def main() -> None:
     without = {}
     for name, (path, ids_listing) in listings.items():
         drop = set(ids_listing["ids"][name])
-        # What the AI-trailer searches never reached among the cell's examples, stated beside it.
-        unsearched = len(set(ids_listing.get("ai_unsearched", [])) & read)
+        # What the rule never reached among the cell's examples, stated beside it: what the
+        # AI-trailer searches missed, and a GitHub member's pull requests of unknown branch.
+        missed = {"ai_assisted": "ai_unsearched", "backport_only": "backport_unread"}.get(name)
+        unsearched = (
+            {"unsearched": len(set(ids_listing.get(missed, [])) & read)}
+            if missed and (missed in ids_listing or name == "ai_assisted")
+            else {}
+        )
         kept = [
             ({arm: [r for r in rows if r["id"] not in drop] for arm, rows in results.items()}, k)
             for results, k in runs
@@ -730,7 +736,7 @@ def main() -> None:
             without[name] = {
                 "file": path,
                 "listed": len(drop),
-                **({"unsearched": unsearched} if name == "ai_assisted" else {}),
+                **unsearched,
                 "unreadable": str(error),
             }
             continue
@@ -747,7 +753,7 @@ def main() -> None:
         without[name] = {
             "file": path,
             "listed": len(drop),
-            **({"unsearched": unsearched} if name == "ai_assisted" else {}),
+            **unsearched,
             # The examples that left the cell, not ids that never entered it.
             "removed": cell["examples"] - reduced["examples"],
             "estimate": reduced["estimate"],

@@ -75,7 +75,8 @@ def batch_query(changes: Sequence[str], after: str | None = None) -> str:
         owner, name, number = match.groups()
         parts.append(
             f"c{index}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) "
-            f"{{ pullRequest(number: {number}) {{ {_FIELDS % page} }} }}"
+            "{ defaultBranchRef { name } "
+            f"pullRequest(number: {number}) {{ {_FIELDS % page} }} }}"
         )
     return "query { " + " ".join(parts) + " }"
 
@@ -112,13 +113,17 @@ def landing(pull: Mapping[str, Any]) -> str:
     return "rebase" if merged["authoredDate"] in own else "squash"
 
 
-def entry(change: str, pull: Mapping[str, Any] | None) -> dict[str, Any]:
-    """What is kept of one pull request; `gone` when GitHub no longer serves it."""
-    if not pull:
+def entry(change: str, repository: Mapping[str, Any] | None) -> dict[str, Any]:
+    """What is kept of one pull request; `gone` when GitHub no longer serves it. The repository's
+    default branch, as it stands when asked, is what the backport rule reads for a repository no
+    frozen window holds (`backports.github_backport`)."""
+    pull = (repository or {}).get("pullRequest")
+    if not repository or not pull:
         return {"change_id": change, "gone": True}
     commits = pull["commits"]
     return {
         "change_id": change,
+        "default": (repository.get("defaultBranchRef") or {}).get("name"),
         "base": pull["baseRefName"],
         "merged_at": pull["mergedAt"],
         "landing": landing(pull),
@@ -150,11 +155,13 @@ def ask(api: GitHubAPI, changes: Sequence[str]) -> list[dict[str, Any]]:
             return [entry(changes[0], None)]
         middle = len(changes) // 2
         return ask(api, changes[:middle]) + ask(api, changes[middle:])
-    pulls = [(data.get(f"c{index}") or {}).get("pullRequest") for index in range(len(changes))]
-    return [
-        entry(change, pull and whole(api, change, pull))
-        for change, pull in zip(changes, pulls, strict=True)
-    ]
+    answers = []
+    for index, change in enumerate(changes):
+        repository = data.get(f"c{index}") or {}
+        if pull := repository.get("pullRequest"):
+            repository = {**repository, "pullRequest": whole(api, change, pull)}
+        answers.append(entry(change, repository))
+    return answers
 
 
 def names_a_tool(kinds: Iterable[str]) -> bool:

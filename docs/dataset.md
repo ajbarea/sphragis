@@ -46,8 +46,8 @@ would not return, is dropped and counted rather than stopping the build.
 
 **Windows.** Examples are split by when the change was created: pilot (2024-10), train (2024-11
 to 2025-08) and development (2025-09 to 2025-10). The test window (2025-11 to 2026-10) is defined
-by its dates and stays sealed until 2027-02-01, three months after it ends, so it is not counted
-here.
+by its dates. It stays sealed until the second OSF update is filed, and at least until 2027-02-01,
+three months after it ends, so it is not counted here.
 
 ## What each rule removed
 

@@ -26,6 +26,10 @@ def _node(message: str, day: int) -> dict:
     return {"commit": {"message": message, "authoredDate": f"2025-09-{day:02}T00:00:00Z"}}
 
 
+def _repository(pull: dict) -> dict:
+    return {"defaultBranchRef": {"name": "main"}, "pullRequest": pull}
+
+
 def _pull(merged: str, own: list[str], parents: int = 1, replayed: int | None = None) -> dict:
     """A pull request whose merged commit is authored at the merge, or is its `replayed` commit."""
     nodes = [_node(message, 1 + at % 15) for at, message in enumerate(own)]
@@ -69,14 +73,14 @@ def _pull(merged: str, own: list[str], parents: int = 1, replayed: int | None = 
     ],
 )
 def test_the_flag_reads_the_commits_that_landed(pull: dict, landing: str, flagged: bool) -> None:
-    answer = merges.entry("o/r#1", pull)
+    answer = merges.entry("o/r#1", _repository(pull))
     assert answer["landing"] == landing
     assert merges.ai_assisted(answer) is flagged
 
 
 def test_an_answer_keeps_tools_and_never_a_message() -> None:
     pull = _pull("Fix x\n\nCo-Authored-By: Claude (Jane Doe) <jane@example.org>", ["Jane's fix"])
-    answer = merges.entry("o/r#1", pull)
+    answer = merges.entry("o/r#1", _repository(pull))
     assert answer["merged_commit"] == {"Co-Authored-By": ["claude"]}
     assert "Jane" not in json.dumps(answer) and "example.org" not in json.dumps(answer)
 
@@ -91,18 +95,18 @@ class _API:
         import re
 
         numbers = [int(n) for n in re.findall(r"number: (\d+)", query)]
+        assert query.count("defaultBranchRef { name }") == len(numbers)
         self.asked.append(numbers)
         if self.gone & set(numbers):
             raise Gone("NOT_FOUND")
-        return {
-            f"c{i}": {"pullRequest": _pull(f"Fix {n}", ["Add y"])} for i, n in enumerate(numbers)
-        }
+        return {f"c{i}": _repository(_pull(f"Fix {n}", ["Add y"])) for i, n in enumerate(numbers)}
 
 
 def test_one_withdrawn_pull_request_costs_only_itself() -> None:
     answers = merges.ask(_API({3}), [f"o/r#{n}" for n in range(1, 6)])  # ty: ignore[invalid-argument-type]
     assert [a["change_id"] for a in answers] == [f"o/r#{n}" for n in range(1, 6)]
     assert [a["change_id"] for a in answers if a.get("gone")] == ["o/r#3"]
+    assert (answers[0]["default"], answers[0]["base"]) == ("main", "main")
 
 
 def test_a_change_id_that_is_not_a_pull_request_never_reaches_the_query() -> None:
@@ -121,7 +125,7 @@ def test_the_commits_past_the_first_page_are_read() -> None:
             page = {"hasNextPage": not later, "endCursor": None if later else "at-100"}
             shown = nodes[100:] if later else nodes[:100]
             commits = {"totalCount": 101, "pageInfo": page, "nodes": shown}
-            return {"c0": {"pullRequest": {**whole, "commits": commits}}}
+            return {"c0": _repository({**whole, "commits": commits})}
 
     (answer,) = merges.ask(Paged(), ["o/r#1"])  # ty: ignore[invalid-argument-type]
     assert (answer["commits"], answer["commits_read"]) == (101, 101)

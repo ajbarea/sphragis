@@ -2,8 +2,8 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 907 artifacts under
-77 writers, grouped by the script that wrote them, each described by
+repository. This page is generated from those scripts: 913 artifacts under
+78 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
 
@@ -105,6 +105,8 @@ Each target's added lines looked up in its project's branches as they stood at t
 
 | artifact |
 |---|
+| `backport-lookup-apache.json` |
+| `backport-lookup-dotnet.json` |
 | `backport-lookup-openstack.json` |
 | `backport-lookup-qt.json` |
 | `backport-lookup-wikimedia.json` |
@@ -376,6 +378,15 @@ How each held GitHub pull request was merged, and which merged commits name an A
 |---|
 | `ai-trailers-apache.json` |
 | `ai-trailers-dotnet.json` |
+
+## `scripts/github_release_lines.py`
+
+Each held GitHub repository's main line, and whether it merges its release branches back.
+
+| artifact |
+|---|
+| `github-release-lines-apache.json` |
+| `github-release-lines-dotnet.json` |
 
 ## `scripts/github_sizing.py`
 
@@ -1366,6 +1377,8 @@ The examples each registered sensitivity of H1 removes, by id, for one organizat
 
 | artifact |
 |---|
+| `sensitivity-ids-apache-dev.json` |
+| `sensitivity-ids-dotnet-dev.json` |
 | `sensitivity-ids-openstack-dev.json` |
 | `sensitivity-ids-qt-dev.json` |
 | `sensitivity-ids-wikimedia-dev.json` |

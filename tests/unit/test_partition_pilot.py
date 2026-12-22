@@ -1046,6 +1046,36 @@ def test_listed_ids_absent_from_the_runs_are_counted_not_hidden(
     assert (reduced["listed"], reduced["removed"]) == (3, 1)
 
 
+@pytest.mark.parametrize(
+    ("name", "missed"), [("ai_assisted", "ai_unsearched"), ("backport_only", "backport_unread")]
+)
+def test_what_a_rule_never_reached_is_counted_beside_its_reading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, missed: str
+) -> None:
+    """A pull request GitHub no longer returns stays in the cell; its reading says how many."""
+    out = tmp_path / "o.json"
+    for extra, expected in (({missed: ["x1", "x3", "elsewhere"]}, 2), ({missed: []}, 0)):
+        ids = _ids(tmp_path, ["x0"])
+        listing = {**json.loads(ids.read_text()), "ids": {name: ["x0"]}, **extra}
+        ids.write_text(json.dumps(listing))
+        argv = [*_inputs(tmp_path, "openstack"), "--without", f"{name}={ids}", "--out", str(out)]
+        _main(monkeypatch, argv)
+        reduced = json.loads(out.read_text())["without"][name]
+        assert (reduced["unsearched"], reduced["removed"]) == (expected, 1)
+
+
+def test_a_backport_reading_claims_no_count_its_listing_never_made(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Gerrit hosts' rule reads every branch from the corpus, so its listing has none unread."""
+    out = tmp_path / "o.json"
+    ids = _ids(tmp_path, ["x0"])
+    ids.write_text(json.dumps({**json.loads(ids.read_text()), "ids": {"backport_only": ["x0"]}}))
+    argv = [*_inputs(tmp_path, "openstack"), "--without", f"backport_only={ids}"]
+    _main(monkeypatch, [*argv, "--out", str(out)])
+    assert "unsearched" not in json.loads(out.read_text())["without"]["backport_only"]
+
+
 def test_a_sensitivity_that_empties_a_half_is_reported_unreadable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

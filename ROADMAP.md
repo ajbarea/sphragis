@@ -854,7 +854,7 @@ as the unit; the evidence says the codebase is.
   itself stays sealed.
 - [x] Registered: equal-size training, the pooled estimand, and strictly-above-zero at the
   pass rule's boundary.
-- [ ] The confirmatory RQ1 contrast, on the frozen windows once the test seal opens (2027-02-01).
+- [ ] The confirmatory RQ1 contrast, on the frozen windows once the test seal opens (2027-02-01 at the earliest).
 
 **Metric change forced by a real run (2026-09-14).** The model answers refinement prompts
 correctly and wraps the answer in prose and a markdown fence, so raw exact match scored 1
