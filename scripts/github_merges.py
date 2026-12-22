@@ -21,6 +21,9 @@ pull request as each batch is answered, so a stopped run resumes; `--out` gets t
         --root ~/ajsoftworks/sphragis-data-local/github/gerrit --org dotnet \\
         --answers ~/ajsoftworks/sphragis-data-local/github/merges/answers-dotnet.jsonl \\
         --out datasets/results/ai-trailers-dotnet.json
+
+Apache's is the same with `--org apache` and its own answers file, to
+`--out datasets/results/ai-trailers-apache.json`.
 """
 
 from __future__ import annotations
@@ -97,8 +100,9 @@ def landing(pull: Mapping[str, Any]) -> str:
     GitHub names no merged commit.
 
     A replayed commit keeps its author date and a squash is authored when it is merged. That is
-    observed, not documented: it agreed with the base branch's history on all 211 held pull
-    requests of several commits it was checked on (research log, 2026-12-22)."""
+    observed, not documented: it agreed with the base branch's history on 210 of the 211 held pull
+    requests of several commits it was checked on, and the last was undecided (research log,
+    2026-12-22)."""
     merged = pull.get("mergeCommit")
     if not merged:
         return "unknown"

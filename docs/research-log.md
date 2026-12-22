@@ -11741,8 +11741,11 @@ request's own commits when a merge commit or a rebase put them there. The merge 
 author date and a squash is authored when it is merged, which is how the script tells the two apart.
 GitHub does not document that, so it was checked against the base branch's history: on 204 pull
 requests of 2 to 30 commits (84 rebases, every one .NET has of that size among them, and 120
-squashes) and on the 7 where comparing messages gives another answer, the author date was right every
-time and the message wrong on those 7.
+squashes) and on the 7 others of several commits where comparing messages gives another answer. On 210
+the history agreed with the author date: all of a rebase's own commits stand in it, merges of the base
+branch aside, and none of a squash's. On the last, `apache/nuttx#16838`, one of its two commits does,
+so it is read as a rebase but not confirmed; it names no AI tool either way. The message was wrong on
+the other 6.
 
 Two other counts are reported beside it: the literal reading, the message of the commit
 `merge_commit_sha` names, and the widest, any commit of the pull request, landed or squashed away.
@@ -11763,7 +11766,8 @@ never as naming nothing: eight of Apache's that GitHub no longer serves, one who
 longer names, and the longest ones, since GitHub lists at most 250 of a pull request's commits
 (docs.github.com, REST pulls). That leaves unread 2 of Apache's pilot examples, 136 of its training
 examples (21 changes) and none of its development, and of .NET's 1 training example and 7 development
-ones (one change). Trailers are voluntary, so none of these bounds the use of AI tools.
+ones (one change). A pull request read in part is still flagged when what was read names a tool.
+Trailers are voluntary, so none of these bounds the use of AI tools.
 
 **The backport sensitivity does not carry over as registered.** Its rule calls a change a backport when
 every copy of its Change-Id sits on a branch named as the Gerrit hosts name theirs. A GitHub
