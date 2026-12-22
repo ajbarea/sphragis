@@ -10,9 +10,9 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 - **Issue #314, a Gerrit organization's test read (branch `fix/314-test-read`).** Done: the loader
   asks the seal, the fetch ends at the window's end, no corpus file with a test-window example is
-  trained on, the label audit and the funnel follow the seal (research log, 2026-12-22). Open, each
-  needing a dated decision before the fetch: late changes to the earlier windows, relation chains for
-  test changes, and a test-window change that reuses an earlier change's Change-Id. Verify:
+  trained on, the label audit and the funnel follow the seal (research log, 2026-12-22). Its open
+  items (late changes, chains for test changes, and the two rules decided 2026-12-22) are on branch
+  `feat/314-frozen-windows-join`. Verify:
   `uv run pytest tests/unit/corpus/test_windowed.py tests/unit/test_rq1_pilot_guards.py
   tests/unit/test_dataset_funnel.py tests/unit/corpus/test_cli.py`.
 
@@ -25,11 +25,18 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/corpus/test_split.py
   tests/unit/test_censoring.py tests/unit/experiment/test_neutral.py`.
 
+- **Four steps added after registration, decided 2026-12-22 (branch `docs/four-decisions`).** .NET's
+  planned test size, backports on GitHub, deduplicating test examples, reused Change-Ids: registered
+  decisions, "Added after registration", and the research log. Next, each in its own change: the GitHub
+  backport rule and its full repository list, .NET's projection at both sizes, the test-example rules
+  (#314), and the OSF update. Verify: `uv run pytest tests/unit/test_docs_site.py
+  tests/unit/test_log_tables.py`.
+
 - **Issue #313, the registered H1 sensitivities for Apache and .NET (branch
   `feat/github-sensitivities`).** Done: the AI-trailer reading (`github_merges.py`, one definition for
   merge, squash and rebase), clone sources for the checkpoint lookup, and the refusal of the backport
-  rule on GitHub. Next: the two checkpoint lookups on development, and a backport reading for GitHub,
-  proposed and not in force. Verify: `uv run pytest tests/unit/test_github_merges.py
+  rule on GitHub. Next: the two checkpoint lookups on development, and the GitHub backport rule,
+  decided 2026-12-22 and not yet in the code. Verify: `uv run pytest tests/unit/test_github_merges.py
   tests/unit/test_sensitivity_ids.py tests/unit/test_backport_share.py tests/unit/corpus/test_lookup.py`.
 
 - **Issue #302, readers and the git route follow the seal: done, PR #315 merged (795a88b).**
@@ -176,20 +183,21 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
    | Needed | State |
    |---|---|
-   | OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19; seals on this branch; copy each beside the corpus the fetch writes to, here and on TIGRIS |
+   | OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19; seals beside the corpora of Apache and .NET, here and on TIGRIS; the Gerrit three still to copy |
+   | Second OSF update: the four steps added after registration | ❌ not filed; no test data is fetched before it is (registered decisions, "Added after registration") |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
-   | .NET: test-size projection | ❌ refused: the dev window is over-predicted by 17.8%, past the 15% tolerance; its simulation, K and bound wait for a size rule (proposed, not in force: `docs/superpowers/specs/2026-12-22-dotnet-test-size-proposal.md`) |
+   | .NET: test-size projection | rule decided 2026-12-22: 2,925 changes from the development rate, K also read at 3,445 (registered decisions, "Added after registration"); 📋 the projection artifact, then the simulation after its pilot |
    | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
-   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 📋 not run; needs a TIGRIS login; `sphragis-data-local/github/submit-member.sh` |
-   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 📋 not run; the same script |
-   | Apache, .NET: the four registered H1 sensitivities | ❌ layout ✅; AI trailers ✅ read for the earlier windows; checkpoint lookup 📋 runs per repository; backports ❌ need a reading that fits GitHub. `partition_pilot.py` refuses a test read without all four |
+   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 🔄 pilots queued on TIGRIS 2026-12-22, jobs 1468451 to 1468588, pinned at cace12e; results copied to `sphragis-data-local/github/pilots/` |
+   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |
+   | Apache, .NET: the four registered H1 sensitivities | layout ✅; AI trailers ✅ read for the earlier windows; checkpoint lookup 🔄 .NET's development window read, Apache's running; backports: rule decided 2026-12-22 and every held repository read, ❌ the code and the list's artifact not merged. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`--through-test`, `--window test`); `relation_chains.py` still reads the earlier windows only (`WINDOWS_READ`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; dedup now sees test rows, so a training row or the boilerplate count may move |
    | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist |
-   | A Gerrit test read end to end (#314) | ❌ the loader, the fetch's end and training on test rows are fixed on this branch; late changes, chains for test changes and reused Change-Ids wait on dated decisions |
+   | A Gerrit test read end to end (#314) | loader, fetch end and training on test rows ✅ PR #317; late changes, chains for test changes and the two rules decided 2026-12-22 (deduplication, reused Change-Ids) on branch `feat/314-frozen-windows-join` |
    | Anonymous, history-free export of this repository for double-anonymous review | ❌ not started |
    | Paper: sections that need no results | 📋 papers#178, open |
    | TIGRIS maintenance 2027-01-05 and 2027-02-09, 08:00 to 20:00 | plan runs around both |
