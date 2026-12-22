@@ -80,7 +80,7 @@ from sphragis.experiment.partitions import (
 from sphragis.experiment.runs import decoder
 from sphragis.experiment.tokens import lexer_unsure
 from sphragis.measure.stats import one_sided_alpha
-from sphragis.provenance import provenance_header
+from sphragis.provenance import committed, provenance_header
 
 #: A sensitivity listing's window (`sensitivity_ids.py --window`) to this read's name for it.
 READ_WINDOW = {"dev": "development", "test": "test"}
@@ -371,11 +371,22 @@ def main() -> None:
         }
         if args.test_chains:
             chain_map(chains, args.org)  # the frozen file is this organization's too
+            # One file per organization, fixed before a result is seen (registered decisions,
+            # "Relation chains for test changes").
+            if args.test_chains.name != f"relation-chains-{args.org}-test.json":
+                raise SystemExit(
+                    f"{args.test_chains} is not {args.org}'s one test chain file, "
+                    f"relation-chains-{args.org}-test.json"
+                )
+            if not committed(args.test_chains):
+                raise SystemExit(f"{args.test_chains} is not committed as it stands")
             chains = json.loads(args.test_chains.read_text())
             if set(chains["windows"]) != {"test"}:
                 raise SystemExit(f"{args.test_chains} holds {sorted(chains['windows'])}, not test")
             cluster_unit["test_file"] = str(args.test_chains)
             cluster_unit["test_sha256"] = chains_sha256(chains, "test")
+            unknown = "authored_patch_sets_without_parents"
+            cluster_unit[unknown] = chains[unknown]
         cluster_unit |= cluster_by_chain(runs, chains, args.org)
     if h2 and (len(pools) != 1 or None in pools):
         raise SystemExit("an H2 cell's runs must all draw their arms from one recorded pool")

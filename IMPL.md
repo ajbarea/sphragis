@@ -207,9 +207,9 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |
    | Apache, .NET: the four registered H1 sensitivities | layout ✅; AI trailers ✅ read for the earlier windows; checkpoint lookup 🔄 .NET's development window read, Apache's running; backports: rule decided 2026-12-22 and every held repository read, ❌ the code and the list's artifact not merged. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
-   | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`relation_chains.py --test-window`, `ai_trailers.py --through-test`, `--window test`) |
+   | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |
-   | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist |
+   | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist, but ❌ `power_at_size.py` does not read chains, so it stops for every Gerrit organization (#321) |
    | A Gerrit test read end to end (#314) | loader, fetch end, frozen windows, the two rules on test examples and test chains ✅ built; ❌ nothing writes the test window's own digest |
    | Anonymous, history-free export of this repository for double-anonymous review | ❌ not started |
    | Paper: sections that need no results | 📋 papers#178, open |

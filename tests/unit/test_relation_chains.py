@@ -50,6 +50,7 @@ def run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     parents = {"sha1": ["x"], "sha2": ["y"], "sha3": ["sha2"]}
     held = json.dumps({"org": "o", "parents": parents})
     (tmp_path / "parents" / "2025-12.json").write_text(held)
+    (tmp_path / "parents" / "2025-09.json").write_text(held)
     (tmp_path / "lookup.json").write_text(json.dumps({"org": "o", "projects": {}}))
     spec = importlib.util.spec_from_file_location("relation_chains", SCRIPT)
     assert spec and spec.loader
@@ -75,6 +76,17 @@ def test_the_test_windows_chains_hold_its_changes_alone(run) -> None:
     assert set(chain) == {"I2", "I3"} and chain["I2"] == chain["I3"]
     # The rule runs over every merged change held, the development one included.
     assert report["merged_changes"] == 3
+
+
+@pytest.mark.parametrize("extra", [(), ("--test-window",)])
+def test_a_month_without_its_parents_is_refused(run, tmp_path: Path, extra: tuple) -> None:
+    """Its changes would link to nothing, and each would be resampled as its own chain."""
+    if not extra:
+        _before_the_fetch(tmp_path)
+    (tmp_path / "parents" / "2025-09.json").unlink()
+    with pytest.raises(SystemExit, match=r"no parents for \['2025-09'\]"):
+        run(*extra)
+    assert not (tmp_path / "chains.json").exists()
 
 
 def _before_the_fetch(root: Path) -> None:

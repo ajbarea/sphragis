@@ -11957,7 +11957,8 @@ earlier windows from every month held, so a later fetch could have changed them.
   registered sentences: "A change open at collection is missing", and "Freeze by digest every pre-test
   window, admissible split and foreign pool". The test fetch also returns changes created before
   2025-11-01 that settled after collection. They stay missing from the earlier windows, which stay the
-  frozen files that K, the bounds and the splits rest on. This closes that entry's first open item.
+  frozen files that K, the bounds and the splits rest on. This closes the late-change half of that
+  entry's first open item; the deduplication rule below closes the other.
   Once a corpus holds a month of that fetch, its pilot, training and
   development windows are read from the frozen split files (`corpus/frozen.py`), checked against the
   manifest and, row by row, against the refined text. The late changes stay in the raw snapshots and
@@ -12017,8 +12018,16 @@ the fifth item of the same OSF update, and the author decides it by filing that 
 is fetched before the update is filed, so nothing is read under this step before then.
 
 **The step.** Test changes get a second chain file, built by the registered definition (2026-10-21)
-over every merged change held after the fetch. The first file is unchanged and must still match K and
-the bounds. The read resamples the second file, and its report records both digests.
+over every merged change held after the fetch. The first file is unchanged and must still match K
+and the bounds. The read resamples the second file, and its report records both digests. The second
+file is built once and committed before any test result is read, and every test read of that
+organization, on either hypothesis and either score, uses it. The registered paragraph promises that
+nothing a reading depends on can be "redrawn, after its result is seen", and one digest fixed before
+the fetch no longer gives that for the chains the read draws. `partition_pilot.py` refuses a second
+file that is not committed as it stands, and the gate, which reads one adapter rank at a time,
+refuses an organization whose reads at that rank, on either score or hypothesis, used different
+ones. A chain file is refused when a month held has no parents file, since that month's changes
+would link to nothing, and the read records how many patch sets had no known parents.
 
 **What was set aside.** One file rebuilt with the test changes in it would change its digest, so K and
 the bounds would be made again after the fetch. Rebuilding it without the digest check would remove a
@@ -12028,15 +12037,20 @@ registered definition of a chain.
 **What to expect, with the development window standing in for test** (`relation-chains-<org>.json`
 and the frozen splits):
 
-| | changes | chains | chains that also reach an earlier window | changes per chain, development | changes per chain, training |
+| | changes | chains | chains that also reach an earlier example's change | changes per chain, development | changes per chain, training |
 |---|---|---|---|---|---|
-| OpenStack | 214 | 211 | 2 | 1.01 | 1.05 |
-| Wikimedia | 448 | 441 | 1 | 1.02 | 1.02 |
-| Qt | 409 | 368 | 9 | 1.11 | 1.16 |
+| OpenStack | 214 | 211 | 2 | 1.014 | 1.054 |
+| Wikimedia | 448 | 441 | 1 | 1.016 | 1.024 |
+| Qt | 409 | 368 | 9 | 1.111 | 1.156 |
 
-**Weak points.** The simulations behind K and the bounds plan by the training window's chains. Power
-falls as cluster sizes vary more (Lauer, Kleinman and Reich 2015, doi:10.1371/journal.pone.0119074,
-on cluster-randomized trials), so longer or more uneven chains in the test window could leave K or the
-smallest detectable effect too small. Development's chains are no longer on average than training's,
-which is reassuring but is two months. No published source was found for a study that fixes its
-number of runs on one set of chains and reads another.
+**Weak points.** The simulations take the number of chains from the training window's ratio, and the
+chains themselves from the development window. Development's chains are shorter on average than
+training's in all three organizations, so a twelve-month window may look more like training, and the
+simulations may understate how long and uneven the test chains are. Power falls as cluster sizes
+vary more (Lauer, Kleinman and Reich 2015, doi:10.1371/journal.pone.0119074, on cluster-randomized
+trials), so the smallest detectable effect may be larger than stated. K comes from the coverage
+rule, so it may also be too small to hold false positives at the nominal rate; the spread rule
+reacts to run-to-run spread and does not cover this. The third column counts chains that also reach
+a change with an example in an earlier window. All of them reach one in the training window, so
+those test changes are not fully independent of the data the models were trained on. No published
+source was found for a study that fixes its number of runs on one set of chains and reads another.

@@ -72,6 +72,12 @@ def _git(*args: str) -> str | None:
         return None
 
 
+def committed(path: Path) -> bool:
+    """Whether `path` stands in its own checkout's last commit exactly as it is on disk."""
+    held = _git_bytes("-C", str(path.resolve().parent), "show", f"HEAD:./{path.resolve().name}")
+    return held is not None and held == path.read_bytes()
+
+
 #: Checkouts found, by directory: every artifact asks, and a found checkout does not move. A
 #: miss is asked again, so one failed git call does not hold for a whole job.
 _FOUND: dict[tuple[str, Path], Path] = {}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -227,6 +228,19 @@ def test_a_half_cut_after_the_fetch_loses_no_frozen_row(
         read = {row["id"] for windows, _, _ in halves for row in windows[name]}
         assert read == {json.loads(line)["id"] for line in before[name].splitlines()}
     assert not any(count for _, _, removed in halves for count in removed.values())
+
+
+def test_a_half_cut_after_the_fetch_keeps_deduplications_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A run trains on the rows in this order, whatever order the month files list them in."""
+    later = _row("aaarow", "2025-01-20")
+    _write(tmp_path, {"2024-10": [PILOT], "2025-01": [later, TRAIN], "2025-12": [TEST]})
+    shutil.rmtree(tmp_path / "o" / "examples")
+    months = sorted(refined_dir(tmp_path, "o").glob("*.jsonl"))
+    monkeypatch.setattr(frozen, "refined_month_files", lambda root, org: months)
+    kept = [row["id"] for row in frozen.read_kept(tmp_path, "o").rows]
+    assert kept == [row["id"] for row in (PILOT, TRAIN, later, TEST)]
 
 
 def test_a_test_example_left_with_a_frozen_change_id_is_refused(

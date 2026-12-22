@@ -12,7 +12,9 @@ its chain, which the bootstrap reads as its cluster.
 
 The file over the pilot, training and development windows is frozen: K and the bounds record its
 digest. `--test-window` writes a second file for the test window's changes alone, by the same rule
-over every merged change the corpus then holds, once the seal is open.
+over every merged change the corpus then holds, once the seal is open. It is built once, after
+`fetch_parents.py` has read every month held, as `relation-chains-<org>-test.json`, and committed
+before any test result is read: every test read of the organization takes it.
 
     uv run --no-sync --no-active python scripts/relation_chains.py \\
         --root ~/ajsoftworks/sphragis-data-local/reference --org openstack \\
@@ -64,6 +66,15 @@ def main() -> None:
             f"{args.org} holds months from the test fetch, whose changes would join old chains: "
             "the frozen chain file is not rebuilt, and --test-window writes the test window's"
         )
+    # Without a month's parents its changes link to nothing, and each would read as its own chain.
+    raw = {path.name for path in (args.root / args.org / "raw").glob("*.ndjson.gz")}
+    unread = sorted(
+        month
+        for month in (name.removesuffix(".ndjson.gz") for name in raw)
+        if not (args.parents / f"{month}.json").is_file()
+    )
+    if unread:
+        raise SystemExit(f"{args.parents} has no parents for {unread}: run fetch_parents.py first")
     rows = lookup.read_windows(args.root, args.org, ["test"] if args.test_window else WINDOWS_READ)
     projects = sorted({row["project"] for held in rows.values() for row in held})
     every = chains.merged(
@@ -142,7 +153,7 @@ def main() -> None:
     report["change_chain"] = dict(sorted(change_chain.items()))
     report["provenance"] = provenance_header()
     args.out.write_text(json.dumps(report, indent=2) + "\n")
-    print(f"wrote {args.out}")
+    print(f"wrote {args.out}; {unknown} authored patch sets without parents")
 
 
 if __name__ == "__main__":
