@@ -213,7 +213,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |
-   | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist, but ❌ `power_at_size.py` does not read chains, so it stops for every Gerrit organization (#321) |
+   | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist; `power_at_size.py` draws the simulation's chains (#321) |
    | A Gerrit test read end to end (#314) | loader, fetch end, frozen windows, the two rules on test examples and test chains ✅ built; ❌ nothing writes the test window's own digest |
    | Anonymous, history-free export of this repository for double-anonymous review | ❌ not started |
    | Paper: sections that need no results | 📋 papers#178, open |
@@ -257,7 +257,8 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 ## Standing
 
 A test window below its projected size is read with `power_at_size.py` run on its report
-(`power_at_size.sbatch`), and its artifact passed to the gate as `powers`.
+(`power_at_size.sbatch`, with `CHAINS=1` for OpenStack, Wikimedia and Qt), and its artifact passed to
+the gate as `powers`.
 
 The test window is sealed until its seal records the second OSF update (or in-principle acceptance)
 and today has reached the fetch horizon, 2027-02-01 (`split.seal_refusal`). The registered

@@ -12158,3 +12158,33 @@ and to judge what it does to the severity of the test and, where relevant, the v
 inference. The same is done here for a limit. The limit takes nothing from .NET's main reading,
 which does not use the rule. It means that for .NET the study cannot say how much of the contrast
 rests on what a formatter would enforce.
+
+### Power at a small test window's size now draws relation chains (2026-12-22)
+
+A test window below its projected size is read with its power, and the smallest effect it detects, at
+the size it came in at (registered decisions, "Fetch horizon"). `power_at_size.py` reruns the
+simulation for that. For OpenStack, Wikimedia and Qt the simulation drew relation chains, but the
+script rebuilt its pool by change. It found another count than the simulation's and stopped, so no
+wrong number was ever given (issue #321).
+
+It now takes the frozen chain file, and refuses it unless its digest is the one the simulation drew.
+The pilot must have resampled by the same chains. The test report resamples the test window's own
+chains, from the second file, and must name the simulation's file as the one its K and bounds were
+drawn from. The projected and the realised size already count chains, in the simulation and in the
+report, so neither is converted.
+
+Rebuilt from the frozen development runs, against the clusters each registered simulation recorded:
+
+| | rebuilt by change | rebuilt by chain | the simulation's |
+|---|---|---|---|
+| OpenStack, s and s′ | 206 | 203 | 203 |
+| Wikimedia, s and s′ | 429 | 422 | 422 |
+| Qt, s and s′ | 403 | 363 | 363 |
+| Qt against Chromium (H2), s | 250 | 223 | 223 |
+
+The script then ran end to end on six development reads made to look like small test windows, each
+organization on s and on s′, at 20 trials a lift and 3 bisection steps. That shows it runs; its
+numbers there are no result.
+
+By chain, the partitions, the change-by-run noise and the shrinkage are the simulation's too. The
+Apache and .NET simulations will draw changes, and their pools are rebuilt as before.

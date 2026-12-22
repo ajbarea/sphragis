@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import random
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from sphragis.corpus.chains import chains_sha256
 from sphragis.experiment.partitions import K_MAX
 from sphragis.measure.stats import Cluster
 
@@ -189,6 +191,8 @@ def _main(
     rebuilt_noise: tuple[float, float] = (0.02, 0.13),
     pilot: str = "pilot.json",
     placebo_arg: str | None = "placebo.json",
+    pilot_fields: dict | None = None,
+    chains: dict | None = None,
     **fields: Any,
 ) -> tuple[dict, dict]:
     """`main()` on a continuous simulation, its pool rebuilt in memory rather than from a corpus."""
@@ -220,12 +224,16 @@ def _main(
     )
     report = report or _report(metric="logprob_per_token")
     report["sensitivity"]["file"] = "sim.json"
-    for name, artifact in (("report.json", report), ("sim.json", simulation), (pilot, {})):
+    for name, artifact in (
+        ("report.json", report),
+        ("sim.json", simulation),
+        (pilot, pilot_fields or {}),
+    ):
         (tmp_path / name).write_text(json.dumps(artifact))
     called: dict = {}
 
     def pools(*args: Any) -> tuple:
-        called["metric"], called["pilot"] = args[6], args[7]
+        called["metric"], called["pilot"], called["chain_of"] = args[6], args[7], args[8]
         return pool, partitions, 50, rebuilt_noise, 0.7
 
     monkeypatch.setattr(power_at_size, "pools", pools)
@@ -234,6 +242,9 @@ def _main(
     argv += ["--simulation", str(tmp_path / "sim.json")]
     argv += [] if placebo_arg is None else ["--placebo", placebo_arg]
     argv += ["--pilot", str(tmp_path / pilot), "--corpus", "c", "--admissible", "a.json"]
+    if chains is not None:
+        (tmp_path / "chains.json").write_text(json.dumps(chains))
+        argv += ["--chains", str(tmp_path / "chains.json")]
     monkeypatch.setattr(sys, "argv", [*argv, "--out", str(tmp_path / "out.json"), "--workers", "2"])
     try:
         power_at_size.main()
@@ -246,11 +257,126 @@ def test_a_continuous_simulation_is_rerun_with_its_metric_pilot_and_sesoi(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     out, called = _main(tmp_path, monkeypatch)
-    assert called == {"metric": "logprob_per_token", "pilot": {}}
+    assert called == {"metric": "logprob_per_token", "pilot": {}, "chain_of": None}
+    assert out["cluster_unit"] == {"unit": "change", "file": None, "sha256": None}
     assert out["metric"] == "logprob_per_token" and out["changes"] == 1_800
     # Equal arms and no noise beyond the run shift: a lift of 0.05 is found, 0.04 nearly so.
     assert out["by_level"]["0.975"]["power"] > 0.9
     assert set(out["by_level"]) == {"0.975", "0.95"}
+
+
+def _chains(**fields: Any) -> dict:
+    train = {"clusters_by_change": 10, "clusters_by_chain": 9}
+    return {
+        "org": "openstack",
+        "change_chain": {"I1": "I1", "I2": "I1"},
+        "windows": {"train": train},
+        **fields,
+    }
+
+
+def _by_chain(chains: dict) -> dict:
+    """What an artifact drawn by `chains` records of them."""
+    return {"cluster_unit": {"unit": "chain", "file": "c.json", "sha256": chains_sha256(chains)}}
+
+
+@pytest.fixture
+def no_trials(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The trials are other tests' subject: the chain tests read the pool's inputs, the record and
+    the refusals."""
+    at = {"power": 0.9, "mc_se": 0.05, "bound": 0.02, "detectable": 0.02, "cell_power": 0.9}
+    monkeypatch.setattr(power_at_size, "power_at", lambda *a, **k: {0.975: at})
+
+
+def test_a_simulation_by_chain_is_rebuilt_from_the_chains_it_drew(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, no_trials: None
+) -> None:
+    drawn = _by_chain(_chains())
+    report = _report(metric="logprob_per_token", **drawn)
+    # A field the read does not take leaves the digest, and so the file, the one drawn.
+    out, called = _main(
+        tmp_path,
+        monkeypatch,
+        report=report,
+        pilot_fields=drawn,
+        chains=_chains(generated="later"),
+        **drawn,
+    )
+    assert called["chain_of"] == {"I1": "I1", "I2": "I1"}
+    assert out["cluster_unit"] == {
+        "unit": "chain",
+        "file": str(tmp_path / "chains.json"),
+        "sha256": drawn["cluster_unit"]["sha256"],
+    }
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        {"change_chain": {"I1": "I1", "I2": "I2"}},
+        {"windows": {"train": {"clusters_by_change": 10, "clusters_by_chain": 8}}},
+        {"org": "wikimedia"},
+    ],
+)
+def test_other_chains_than_the_simulations_are_refused_wherever_they_come_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, no_trials: None, other: dict
+) -> None:
+    drawn, others = _by_chain(_chains()), _by_chain(_chains(**other))
+
+    def run(report: dict, pilot: dict, chains: dict | None, simulation: dict) -> None:
+        read = _report(metric="logprob_per_token", **report)
+        _main(tmp_path, monkeypatch, report=read, pilot_fields=pilot, chains=chains, **simulation)
+
+    with pytest.raises(SystemExit, match="not the chains file the simulation drew"):
+        run(drawn, drawn, _chains(**other), drawn)
+    with pytest.raises(SystemExit, match="the report names another cluster unit or chain file"):
+        run(others, drawn, _chains(), drawn)
+    with pytest.raises(SystemExit, match="the pilot names another cluster unit or chain file"):
+        run(drawn, others, _chains(), drawn)
+
+
+def test_the_unit_of_the_simulation_the_report_the_pilot_and_the_chains_must_agree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, no_trials: None
+) -> None:
+    drawn = _by_chain(_chains())
+    by_change = _report(metric="logprob_per_token")
+    by_chain = _report(metric="logprob_per_token", **drawn)
+    with pytest.raises(SystemExit, match="drew by chain; --chains must match it"):
+        _main(tmp_path, monkeypatch, report=by_chain, pilot_fields=drawn, **drawn)
+    with pytest.raises(SystemExit, match="drew by change; --chains must match it"):
+        _main(tmp_path, monkeypatch, chains=_chains())
+    with pytest.raises(SystemExit, match="the report names another .* which drew by chain"):
+        _main(
+            tmp_path, monkeypatch, report=by_change, pilot_fields=drawn, chains=_chains(), **drawn
+        )
+    with pytest.raises(SystemExit, match="the report names another .* which drew by change"):
+        _main(tmp_path, monkeypatch, report=by_chain)
+    # A simulation by chain that records no digest, made too late to be pinned, names none.
+    undated: dict[str, Any] = {"cluster_unit": {"unit": "chain", "file": "c.json"}}
+    with pytest.raises(SystemExit, match="with no digest of it"):
+        _main(
+            tmp_path,
+            monkeypatch,
+            report=by_chain,
+            pilot_fields=drawn,
+            chains=_chains(),
+            **undated,
+        )
+
+
+@pytest.mark.parametrize(
+    ("chains", "expected"),
+    [("", ""), ("0", ""), ("1", "--chains datasets/results/relation-chains-qt.json"), ("x", None)],
+)
+def test_the_sbatch_passes_the_frozen_chains_only_when_asked(
+    chains: str, expected: str | None
+) -> None:
+    sbatch = (ROOT / "scripts" / "power_at_size.sbatch").read_text()
+    block = sbatch[sbatch.index("CHAIN_ARGS=()") : sbatch.index('SIMULATION_NAME="$(basename')]
+    script = f'set -eu\nORG=qt CHAINS="{chains}"\n{block}\necho "${{CHAIN_ARGS[*]:-}}"'
+    ran = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=False)
+    assert (ran.stdout.strip() if ran.returncode == 0 else None) == expected
+    assert '${CHAIN_ARGS[@]+"${CHAIN_ARGS[@]}"}' in sbatch
 
 
 def test_a_rebuild_with_other_noise_or_a_read_on_another_metric_is_refused(
