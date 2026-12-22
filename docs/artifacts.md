@@ -2,7 +2,7 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 901 artifacts under
+repository. This page is generated from those scripts: 905 artifacts under
 76 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
@@ -1099,6 +1099,8 @@ How large will the sealed test window be, and does the capture model predict the
 
 | artifact |
 |---|
+| `project-windows-apache-v3.json` |
+| `project-windows-dotnet-v3.json` |
 | `project-windows-openstack-v3.json` |
 | `project-windows-qt-v3.json` |
 | `project-windows-wikimedia-v3.json` |
@@ -1431,6 +1433,8 @@ What the collected windows contain, and how much leaks across their boundaries.
 
 | artifact |
 |---|
+| `window-report-apache-v3.json` |
+| `window-report-dotnet-v3.json` |
 | `window-report-openstack-v3.json` |
 | `window-report-openstack.json` |
 | `window-report-qt-v3.json` |

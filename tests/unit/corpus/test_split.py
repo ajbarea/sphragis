@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -10,12 +11,14 @@ from sphragis.corpus.split import (
     SEAL_OPENERS,
     assign_windows,
     is_test_window_unlocked,
+    read_seal,
     seal,
     seal_open,
     seal_refusal,
     straddling_changes,
 )
 from sphragis.corpus.windows import WINDOWS, fetch_horizon
+from sphragis.experiment.decomposition import ADMITTED_ORGANIZATIONS, REPLICATION_MEMBERS
 
 BOUNDS = {
     "pilot": ("2024-10-01", "2024-11-01"),
@@ -54,7 +57,7 @@ def test_examples_outside_every_window_are_discarded() -> None:
 
 def test_seal_records_a_hash_and_a_timestamp_and_starts_locked() -> None:
     record = seal({"query": "status:merged", "after": "2025-11-01"})
-    assert len(record["hash"]) == 64 and record["sealed_at"]
+    assert len(record["definition_sha256"]) == 64 and record["sealed_at"]
     assert record["accepted_at"] is None
     assert is_test_window_unlocked(record) is False
 
@@ -63,7 +66,7 @@ def test_seal_is_stable_for_the_same_definition_and_changes_with_it() -> None:
     a = seal({"query": "q", "after": "2025-11-01"})
     b = seal({"after": "2025-11-01", "query": "q"})
     c = seal({"query": "q", "after": "2025-12-01"})
-    assert a["hash"] == b["hash"] != c["hash"]
+    assert a["definition_sha256"] == b["definition_sha256"] != c["definition_sha256"]
 
 
 def test_the_test_window_unlocks_only_once_an_acceptance_date_is_recorded() -> None:
@@ -177,3 +180,19 @@ def test_a_missing_seal_is_locked_and_a_malformed_one_refused(tmp_path) -> None:
         seal_open(tmp_path, "openstack", today="2027-03-01")
     (tmp_path / "openstack" / "seal.json").write_text('{"osf_update_at": "2026-12-10"}')
     assert seal_open(tmp_path, "openstack", today="2027-03-01") is True
+
+
+@pytest.mark.parametrize("org", [*(ADMITTED_ORGANIZATIONS or ()), *(REPLICATION_MEMBERS or ())])
+def test_every_organization_read_has_a_committed_seal_that_opens_at_the_horizon(org: str) -> None:
+    # The corpus the study reads: Qt's from its grant, a member's from GitHub.
+    roots = {"qt": "gerrit-granted", **dict.fromkeys(REPLICATION_MEMBERS or (), "gerrit-github")}
+    root = Path(__file__).resolve().parents[3] / "datasets" / roots.get(org, "gerrit")
+    record = read_seal(root, org)
+    definition = record["definition"]
+    assert definition["org"] == org
+    assert (definition["created_from"], definition["created_before"]) == WINDOWS["test"]
+    assert record["definition_sha256"] == seal(definition)["definition_sha256"]
+    # The OSF update of 2026-12-19 is what opens it, and only from the registered horizon.
+    assert record["accepted_at"] is None and record["osf_update_at"] == "2026-12-19"
+    assert not is_test_window_unlocked(record, today="2027-01-31")
+    assert is_test_window_unlocked(record, today="2027-02-01")

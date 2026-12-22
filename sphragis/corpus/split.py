@@ -63,7 +63,7 @@ def seal(definition: Mapping[str, Any]) -> dict[str, Any]:
     canonical = json.dumps(definition, sort_keys=True, separators=(",", ":"))
     return {
         "definition": dict(definition),
-        "hash": hashlib.sha256(canonical.encode()).hexdigest(),
+        "definition_sha256": hashlib.sha256(canonical.encode()).hexdigest(),
         "sealed_at": datetime.now(UTC).isoformat(),
         "accepted_at": None,
     }

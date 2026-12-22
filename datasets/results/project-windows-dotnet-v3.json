@@ -1,0 +1,38 @@
+{
+  "org": "dotnet",
+  "root": "/home/ajbar/ajsoftworks/sphragis-data-local/github/gerrit",
+  "window_report": "datasets/results/window-report-dotnet-v3.json",
+  "collected_through": "2025-10",
+  "train": {
+    "months": 10,
+    "changes": 2847,
+    "captured": 0.9801244934734464,
+    "true_changes_per_month": 290.4733040504442
+  },
+  "dev_check": {
+    "predicted": 453.49660776937344,
+    "actual": 385,
+    "miss": 0.1779132669334375,
+    "tolerance": 0.15,
+    "reading": "refuse"
+  },
+  "test": null,
+  "provenance": {
+    "generated_at": "2026-12-22T13:51:52.530670+00:00",
+    "git": {
+      "commit": "c659933b5aac2f27aba0f24770777e41a135110a",
+      "branch": "feat/member-pilots",
+      "uncommitted_code": [
+        "scripts/censoring.py",
+        "sphragis/corpus/dedup.py",
+        "sphragis/experiment/neutral.py"
+      ],
+      "uncommitted_code_sha256": "9f9c7e74947f1dc6b05f0514a0338f02c929c3e378a4e1ad772d40c083bd69e9"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

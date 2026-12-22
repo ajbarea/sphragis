@@ -20,13 +20,14 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import fmean
 from typing import Any
 
-from sphragis.corpus.dedup import jaccard, pair_text, shingles
+from sphragis.corpus.dedup import pair_text, shingles
 from sphragis.experiment.cells import registered_plant
 from sphragis.experiment.runner import to_clusters
 from sphragis.measure.stats import cluster_bootstrap, supports_direction
@@ -120,11 +121,19 @@ def closest_training_match(
     best = [0.0] * len(held_signatures)
     for start in range(0, len(train), max(chunk, 1)):
         train_signatures = [shingles(pair_text(r), k) for r in train[start : start + chunk]]
+        # Only a training example sharing a shingle can be similar at all, so each held-out
+        # example is compared with those its own shingles name.
+        holders: dict[str, list[int]] = defaultdict(list)
+        for position, seen in enumerate(train_signatures):
+            for shingle in seen:
+                holders[shingle].append(position)
         for index, (_, signature) in enumerate(held_signatures):
-            for seen in train_signatures:
-                similarity = jaccard(signature, seen)
-                if similarity > best[index]:
-                    best[index] = similarity
+            shared: Counter[int] = Counter()
+            for shingle in signature:
+                shared.update(holders.get(shingle, ()))
+            for position, common in shared.items():
+                union = len(signature) + len(train_signatures[position]) - common
+                best[index] = max(best[index], common / union)
     return [(example_id, best[index]) for index, (example_id, _) in enumerate(held_signatures)]
 
 

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import heapq
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -46,6 +47,40 @@ def pair_text(example: Mapping[str, Any]) -> str:
     return f"{normalize(str(example['before']))}\n{normalize(str(example['after']))}"
 
 
+def first_of_near_duplicates(
+    signatures: Sequence[frozenset[str]], threshold: float
+) -> tuple[list[int], list[frozenset[str]]]:
+    """In order, the positions of the signatures within `threshold` of none kept before them,
+    and those signatures.
+
+    The same answer as comparing each signature with every one kept, which took 100 minutes on
+    Apache's thirteen months, without the comparisons that cannot reach the threshold. Two sets
+    at Jaccard t share at least t of the larger, so with both written in one fixed order, rarest
+    shingle first, their first common shingle lies in the first (1 - t) of each (prefix filtering:
+    Chaudhuri et al., ICDE 2006; Bayardo et al., WWW 2007). Only signatures sharing one there are
+    compared, by `jaccard` itself, so the filter can skip a pair but never decide one.
+    """
+    kept: list[int] = []
+    if threshold <= 0:
+        # Every pair reaches it, disjoint ones too, so only the first survives.
+        return [0][: len(signatures)], list(signatures[:1])
+    frequency: Counter[str] = Counter()
+    for signature in signatures:
+        frequency.update(signature)
+    holders: defaultdict[str, list[int]] = defaultdict(list)
+    for i, signature in enumerate(signatures):
+        # One shingle past the bound, so a float rounded the wrong way cannot hide a pair.
+        size = len(signature) - math.floor(threshold * len(signature)) + 1
+        prefix = heapq.nsmallest(size, signature, key=lambda s: (frequency[s], s))
+        candidates = {j for shingle in prefix for j in holders.get(shingle, ())}
+        if any(jaccard(signature, signatures[j]) >= threshold for j in candidates):
+            continue
+        kept.append(i)
+        for shingle in prefix:
+            holders[shingle].append(i)
+    return kept, [signatures[i] for i in kept]
+
+
 def dedup(
     examples: Sequence[Mapping[str, Any]],
     *,
@@ -80,15 +115,12 @@ def dedup(
             continue
         by_hash[key] = dict(example)
 
-    kept: list[dict[str, Any]] = []
-    signatures: list[frozenset[str]] = []
-    for example in by_hash.values():
-        signature = shingles(pair_text(example), k)
-        if any(jaccard(signature, seen) >= threshold for seen in signatures):
-            removed["near_duplicate"] += 1
-            continue
-        kept.append(example)
-        signatures.append(signature)
+    unrepeated = list(by_hash.values())
+    first, signatures = first_of_near_duplicates(
+        [shingles(pair_text(example), k) for example in unrepeated], threshold
+    )
+    kept = [unrepeated[i] for i in first]
+    removed["near_duplicate"] = len(unrepeated) - len(kept)
 
     document_frequency: Counter[str] = Counter()
     for signature in signatures:
