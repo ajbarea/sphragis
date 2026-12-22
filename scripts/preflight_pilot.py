@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from sphragis.corpus.load import derived_file_rows
+from sphragis.corpus.load import training_file_rows
 from sphragis.experiment.preflight import check_paths_exist, check_repo_matches
 
 REPO = Path(__file__).resolve().parents[1]
@@ -76,7 +76,7 @@ for org, path in corpora.items():
     try:
         if tok is None:
             tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=revision(MODEL_ID))
-        rows = derived_file_rows(path, legacy=args.legacy_corpus)
+        rows = training_file_rows(path, legacy=args.legacy_corpus)
         kept, removed = run_dedup(rows)
         train, held_out = holdout_by_change(kept, seed=args.split_seed)
         refused = 0

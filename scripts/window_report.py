@@ -5,7 +5,7 @@ near-duplicate rate from each window into the next. Outcome-neutral test 4's thr
 Stage 1 decision, and it should rest on the measured cross-window rate rather than on a
 number chosen in advance.
 
-Reads built examples only. The test window is sealed and is not read, listed or counted.
+Reads built examples only. The test window is not listed or counted here.
 """
 
 import argparse
@@ -13,7 +13,7 @@ import json
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
-from sphragis.corpus.load import refined_month_files
+from sphragis.corpus.load import in_test_window, refined_month_files
 from sphragis.corpus.pipeline import run_dedup, run_split
 from sphragis.corpus.windows import WINDOWS
 from sphragis.experiment.neutral import closest_training_match
@@ -32,13 +32,14 @@ parser.add_argument(
 parser.add_argument("--out", type=Path, default=None)
 args = parser.parse_args()
 
-# Sealed: never read, never counted, not even to report a zero.
+# The test window is no part of this report, its seal open or not.
 COLLECTED = [name for name in WINDOWS if name != "test"]
 report: dict[str, dict] = {}
 
 for org in args.org or ["openstack", "qt"]:
     months = refined_month_files(args.root, org)
-    rows = [json.loads(line) for path in months for line in path.read_text().splitlines() if line]
+    held = [json.loads(line) for path in months for line in path.read_text().splitlines() if line]
+    rows = [row for row in held if not in_test_window(row)]
     if not rows:
         print(f"{org}: no refined examples under {args.root / org}; build and refine first")
         continue

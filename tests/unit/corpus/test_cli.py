@@ -749,6 +749,39 @@ def test_fetch_refuses_a_month_after_the_window_too(
         _fetch(tmp_path, monkeypatch, "2026-09")
 
 
+def test_every_route_drops_what_was_created_after_the_registered_windows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The test window's stragglers come from the months after it, which list later changes too; one
+    in the corpus belongs to no window, and the corpus then refuses to load."""
+    from sphragis.corpus import cli
+
+    days = {
+        "early": "2024-09-30",
+        "first": "2024-10-01",
+        "last": "2026-10-31",
+        "late": "2026-11-01",
+    }
+    rows = [
+        {"id": name, "_number": n, "created": f"{day} 12:00:00.000000000", "project": "p"}
+        for n, (name, day) in enumerate(days.items())
+    ]
+    monkeypatch.setenv("SPHRAGIS_CORPUS_SALT", "salt")
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setattr(cli, "fetch_changes", lambda *a, **k: (rows, {"pages": 1, "query": "q"}))
+    stats = {"listed": 4, "agent_authored": 0, "withdrawn": 0}
+    monkeypatch.setattr(cli, "collect_month", lambda *a, **k: (rows, stats))
+    git = {"http_requests": 0, "git_operations": 0}
+    monkeypatch.setattr(cli, "fetch_month", lambda *a, **k: (rows, git))
+    for via, org in (("rest", "openstack"), ("github", "apache"), ("git", "aosp")):
+        argv = ["fetch", "--via", via, "--org", org, "--month", "2025-10", "--root", str(tmp_path)]
+        cli.main([*argv, "--project", "platform/art"] if via == "git" else argv)
+        kept = list(cli.iter_snapshot(tmp_path / org / "raw" / "2025-10.ndjson.gz"))
+        assert [row["id"] for row in kept] == ["first", "last"], via
+        record = json.loads((tmp_path / org / "raw" / "2025-10.record.json").read_text())
+        assert (record["created_before_cutoff"], record["created_after_windows"]) == (1, 1), via
+
+
 def test_fetch_allows_the_last_dev_month(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert _fetch(tmp_path, monkeypatch, "2025-10")
 

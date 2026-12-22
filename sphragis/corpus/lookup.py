@@ -22,8 +22,9 @@ from typing import Any, Protocol
 from urllib.parse import urlparse
 
 from sphragis.corpus.halves import TYPED_TARGET_MIN_CHARS
+from sphragis.corpus.load import sealed_reason
 from sphragis.corpus.notedb import _UNSAFE_PROJECT, _isolated_env
-from sphragis.corpus.windowed import read_split, sealed_reason
+from sphragis.corpus.windowed import read_split
 
 #: The commit that wrote the evaluated checkpoint's weights, 6ab006b (research log, 2026-10-20).
 UPLOAD = "2024-09-17T16:13:45Z"

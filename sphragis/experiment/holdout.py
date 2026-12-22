@@ -15,9 +15,9 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from sphragis.corpus.load import derived_file_rows, refined_examples
+from sphragis.corpus.load import derived_file_rows, refined_examples, sealed_reason
 from sphragis.corpus.pipeline import run_dedup
-from sphragis.corpus.windowed import read_split, sealed_reason
+from sphragis.corpus.windowed import read_split
 from sphragis.corpus.windows import TEST_WINDOW_START
 
 
@@ -201,7 +201,8 @@ def split_by_window(
 
     Refuses to read a window in `sealed`, and by default the test window is: a driver that could
     name it as an evaluation set is one typo away from spending it early. `window_split` empties
-    `sealed` once the seal opens. The test window is never trained on, open or not.
+    `sealed` once the seal opens. `test` is refused as the training window, open or not; whether a
+    test change that reuses an earlier Change-Id can join training is `corpus.windowed`'s to settle.
     """
     for name in (train_window, eval_window):
         if name in sealed:

@@ -25,3 +25,21 @@ def test_foreign_arms_train_only_on_the_registered_source_and_pool() -> None:
     assert pilot.index("if pool_digest(pool) != registered:") < draw
     job = (ROOT / "scripts" / "foreign_arms.sbatch").read_text()
     assert "1) EXPLORATORY_ARGS=(--exploratory) ;;" in job and '"${EXPLORATORY_ARGS[@]}"' in job
+
+
+def test_every_script_that_trains_on_a_corpus_file_reads_it_through_the_training_reader() -> None:
+    """These train on a whole file, or on what a random holdout leaves of it, so a test-window
+    example in one would be trained on; `training_file_rows` refuses it."""
+    trainers = {
+        "calibration",
+        "client_updates",
+        "dual_adapter_updates",
+        "fdlora_schedule",
+        "pilot",
+        "preflight_pilot",
+        "rq1_pilot",
+    }
+    sources = {path.stem: path.read_text() for path in (ROOT / "scripts").glob("*.py")}
+    assert {name for name, text in sources.items() if "training_file_rows(" in text} == trainers
+    readers = {name for name, text in sources.items() if "derived_file_rows(" in text}
+    assert readers == {"contamination_battery", "contamination_blind", "prompt_format_probe"}

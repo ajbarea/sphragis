@@ -36,7 +36,7 @@ from pathlib import Path
 
 from peft import get_peft_model_state_dict, set_peft_model_state_dict
 
-from sphragis.corpus.load import derived_file_rows
+from sphragis.corpus.load import training_file_rows
 from sphragis.experiment.clients import partition
 from sphragis.experiment.dual_adapter import (
     GLOBAL,
@@ -103,7 +103,7 @@ def main() -> None:
     items: dict[str, dict] = {}
     for spec in sources(args):
         name, _, path = spec.partition("=")
-        rows = derived_file_rows(args.corpus_root / path, legacy=args.legacy_corpus)
+        rows = training_file_rows(args.corpus_root / path, legacy=args.legacy_corpus)
         usable = []
         for row in rows:
             try:

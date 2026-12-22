@@ -1053,8 +1053,9 @@ def _fetch_month(args: argparse.Namespace, salt: str) -> int:
             "truncated": truncated,
         }
     )
-    kept = created_on_or_after(changes, args.cutoff)
-    before_cutoff, after_grant = len(changes) - len(kept), 0
+    kept, outside = created_in_study(changes, args.cutoff)
+    record = {**record, **outside}
+    after_grant = 0
     if scope is not None:
         in_grant = [c for c in kept if created_in_grant(scope, c["created"])]
         after_grant, kept = len(kept) - len(in_grant), in_grant
@@ -1077,7 +1078,8 @@ def _fetch_month(args: argparse.Namespace, salt: str) -> int:
     )
     print(
         f"{args.org} {args.month}: fetched {len(changes)} in {record['pages']} pages, "
-        f"kept {len(kept)}, dropped {before_cutoff} created before {args.cutoff}"
+        f"kept {len(kept)}, dropped {outside['created_before_cutoff']} created before {args.cutoff}"
+        + f" and {outside['created_after_windows']} from {WINDOWS['test'][1]}"
         + (f" and {after_grant} from {scope.created_before}" if scope and after_grant else "")
         + (f", and {record['not_code_changes']} not code" if "not_code_changes" in record else "")
     )
@@ -1136,6 +1138,24 @@ def _github_api(args: argparse.Namespace) -> GitHubAPI:
     return GitHubAPI(token, min_interval=args.request_interval)
 
 
+def created_in_study(
+    changes: Sequence[Mapping[str, Any]], cutoff: str
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """The changes created from `cutoff` to the end of the last registered window, and how many fell
+    on either side.
+
+    A month lists changes by last update, or by merge, and the test window's stragglers are fetched
+    from the months after it ends, which hold later changes too. Those belong to no window, and the
+    corpus would refuse to load with one in it.
+    """
+    since = created_on_or_after(changes, cutoff)
+    kept = [change for change in since if change["created"][:10] < WINDOWS["test"][1]]
+    return kept, {
+        "created_before_cutoff": len(changes) - len(since),
+        "created_after_windows": len(since) - len(kept),
+    }
+
+
 def _stage_fetch_github(args: argparse.Namespace, salt: str) -> int:
     """One registered GitHub organization-month into the same snapshot shape.
 
@@ -1148,11 +1168,11 @@ def _stage_fetch_github(args: argparse.Namespace, salt: str) -> int:
     rows, record = collect_month(
         args.org, args.month, _github_api(args), salt=salt, checkpoint=checkpoint
     )
-    kept = created_on_or_after(rows, args.cutoff)
+    kept, outside = created_in_study(rows, args.cutoff)
     record = {
         **record,
         "cutoff": args.cutoff,
-        "created_before_cutoff": len(rows) - len(kept),
+        **outside,
         "mixed_routes_allowed": bool(args.allow_mixed_routes),
     }
     path = write_snapshot(
@@ -1212,11 +1232,11 @@ def _stage_fetch_git(args: argparse.Namespace, salt: str) -> int:
         pacer=_git_pacer(args.request_interval),
         branches=args.branch,
     )
-    kept = created_on_or_after(rows, args.cutoff)
+    kept, outside = created_in_study(rows, args.cutoff)
     record = {
         **record,
         "cutoff": args.cutoff,
-        "created_before_cutoff": len(rows) - len(kept),
+        **outside,
         "mixed_routes_allowed": bool(args.allow_mixed_routes),
     }
     path = write_snapshot(
