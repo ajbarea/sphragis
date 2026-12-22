@@ -23,7 +23,7 @@ dependencies = []
 # The model stack. Only sphragis/experiment/model.py may import any of it.
 experiment = [
     "torch>=2.12",
-    "transformers>=5.10",
+    "transformers>=5.25.0",
     "peft>=0.10",
     "accelerate>=1.0",
     # Lexes reference hunks into token classes (sphragis/experiment/tokens.py).
