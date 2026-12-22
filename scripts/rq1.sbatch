@@ -26,7 +26,7 @@ set -euo pipefail
 # MODE=pilot|windows, e.g. `sbatch --export=ALL,MODE=windows scripts/rq1.sbatch`.
 # pilot holds out changes at random from a single month, which measures that the apparatus
 # runs. windows trains on the train window and evaluates on dev, which is the study's own
-# split; the test window stays sealed and split_by_window refuses to name it.
+# split; this job never evaluates on the test window, whatever EVAL_WINDOW says.
 MODE="${MODE:-pilot}"
 
 # Submit from the checkout: --output is relative and is opened before this body runs.

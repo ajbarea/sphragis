@@ -796,6 +796,23 @@ def test_a_filed_osf_update_opens_the_fetch_only_from_the_horizon(
     assert _fetch(tmp_path, monkeypatch, "2026-10")
 
 
+@pytest.mark.parametrize("month", ["2025-11", "2026-10", "2026-11", "2027-01"])
+def test_the_git_route_refuses_the_test_window_and_later_even_with_the_seal_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, month: str
+) -> None:
+    """It drops every change updated in the window, so the month would come back empty."""
+    from sphragis.corpus import cli, split
+
+    monkeypatch.setattr(split, "today_utc", lambda: "2027-02-01")
+    monkeypatch.setenv("SPHRAGIS_CORPUS_SALT", "salt")
+    monkeypatch.setattr(cli, "fetch_month", lambda *a, **k: pytest.fail("fetched"))
+    (tmp_path / "aosp").mkdir()
+    (tmp_path / "aosp" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-19"}))
+    argv = ["fetch", "--via", "git", "--org", "aosp", "--project", "platform/art"]
+    with pytest.raises(SystemExit, match="open seal or not"):
+        cli.main([*argv, "--month", month, "--root", str(tmp_path)])
+
+
 def test_a_seal_without_acceptance_stays_locked(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

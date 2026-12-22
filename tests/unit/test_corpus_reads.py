@@ -92,6 +92,7 @@ _LOADERS = {"derived_file_rows", "refined_examples"}
 # Readers that load through one of `_LOADERS` themselves (checked below), so calling them is
 # reading through the loader.
 _WRAPPERS = {
+    "sphragis.corpus.windowed": {"read_split"},
     "sphragis.experiment.holdout": {"window_split"},
     "sphragis.experiment.retrieval": {"read_halves", "half_pools"},
 }

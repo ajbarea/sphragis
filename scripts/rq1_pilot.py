@@ -2,9 +2,9 @@
 
 The 2 by 2 grid plus the base arm, on one month per organization, through the same `walk`
 and `gate` the confirmatory run will use. It proves the grid executes end to end on real
-weights, which the Stage 1 checklist asks for, and gives a first look at the contrast. It
-is not the confirmatory result: one month, held out by change rather than by time, and the
-test windows stay sealed.
+weights, which the Stage 1 checklist asks for, and gives a first look at the contrast, on one
+month held out by change (`--corpus`). With `--root` it is each run of the partition chain, split by
+time window; `--eval-window test` is refused until the seal opens (`windowed.read_split`).
 """
 
 import argparse
@@ -83,7 +83,7 @@ parser.add_argument(
     "earlier result; recorded in the output",
 )
 parser.add_argument("--train-window", default="train")
-parser.add_argument("--eval-window", default="dev", help="never the sealed test window")
+parser.add_argument("--eval-window", default="dev", help="the test window only once its seal opens")
 parser.add_argument("--seeds", default="1", help="comma-separated; an odd count")
 parser.add_argument("--split-seed", type=int, default=0)
 parser.add_argument("--bootstrap-seed", type=int, default=7)

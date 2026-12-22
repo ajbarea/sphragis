@@ -34,13 +34,17 @@ case "${EXPLORATORY:-0}" in
   0) EXPLORATORY_ARGS=() ;;
   *) echo "EXPLORATORY must be 0 or 1, not $EXPLORATORY" >&2; exit 1 ;;
 esac
+if [ "${EXPLORATORY:-0}" = 1 ] && [ "${EVAL_WINDOW:-dev}" != dev ]; then
+  echo "the exploratory foreign source is read on the development window only" >&2
+  exit 1
+fi
 if [ -n "${PLANT:-}" ]; then
   echo "foreign arms are drawn for an unplanted run only" >&2
   exit 1
 fi
 repetition_penalty
 NAME="partition-$ORG-p$PARTITION_SEED"
-tag_result_suffix SEEDS TRAIN_SIZE
+tag_result_suffix SEEDS TRAIN_SIZE EVAL_WINDOW
 ROOT="$SPHRAGIS_DATA/corpus-$NAME$RESULT_SUFFIX"
 # LORA_RANK=256 is the rerun the Stage 1 report registers ("Rank 256"): tagged -r256 after the
 # corpus root, so it reads the registered run's corpus and writes its own results and adapters.
@@ -56,6 +60,7 @@ uv run --no-sync python scripts/rq1_pilot.py \
   --root "$ROOT" --org "$ORG-a" --org "$ORG-b" \
   --seeds "$SEEDS" --train-size "$TRAIN_SIZE" --equalize-train \
   ${LORA_RANK:+--lora-rank "$LORA_RANK"} \
+  --eval-window "${EVAL_WINDOW:-dev}" \
   --adapters "$SPHRAGIS_ADAPTERS/sphragis-adapters-$NAME$RESULT_SUFFIX" \
   --reuse-from "$STORED" \
   --foreign-pool "$FOREIGN_POOL" --foreign-source "$FOREIGN_SOURCE" \

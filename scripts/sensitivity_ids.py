@@ -104,9 +104,8 @@ def whitespace_counts(rows: list[dict]) -> dict[str, dict[str, int]]:
 
 def main() -> None:
     args = parser.parse_args()
-    # The sealed window, as the sibling readers refuse it, until its seal opens.
-    unsealed = seal_open(args.root, args.org)
-    if args.window == "test" and not unsealed:
+    # Before the trailer artifact is asked whether it spans the window; `window_split` asks again.
+    if args.window == "test" and not seal_open(args.root, args.org):
         raise SystemExit(f"{args.org}'s test window is sealed: {seal_path(args.root, args.org)}")
     trailers = json.loads(args.ai_trailers.read_text())
     if not covers(trailers, args.window):
@@ -116,9 +115,7 @@ def main() -> None:
             "for the test window, once its seal opens, rerun ai_trailers.py --through-test"
         )
     try:
-        _, rows, read = window_split(
-            args.root, args.org, eval_window=args.window, refuse_sealed_rows=not unsealed
-        )
+        _, rows, read = window_split(args.root, args.org, eval_window=args.window)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     lookup = json.loads(args.lookup.read_text())

@@ -35,8 +35,8 @@ case "${KIND:-partition}" in
     NAME="partition-$ORG-p$PARTITION_SEED"
     ;;
   placebo)
-    if [ "${SEEDS:-1}" != 1 ] || [ -n "${TRAIN_SIZE:-}${PLANT:-}${PLANT_CONVENTION:-}" ]; then
-      echo "KIND=placebo scores a single-seed run without a size or plant" >&2
+    if [ "${SEEDS:-1}" != 1 ] || [ -n "${TRAIN_SIZE:-}${PLANT:-}${PLANT_CONVENTION:-}${EVAL_WINDOW:-}" ]; then
+      echo "KIND=placebo scores a single-seed run without a size, plant or evaluation window" >&2
       exit 1
     fi
     SEEDS=1 TRAIN_SIZE="" PLANT=""
@@ -44,7 +44,7 @@ case "${KIND:-partition}" in
     ;;
   *) echo "KIND must be partition or placebo, not $KIND" >&2; exit 1 ;;
 esac
-tag_result_suffix SEEDS TRAIN_SIZE PLANT
+tag_result_suffix SEEDS TRAIN_SIZE PLANT EVAL_WINDOW
 # LORA_RANK=256 scores the registered rerun's runs (-r256); the scored run records its rank.
 tag_result_suffix LORA_RANK
 # FOREIGN_SOURCE scores foreign_arms.sbatch's run of the same partition, whose arms were saved

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from sphragis.corpus import lookup
+from sphragis.corpus import lookup, windowed
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
@@ -95,7 +95,7 @@ def run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         _row(6, "openstack/nova", "2025-01-10 00:00:00.000000000", f"{new(6)}\n"),
     ]
     # The real dedup and split read these, as the runner's loader does.
-    monkeypatch.setattr(lookup, "refined_examples", lambda root, org: examples)
+    monkeypatch.setattr(windowed, "refined_examples", lambda root, org: examples)
     monkeypatch.setattr(script, "claim_host", lambda host: None)
     monkeypatch.setitem(
         lookup.SOURCES,

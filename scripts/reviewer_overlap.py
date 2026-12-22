@@ -10,7 +10,8 @@ example's own comment, which the built examples do not keep. Halves are the regi
 largest-first assignment, windows the corpus's own dedup and split. For each dev example:
 whether any of its reviewers reviewed a sibling-half training change, and its exposure, the
 share of the sibling half's training examples that come from changes one of its reviewers
-reviewed. The test window is sealed and never read.
+reviewed. The test window is never counted here; a corpus holding it is refused until its seal
+opens (`windowed.read_split`).
 
 Beside it, how concentrated review is: over the training window's examples in a half, each
 example credited to every reviewer of its change, the Gini coefficient of examples per reviewer
@@ -33,8 +34,8 @@ from pathlib import Path
 
 from sphragis.corpus.halves import assign, project_counts
 from sphragis.corpus.load import refined_examples
-from sphragis.corpus.pipeline import run_dedup, run_split
 from sphragis.corpus.storage import iter_snapshot
+from sphragis.corpus.windowed import read_split
 from sphragis.corpus.windows import WINDOWS
 from sphragis.provenance import provenance_header
 
@@ -167,10 +168,10 @@ def main() -> None:
                 reviewers[key] = change_reviewers(change)
         rows = refined_examples(Path(root), org)
         side = assign(dict(project_counts(rows, WINDOWS["train"])))
-        kept, _ = run_dedup(rows)
-        windows, _, _ = run_split(kept, WINDOWS)
-        if windows.get("test"):
-            raise SystemExit(f"{org}: the corpus holds test-window examples; it is sealed")
+        try:
+            windows, _, _ = read_split(Path(root), org)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
         report["orgs"][org] = {
             "root": str(Path(root).resolve()),
             **overlap(windows["train"], windows["dev"], side, reviewers),

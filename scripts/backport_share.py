@@ -7,7 +7,8 @@ only on a backport branch when every change with its (project, Change-Id) is (it
 not in the corpus, so may predate it), and possibly from one when any is (its original is in the
 corpus and postdates the checkpoint like the backport). Both count only backports that keep their
 Change-Id: a revert, a re-proposal or a hand copy carries old code under a new one, unseen here.
-Windows are the corpus's own; the test window is never read.
+Windows are the corpus's own. The test window is never counted here; a corpus holding it is
+refused until its seal opens (`windowed.read_split`).
 
     uv run --no-sync --no-active python scripts/backport_share.py \\
         --root openstack=../wm-bots/datasets/gerrit \\
@@ -30,9 +31,7 @@ from sphragis.corpus.backports import (
     possibly_backport,
     registered_merge_up,
 )
-from sphragis.corpus.load import refined_examples
-from sphragis.corpus.pipeline import run_dedup, run_split
-from sphragis.corpus.windows import WINDOWS
+from sphragis.corpus.windowed import read_split
 from sphragis.provenance import provenance_header
 
 READ_WINDOWS = ("pilot", "train", "dev")
@@ -74,10 +73,10 @@ def main() -> None:
     for spec in args.root:
         org, root = spec.split("=", 1)
         branches = branches_by_change(Path(root), org)
-        kept, _ = run_dedup(refined_examples(Path(root), org))
-        windows, _, _ = run_split(kept, WINDOWS)
-        if windows.get("test"):
-            raise SystemExit(f"{org}: the corpus holds test-window examples; it is sealed")
+        try:
+            windows, _, _ = read_split(Path(root), org)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
         found = merge_up_projects(Path(root), org)
         merge_up = registered_merge_up(org, found)
         report["orgs"][org] = {

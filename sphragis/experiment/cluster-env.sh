@@ -261,6 +261,18 @@ tag_result_suffix() {
       TRAIN_SIZE) [ -z "${TRAIN_SIZE:-}" ] || RESULT_SUFFIX="$RESULT_SUFFIX-n$TRAIN_SIZE" ;;
       CLIENT_SIZE) [ "${CLIENT_SIZE:-64}" = 64 ] || RESULT_SUFFIX="$RESULT_SUFFIX-c$CLIENT_SIZE" ;;
       LORA_RANK) [ "${LORA_RANK:-32}" = 32 ] || RESULT_SUFFIX="$RESULT_SUFFIX-r$LORA_RANK" ;;
+      # A run evaluated on the test window (rq1_pilot.py refuses it until the seal opens) is another
+      # run on another corpus. Check 5's plants are read on the development window alone.
+      EVAL_WINDOW) case "${EVAL_WINDOW:-dev}" in
+          dev) ;;
+          test)
+            if [ -n "${PLANT:-}" ]; then
+              echo "a planted run is never read on the test window" >&2
+              return 1
+            fi
+            RESULT_SUFFIX="$RESULT_SUFFIX-test" ;;
+          *) echo "EVAL_WINDOW must be dev or test, not $EVAL_WINDOW" >&2; return 1 ;;
+        esac ;;
       # The marker plant keeps its untagged name; another convention is named in the tag.
       PLANT) [ -z "${PLANT:-}" ] || case "${PLANT_CONVENTION:-marker}" in
           marker) RESULT_SUFFIX="$RESULT_SUFFIX-plant$PLANT" ;;

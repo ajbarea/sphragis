@@ -34,9 +34,8 @@ from pathlib import Path
 from sphragis.corpus import split
 from sphragis.corpus.cli import GERRIT, http_transport
 from sphragis.corpus.gerrit import fetch_changes
-from sphragis.corpus.load import refined_examples
-from sphragis.corpus.pipeline import run_dedup, run_split
 from sphragis.corpus.split import seal_open
+from sphragis.corpus.windowed import read_split
 from sphragis.corpus.windows import WINDOWS
 from sphragis.provenance import provenance_header
 
@@ -163,10 +162,10 @@ def main() -> None:
                         if k != "tool"
                         for v in vs
                     )
-        kept, _ = run_dedup(refined_examples(Path(root), org))
-        windows, _, _ = run_split(kept, WINDOWS)
-        if windows.get("test") and not args.through_test:
-            raise SystemExit(f"{org}: the corpus holds test-window examples; it is sealed")
+        try:
+            windows, _, _ = read_split(Path(root), org)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
         report["orgs"][org] = {
             "nominated_by_search": nominated,
             "changes_ai": sorted(f"{p} {c}" for (p, c), k in flagged.items() if k - {"tool"}),

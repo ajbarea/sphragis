@@ -55,8 +55,15 @@ def _results(tmp_path: Path, planted: dict, dose: dict) -> Path:
             {"id": f"{half}{i}", "logprob_per_token": -0.48, "exact_match": float(i == 0)}
             for i in range(100)
         ]
-    for name in ("openstack-p1", "qt-p4", "openstack-p2-foreignaosp", "openstack-p3-r256"):
-        (results / f"likelihood-partition-{name}-n1850-rp1.0.json").write_text(
+    for name in (
+        "openstack-p1-n1850",
+        "qt-p4-n1850",
+        "openstack-p2-foreignaosp-n1850",
+        "openstack-p3-r256-n1850",
+        "openstack-p2-n1850-test",
+        "openstack-p2-n1850-test-r256",
+    ):
+        (results / f"likelihood-partition-{name}-rp1.0.json").write_text(
             json.dumps({"results": rows})
         )
     for name, art in (("quotes1.0", planted), ("quotes0.5", dose)):
@@ -113,8 +120,8 @@ def test_a_planted_interval_excluding_the_control_carries_the_planted_rate(
 
 
 def test_the_control_reads_only_the_runs_that_fixed_it(tmp_path, monkeypatch) -> None:
-    """Qt's runs, H2's runs and the rank-256 rerun's are never read: they would move a rate
-    already used."""
+    """Qt's runs, H2's runs, the rank-256 rerun's and the test window's are never read: they would
+    move a rate already used."""
     _results(tmp_path, {"fraction": 1.0, "rate": None, "rate_95": None},
              {"fraction": 0.5, "rate": None, "rate_95": None})  # fmt: skip
     assert _sesoi(tmp_path, monkeypatch)["files"] == [

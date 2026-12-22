@@ -1189,6 +1189,13 @@ def _stage_fetch_git(args: argparse.Namespace, salt: str) -> int:
     """
     if args.org not in GIT_HOSTS:
         raise SystemExit(f"{args.org} has no git host with NoteDb refs; use --via rest")
+    # `notedb.collect` drops every change last updated in the test window or later, whatever the
+    # seal says, so such a month would come back empty and read as a month without changes.
+    if f"{args.month}-01" >= WINDOWS["test"][0]:
+        raise SystemExit(
+            f"refusing to fetch {args.org} {args.month} via git: the git route reads no change "
+            f"updated from the test window's start ({WINDOWS['test'][0]}), open seal or not"
+        )
     if not args.project:
         raise SystemExit("--via git reads one repository per project: pass --project")
     bad = [p for p in args.project if not valid_project_name(p)]
