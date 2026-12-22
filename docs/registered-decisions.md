@@ -6,8 +6,8 @@ description: Every choice fixed before the seal opens, with the measurement that
 # Registered decisions
 
 Each decision below is fixed before the seal opens and stated in the Stage 1 report, except what
-opens the seal (Fetch horizon, changed 2026-12-08) and four steps added after registration, which
-have a section of their own. Every one is recorded with the evidence that chose it, so a reader can
+opens the seal (Fetch horizon, changed 2026-12-08), four steps added after registration and a fifth
+proposed, which have a section of their own. Every one is recorded with the evidence that chose it, so a reader can
 check the choice rather than take it. Changing one after the test window is fetched is a protocol
 deviation and has to be declared as one.
 
@@ -195,7 +195,9 @@ development pilot its K source was made from. The read, its K and its bounds res
 the registered cluster unit (a Gerrit organization's relation chains, a GitHub member's changes),
 and by chain all three draw the same chains, which each records by a digest of what a read takes
 from the chains file: its chain map and training cluster counts (`chains.chains_sha256`,
-`cells.cluster_of`). A test window is read only after its
+`cells.cluster_of`). That file holds no test-window change: a second file for
+test changes was proposed on 2026-12-22 and is decided by the second OSF update ("Relation chains for
+test changes", below). A test window is read only after its
 organization is frozen as admitted or as a member. So nothing the reading depends on can be
 chosen, or redrawn, after its result is seen.
 
@@ -570,15 +572,18 @@ in wall time.
 ## Added after registration, before the test window is fetched
 
 The study was registered on OSF on 2026-12-03. Testing its pipeline on development data then showed
-four steps the registered plan does not settle. Each was decided on 2026-12-22, before any test data
-was requested or read, by the study's author, on the evidence and with the weak points given here.
-All four go into a second OSF update, filed before the test window is fetched (the first, of
-2026-12-19, changed what opens the seal), and the paper reports each as a deviation or an
-unregistered step. No hypothesis, metric, interval, pass rule or δ changes. Clarifications of
-registered wording, such as whose commit message counts for a GitHub AI trailer, are dated in the
-research log.
+five steps to add before any test data is requested or read: four the registered plan does not
+settle, and a fifth it states in a way no Gerrit test read can meet. The study's author decided the
+first four on 2026-12-22, on the evidence and with the weak points given here. The fifth, relation
+chains for test changes, was proposed the same day and is not the author's decision yet: the author
+decides it by filing the update that holds it. All five go into a second OSF update, filed before
+the test window is fetched (the first, of 2026-12-19, changed what opens the seal), and the paper
+reports each as a deviation or an unregistered step. No hypothesis, metric, interval, pass rule or δ
+changes. Clarifications of registered wording, such as whose commit message counts for a GitHub AI
+trailer, are dated in the research log.
 
-Numbers and sources: research log, 2026-12-22, "Four steps the registered plan does not settle".
+Numbers and sources: research log, 2026-12-22, "Four steps the registered plan does not settle" and,
+for the fifth, "Relation chains for test changes".
 
 ### .NET's planned test size: projected from its development rate (2026-12-22)
 
@@ -646,6 +651,27 @@ neither window and is counted. The frozen change is unchanged.**
 *Weak points.* No published source was found for this case, and the rule drops confirmatory
 examples. Few are expected: across the training and development boundary it leaves out one of Qt's
 865 examples and none elsewhere. A GitHub pull request's number is its own, so it cannot arise there.
+
+### Relation chains for test changes: a second chain file (proposed 2026-12-22, decided by the update)
+
+A Gerrit read, its K and its bounds must "draw the same chains", checked by a digest ("Reading the
+test window", above). The chain file K and the bounds were made from holds no test-window change,
+and rebuilding it after the fetch would change its digest. So no test read of OpenStack, Wikimedia
+or Qt could pass the check as written. **Test changes get a second chain file, built by the
+registered definition of a chain over every merged change held after the fetch. The first file is
+unchanged, and a test read still refuses it unless K and the bounds were made from it. The read
+resamples the second file, and its report records both digests. The second file is built once and
+committed before any test result is read, and every test read of that organization, on either
+hypothesis and either score, uses it.** So the chains still cannot be redrawn after a result is
+seen. The chain definition, the resampling unit, K and the bounds do not change. Apache and .NET are
+resampled by change and are not affected.
+
+*Weak points.* K and the bounds rest on the chains of the earlier windows. If test chains are longer
+or more uneven, the smallest detectable effect may be larger than stated (power falls as cluster
+sizes vary more, Lauer et al. 2015), and K may be too small to hold false positives at the nominal
+rate. A few test chains will also contain a change with examples in the training window, so those
+test changes are not fully independent of the data the models were trained on: with the development
+window standing in, 2 of OpenStack's 211 chains, 1 of Wikimedia's 441 and 9 of Qt's 368 do.
 
 ## Data read before this report
 

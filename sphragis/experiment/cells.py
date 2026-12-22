@@ -433,6 +433,12 @@ def require_test_read(
         chains.add(digest)
     if len(chains) > 1:
         raise ValueError(f"{org}: the read, its K and its bounds read different chains files")
+    if expected["cluster_unit"] == "chain":
+        # The test window's own chains, which the read resampled ("Relation chains for test
+        # changes", registered-decisions.md).
+        digest = report["cluster_unit"].get("test_sha256")
+        if not (isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest)):
+            raise ValueError(f"{org}: the read records {digest!r} as its test chains' sha256")
     k_from = report["k_from"]
     if isinstance(k_from, Mapping) and k_from.get("kind") != K_COVERAGE:
         raise ValueError(f"{org}: K is from {k_from.get('file')!r}, not its K coverage artifact")

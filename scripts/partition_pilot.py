@@ -80,7 +80,7 @@ from sphragis.experiment.partitions import (
 from sphragis.experiment.runs import decoder
 from sphragis.experiment.tokens import lexer_unsure
 from sphragis.measure.stats import one_sided_alpha
-from sphragis.provenance import provenance_header
+from sphragis.provenance import committed, provenance_header
 
 #: A sensitivity listing's window (`sensitivity_ids.py --window`) to this read's name for it.
 READ_WINDOW = {"dev": "development", "test": "test"}
@@ -118,6 +118,12 @@ parser.add_argument(
     "--chains",
     type=Path,
     help="relation_chains.py's artifact: resample relation chains instead of changes",
+)
+parser.add_argument(
+    "--test-chains",
+    type=Path,
+    help="relation_chains.py --test-window's artifact, which a test read by chain draws from; "
+    "--chains stays the frozen one K and the bound were drawn from",
 )
 parser.add_argument(
     "--without",
@@ -354,13 +360,34 @@ def main() -> None:
     cluster_unit: dict[str, Any] = {"unit": "change"}
     if args.chains:
         chains = json.loads(args.chains.read_text())
-        chained = cluster_by_chain(runs, chains, args.org)
+        if "train" not in chains["windows"]:
+            raise SystemExit(
+                f"{args.chains} has no training chains: --chains takes the frozen file"
+            )
         cluster_unit = {
             "unit": "chain",
             "file": str(args.chains),
             "sha256": chains_sha256(chains),
-            **chained,
         }
+        if args.test_chains:
+            chain_map(chains, args.org)  # the frozen file is this organization's too
+            # One file per organization, fixed before a result is seen (registered decisions,
+            # "Relation chains for test changes").
+            if args.test_chains.name != f"relation-chains-{args.org}-test.json":
+                raise SystemExit(
+                    f"{args.test_chains} is not {args.org}'s one test chain file, "
+                    f"relation-chains-{args.org}-test.json"
+                )
+            if not committed(args.test_chains):
+                raise SystemExit(f"{args.test_chains} is not committed as it stands")
+            chains = json.loads(args.test_chains.read_text())
+            if set(chains["windows"]) != {"test"}:
+                raise SystemExit(f"{args.test_chains} holds {sorted(chains['windows'])}, not test")
+            cluster_unit["test_file"] = str(args.test_chains)
+            cluster_unit["test_sha256"] = chains_sha256(chains, "test")
+            unknown = "authored_patch_sets_without_parents"
+            cluster_unit[unknown] = chains[unknown]
+        cluster_unit |= cluster_by_chain(runs, chains, args.org)
     if h2 and (len(pools) != 1 or None in pools):
         raise SystemExit("an H2 cell's runs must all draw their arms from one recorded pool")
     if h2 and pools != {registered}:
@@ -591,6 +618,8 @@ def main() -> None:
     # bound carries the unit it was simulated in; the GitHub replication has no relation chains.
     if window == "test" and not args.replication and not args.chains:
         raise SystemExit("a test-window read resamples relation chains: give --chains")
+    if (window == "test" and bool(args.chains)) != bool(args.test_chains):
+        raise SystemExit("--test-chains goes with --chains on a test-window read, and only there")
     unit = cluster_unit["unit"]
     for artifact, summary in ((args.sizing, k_from), (args.sensitivity, simulation)):
         if summary is None:

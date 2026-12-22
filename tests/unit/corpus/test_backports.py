@@ -41,6 +41,17 @@ def test_a_change_is_only_a_backport_when_every_branch_it_sits_on_is_one(tmp_pat
     assert not only_backport(set())
 
 
+def test_the_earlier_months_leave_out_what_the_test_fetch_lists(tmp_path: Path) -> None:
+    pick, original = (
+        {"project": "p", "change_id": "I1", "branch": b} for b in ("stable/1", "main")
+    )
+    _raw(tmp_path, "openstack", [pick])
+    with gzip.open(tmp_path / "openstack" / "raw" / "2025-12.ndjson.gz", "wt") as out:
+        out.write(json.dumps(original) + "\n")
+    assert branches_by_change(tmp_path, "openstack") == {("p", "I1"): {"stable/1", "main"}}
+    assert branches_by_change(tmp_path, "openstack", earlier=True) == {("p", "I1"): {"stable/1"}}
+
+
 def test_release_maintenance_and_deployment_branches_are_backports() -> None:
     for name in (
         "master",
@@ -120,6 +131,9 @@ def test_a_project_that_merges_its_release_lines_up_is_read_as_merge_up(tmp_path
         ],
     )  # fmt: skip
     assert merge_up_projects(tmp_path, "qt") == frozenset({"creator", "qbs"})
+    raw = tmp_path / "qt" / "raw"
+    (raw / "2025-01.ndjson.gz").rename(raw / "2025-12.ndjson.gz")
+    assert merge_up_projects(tmp_path, "qt", earlier=True) == frozenset()
 
 
 def test_a_registered_set_is_read_whatever_a_later_window_shows() -> None:

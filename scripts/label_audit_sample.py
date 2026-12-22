@@ -23,8 +23,8 @@ import random
 from pathlib import Path
 
 from sphragis.corpus.halves import assign, project_counts
-from sphragis.corpus.load import refined_examples, sealed_reason
-from sphragis.corpus.pipeline import run_dedup, run_split
+from sphragis.corpus.load import earlier_examples, sealed_reason
+from sphragis.corpus.windowed import read_split
 from sphragis.corpus.windows import WINDOWS
 
 LABELS = ("valid", "non_actionable", "unrelated_rewrite", "partial", "context_dependent")
@@ -39,10 +39,11 @@ parser.add_argument("--out", type=Path, required=True)
 
 
 def sample(root: Path, org: str, windows: list[str], per_cell: int, seed: int) -> list[dict]:
-    rows = refined_examples(root, org)
-    side_of = assign(dict(project_counts(rows, WINDOWS["train"])))
-    kept, _ = run_dedup(rows)
-    split, _, _ = run_split(kept, WINDOWS)
+    side_of = assign(dict(project_counts(earlier_examples(root, org), WINDOWS["train"])))
+    try:
+        split, _, _ = read_split(root, org)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     drawn = []
     for window in windows:
         for side in (0, 1):

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -161,6 +163,26 @@ def _chains(tmp_path: Path, org: str) -> list[str]:
     train = {"clusters_by_change": 2 * N, "clusters_by_chain": 2 * N}
     path.write_text(json.dumps({"org": org, "change_chain": chains, "windows": {"train": train}}))
     return ["--chains", str(path)]
+
+
+def _test_chains(tmp_path: Path, org: str, windows: tuple[str, ...] = ("test",)) -> list[str]:
+    """The test window's own chain artifact, its first two changes in one chain."""
+    path = tmp_path / f"relation-chains-{org}-test.json"
+    chains = {f"c{i}": f"chain-c{max(i, 1)}" for i in range(2 * N)}
+    counts = {"clusters_by_change": 2 * N, "clusters_by_chain": 2 * N - 1}
+    held = {"org": org, "change_chain": chains, "windows": dict.fromkeys(windows, counts)}
+    held["authored_patch_sets_without_parents"] = 3
+    path.write_text(json.dumps(held))
+    _commit(path)
+    return ["--test-chains", str(path)]
+
+
+def _commit(path: Path) -> None:
+    """Commit `path` alone in a repository of its own directory."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "core.hooksPath=/dev/null"]
+    for step in (["init", "-q"], ["add", path.name], [*who, "commit", "-q", "-m", "chains"]):
+        subprocess.run(["git", *step], cwd=path.parent, env=env, check=True)
 
 
 def _by_chain(path: Path, chains: str) -> None:
@@ -651,9 +673,78 @@ def _gerrit_test_argv(
         "--sensitivity",
         str(sensitivity),
         *chains,
+        *_test_chains(tmp_path, "openstack"),
         *extra,
     ]
     return [*_registered_metric(argv), "--out", str(tmp_path / "o.json")]
+
+
+def test_a_test_read_draws_the_test_chains_and_records_both_digests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _gerrit_test_argv(tmp_path)
+    _main(monkeypatch, argv)
+    recorded = json.loads((tmp_path / "o.json").read_text())["cluster_unit"]
+    frozen, test = (argv[argv.index(name) + 1] for name in ("--chains", "--test-chains"))
+    assert recorded["sha256"] == _chain_unit(frozen)["sha256"]
+    assert recorded["test_sha256"] == chains_sha256(json.loads(Path(test).read_text()), "test")
+    assert (recorded["changes"], recorded["chains"]) == (2 * N, 2 * N - 1)
+    assert recorded["authored_patch_sets_without_parents"] == 3
+
+
+def test_a_test_read_takes_only_the_organizations_one_committed_test_chain_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _gerrit_test_argv(tmp_path)
+    at = argv.index("--test-chains") + 1
+    path = Path(argv[at])
+    renamed = path.with_name("relation-chains-openstack-test-2.json")
+    renamed.write_text(path.read_text())
+    _commit(renamed)
+    with pytest.raises(SystemExit, match="is not openstack's one test chain file"):
+        _main(monkeypatch, [*argv[:at], str(renamed), *argv[at + 1 :]])
+    path.write_text(path.read_text() + " ")
+    with pytest.raises(SystemExit, match="is not committed as it stands"):
+        _main(monkeypatch, argv)
+
+
+def test_a_test_read_refuses_another_organizations_frozen_chains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _gerrit_test_argv(tmp_path)
+    frozen = Path(argv[argv.index("--chains") + 1])
+    frozen.write_text(json.dumps({**json.loads(frozen.read_text()), "org": "qt"}))
+    with pytest.raises(SystemExit, match="the chain artifact is 'qt''s"):
+        _main(monkeypatch, argv)
+
+
+def test_a_test_read_by_chain_needs_the_test_windows_own_chains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _gerrit_test_argv(tmp_path)
+    at = argv.index("--test-chains")
+    with pytest.raises(SystemExit, match="--test-chains goes with --chains"):
+        _main(monkeypatch, [*argv[:at], *argv[at + 2 :]])
+    _test_chains(tmp_path, "openstack", ("test", "train"))
+    with pytest.raises(SystemExit, match="not test"):
+        _main(monkeypatch, argv)
+
+
+def test_the_test_windows_chains_do_not_stand_in_for_the_frozen_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), "--chains", _test_chains(tmp_path, "openstack")[1]]
+    with pytest.raises(SystemExit, match="has no training chains"):
+        _main(monkeypatch, [*argv, "--out", str(tmp_path / "o.json")])
+
+
+def test_a_development_read_takes_no_test_chains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), *_chains(tmp_path, "openstack")]
+    argv += _test_chains(tmp_path, "openstack")
+    with pytest.raises(SystemExit, match="--test-chains goes with --chains"):
+        _main(monkeypatch, [*argv, "--out", str(tmp_path / "o.json")])
 
 
 def test_a_chain_test_read_takes_the_k_artifact_k_coverage_writes(
@@ -1542,6 +1633,7 @@ def _h2_test_argv(tmp_path: Path) -> list[str]:
         "--sensitivity",
         str(sensitivity),
         *chains,
+        *_test_chains(tmp_path, "qt"),
         "--hypothesis",
         "H2",
         "--foreign-source",

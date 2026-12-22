@@ -27,7 +27,9 @@ from sphragis.corpus.load import (
     write_source_record,
 )
 from sphragis.corpus.lookup import read_windows
+from sphragis.corpus.pipeline import freeze_windows, run_dedup, run_split
 from sphragis.corpus.windowed import read_split
+from sphragis.corpus.windows import WINDOWS
 from sphragis.experiment.holdout import window_split
 
 SCRIPTS = Path(__file__).resolve().parents[3] / "scripts"
@@ -71,6 +73,10 @@ def _corpus(
     refined.parent.mkdir(parents=True)
     refined.write_text(text)
     write_source_record(root, "o", built, refined)
+    # Frozen before the test fetch, as every registered corpus is.
+    rows = [json.loads(line) for line in text.splitlines()]
+    earlier, _ = run_dedup([row for row in rows if not in_test_window(row)])
+    freeze_windows(root, "o", run_split(earlier, WINDOWS)[0], stats={})
     if seal is not None:
         split.seal_path(root, "o").write_text(json.dumps(seal))
 

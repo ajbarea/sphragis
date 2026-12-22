@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import importlib.util
 import json
 import sys
@@ -85,7 +86,6 @@ def _corpus(root: Path, org: str, edits: dict[int, tuple[str, str]] | None = Non
     c1 AI-flagged; c2 only on a stable branch; c3 merged after the search bound; c4 unmerged;
     c5 ordinary. `edits` gives a change's hunk and revision in place of distinct text.
     """
-    import gzip
     import hashlib
 
     from sphragis.corpus.load import refined_dir, write_build_record, write_source_record
@@ -162,12 +162,11 @@ def test_each_sensitivity_lists_its_examples_and_says_what_the_searches_missed(
     out = tmp_path / "ids.json"
     every = [f"openstack:c{n}:f.py:1" for n in range(1, 6)]
     lookup = _lookup(tmp_path / "lookup.json", [every[4]])
-    _run(
-        [
-            "--root", str(tmp_path / "corpus"), "--org", "openstack",
-            "--ai-trailers", str(trailers), "--lookup", str(lookup), "--out", str(out),
-        ]
-    )  # fmt: skip
+    argv = [
+        "--root", str(tmp_path / "corpus"), "--org", "openstack",
+        "--ai-trailers", str(trailers), "--lookup", str(lookup), "--out", str(out),
+    ]  # fmt: skip
+    _run(argv)
     listing = json.loads(out.read_text())
     assert listing["universe"] == every and listing["examples"] == 5 and listing["changes"] == 5
     assert listing["ids"] == {
@@ -178,6 +177,18 @@ def test_each_sensitivity_lists_its_examples_and_says_what_the_searches_missed(
     }
     # Merged after the bound, or never: the searches could not have seen them.
     assert listing["ai_unsearched"] == [every[2], every[3]]
+    # The test fetch lists the backport's original later; the development listing stays as it was.
+    original = {"project": "p", "change_id": "c2", "branch": "master", "status": "NEW"}
+    with gzip.open(tmp_path / "corpus/openstack/raw/2025-12.ndjson.gz", "wt") as raw:
+        raw.write(json.dumps(original) + "\n")
+    from sphragis.corpus.load import built_dir, refined_dir, write_source_record
+
+    built, refined = (d(tmp_path / "corpus", "openstack") for d in (built_dir, refined_dir))
+    write_source_record(
+        tmp_path / "corpus", "openstack", built / "2025-09.jsonl", refined / "2025-09.jsonl"
+    )
+    _run(argv)
+    assert json.loads(out.read_text())["ids"] == listing["ids"]
 
 
 def test_the_layout_listing_counts_every_whitespace_only_revision_it_read(tmp_path: Path) -> None:

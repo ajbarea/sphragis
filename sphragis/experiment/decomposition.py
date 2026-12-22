@@ -993,6 +993,15 @@ def confirmatory_gate(
         _same_runs(reports[org], coprimary[org], org)
     for org in h2_orgs:
         _same_runs((h2 or {})[org], (h2_coprimary or {})[org], org)
+    # Every test read of an organization draws one test chain file, fixed before any result.
+    for org in orgs:
+        drawn = {
+            (given[org].get("cluster_unit") or {}).get("test_sha256")
+            for given in (reports, coprimary, h2 or {}, h2_coprimary or {})
+            if org in given
+        }
+        if len(drawn) > 1:
+            raise ValueError(f"{org}: its test reads drew different test chain files")
     # Every report was read at the registration's levels and cell count; the verdicts at the Holm
     # levels of what remains tested, a subset of them.
     expected = _gerrit_read(registered)

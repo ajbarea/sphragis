@@ -33,9 +33,8 @@ from pathlib import Path
 from typing import Any
 
 from sphragis.corpus.dedup import jaccard, pair_text, shingles
-from sphragis.corpus.load import refined_examples
+from sphragis.corpus.load import earlier_examples, refined_examples
 from sphragis.corpus.pipeline import run_dedup
-from sphragis.corpus.windows import WINDOWS
 from sphragis.experiment.decomposition import FOREIGN_SOURCES, FOREIGN_SPANS, is_cpp
 from sphragis.experiment.holdout import foreign_pool, pool_digest
 from sphragis.provenance import provenance_header
@@ -124,9 +123,8 @@ def deduplicated(rows: Sequence[dict[str, Any]]) -> tuple[list[dict[str, Any]], 
 
 
 def unsealed(root: Path, org: str) -> list[dict[str, Any]]:
-    """An organization's deduplicated examples created before the sealed test window."""
-    rows, _ = deduplicated(refined_examples(root, org))
-    return [row for row in rows if str(row.get("created", "")) < WINDOWS["test"][0]]
+    """An organization's deduplicated examples from before the test window, as they were frozen."""
+    return deduplicated(earlier_examples(root, org))[0]
 
 
 def prefix_pool(

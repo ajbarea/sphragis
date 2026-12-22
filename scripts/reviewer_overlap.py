@@ -32,9 +32,9 @@ import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
+from sphragis.corpus.backports import raw_changes
 from sphragis.corpus.halves import assign, project_counts
-from sphragis.corpus.load import refined_examples
-from sphragis.corpus.storage import iter_snapshot
+from sphragis.corpus.load import earlier_examples
 from sphragis.corpus.windowed import read_split
 from sphragis.corpus.windows import WINDOWS
 from sphragis.provenance import provenance_header
@@ -162,11 +162,9 @@ def main() -> None:
     for spec in args.root:
         org, root = spec.split("=", 1)
         reviewers: dict[tuple[str, str], set[str]] = {}
-        for path in sorted((Path(root) / org / "raw").glob("*.ndjson.gz")):
-            for change in iter_snapshot(path):
-                key = (change["project"], change["change_id"])
-                reviewers[key] = change_reviewers(change)
-        rows = refined_examples(Path(root), org)
+        for change in raw_changes(Path(root), org, earlier=True):
+            reviewers[(change["project"], change["change_id"])] = change_reviewers(change)
+        rows = earlier_examples(Path(root), org)
         side = assign(dict(project_counts(rows, WINDOWS["train"])))
         try:
             windows, _, _ = read_split(Path(root), org)

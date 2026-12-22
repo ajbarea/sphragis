@@ -779,7 +779,8 @@ def test_every_route_drops_what_was_created_after_the_registered_windows(
         kept = list(cli.iter_snapshot(tmp_path / org / "raw" / "2025-10.ndjson.gz"))
         assert [row["id"] for row in kept] == ["first", "last"], via
         record = json.loads((tmp_path / org / "raw" / "2025-10.record.json").read_text())
-        assert (record["created_before_cutoff"], record["created_after_windows"]) == (1, 1), via
+        outside = ("before_cutoff", "before_test_window", "after_windows")
+        assert [record[f"created_{where}"] for where in outside] == [1, 1, 1], via
 
 
 def test_fetch_allows_the_last_dev_month(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

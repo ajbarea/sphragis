@@ -1825,7 +1825,7 @@ def _gerrit_report(
     unit = {"cluster_unit": {"unit": "chain", "file": f"chains-{org}.json", "sha256": "a" * 64}}
     return (
         report
-        | unit
+        | {"cluster_unit": unit["cluster_unit"] | {"test_sha256": "c" * 64}}
         | {
             "levels": [0.95],
             "intervals": {0.95: {"low": low, "high": high}},
@@ -2105,6 +2105,29 @@ def test_a_gerrit_test_read_resamples_its_registered_unit_from_one_chains_file(
     report = change(_gerrit_report("openstack", 0.01, 0.05, 0.001))
     with pytest.raises(ValueError, match=match):
         require_test_read(report, org="openstack", expected=registered_read("openstack"))
+
+
+@pytest.mark.parametrize("digest", [None, "nope", "C" * 64])
+def test_a_gerrit_test_read_records_its_test_chains_digest(admitted, digest: str | None) -> None:
+    admitted("openstack", "wikimedia")
+    report, expected = _gerrit_report("openstack", 0.01, 0.05, 0.001), registered_read("openstack")
+    require_test_read(report, org="openstack", expected=expected)
+    report["cluster_unit"]["test_sha256"] = digest
+    with pytest.raises(ValueError, match="as its test chains' sha256"):
+        require_test_read(report, org="openstack", expected=expected)
+
+
+def test_the_confirmatory_gate_refuses_scores_read_on_different_test_chains(admitted) -> None:
+    admitted("openstack", "wikimedia")
+    reports = {o: _gerrit_report(o, 0.01, 0.05, 0.001) for o in ("openstack", "wikimedia")}
+    sims = {o: _gerrit_sim(o) for o in reports}
+    other = {o: _on_other(r) for o, r in reports.items()}
+    given: dict[str, Any] = {"simulations": sims, "coprimary": other}
+    given["coprimary_simulations"] = {o: _on_other(s) for o, s in sims.items()}
+    confirmatory_gate(reports, **given)
+    other["wikimedia"]["cluster_unit"]["test_sha256"] = "d" * 64
+    with pytest.raises(ValueError, match="wikimedia: its test reads drew different test chain"):
+        confirmatory_gate(reports, **given)
 
 
 def test_the_confirmatory_gate_refuses_a_simulation_drawn_from_other_chains(admitted) -> None:
@@ -3273,6 +3296,18 @@ def test_an_h1_read_given_as_h2s_is_refused(admitted) -> None:
         del h2_report[name]
     with pytest.raises(ValueError, match=r"qt: the read is of the cell \('H1', None\)"):
         _full_with(h2_report, h2_sim)
+
+
+def test_h2s_reads_draw_the_test_chains_h1s_did(admitted) -> None:
+    admitted(*_THREE)
+    for on_other in (False, True):
+        h2_report, h2_sim = _h2_pair(*_PASS)
+        prime = _h2_prime(h2_report, h2_sim)
+        _full_with(h2_report, h2_sim, prime)
+        given = prime[0] if on_other else h2_report
+        given["cluster_unit"] = given["cluster_unit"] | {"test_sha256": "d" * 64}
+        with pytest.raises(ValueError, match="qt: its test reads drew different test chain"):
+            _full_with(h2_report, h2_sim, prime)
 
 
 def _full_with(

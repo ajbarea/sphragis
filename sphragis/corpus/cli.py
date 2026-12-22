@@ -23,6 +23,7 @@ from typing import Any, NamedTuple
 
 from sphragis.corpus.build import DROP_REASONS, CommentFetcher, DiffFetcher, build_from_change
 from sphragis.corpus.fetchers import scrubbed_comment_fetcher, scrubbed_diff_fetcher
+from sphragis.corpus.frozen import read_kept
 from sphragis.corpus.gerrit import (
     Transport,
     TruncatedListing,
@@ -35,9 +36,9 @@ from sphragis.corpus.grants import unheld
 from sphragis.corpus.hosts import claim_host, claim_name
 from sphragis.corpus.load import (
     build_record,
+    earlier_examples,
     raw_digest,
     refined_dir,
-    refined_examples,
     write_build_record,
     write_source_record,
 )
@@ -63,7 +64,7 @@ from sphragis.corpus.storage import (
     refused_snapshot,
     write_snapshot,
 )
-from sphragis.corpus.windows import WINDOWS
+from sphragis.corpus.windows import TEST_WINDOW_START, WINDOWS
 from sphragis.durable import (
     DurableLog,
     exclusive,
@@ -1152,6 +1153,12 @@ def created_in_study(
     kept = [change for change in since if change["created"][:10] < WINDOWS["test"][1]]
     return kept, {
         "created_before_cutoff": len(changes) - len(since),
+        # Kept in the snapshot, since relation chains run through them. In a month of the test fetch
+        # these settled too late for the frozen windows, or are held by one of its months already:
+        # `frozen.read_kept` puts their examples in no window.
+        "created_before_test_window": sum(
+            change["created"][:10] < WINDOWS["test"][0] for change in kept
+        ),
         "created_after_windows": len(since) - len(kept),
     }
 
@@ -1261,11 +1268,6 @@ def _examples_dir(args: argparse.Namespace) -> Path:
 
 def _refined_dir(args: argparse.Namespace) -> Path:
     return refined_dir(Path(args.root), args.org)
-
-
-def _load_examples(args: argparse.Namespace) -> list[dict[str, Any]]:
-    """Refined examples: dedup, split and freeze never read the built files."""
-    return refined_examples(Path(args.root), args.org)
 
 
 def _stage_refine(args: argparse.Namespace) -> int:
@@ -1481,12 +1483,13 @@ def _stage_stamp(args: argparse.Namespace) -> int:
     return 0
 
 
-def _load_drops(args: argparse.Namespace) -> dict[str, int]:
-    """Build-stage drop counts summed over every month on disk."""
+def _load_drops(directory: Path) -> Counter[str]:
+    """One stage's drop counts, summed over the months before the test window: the ones frozen."""
     total: Counter[str] = Counter()
-    for path in sorted(_examples_dir(args).glob("*.drops.json")):
-        total.update(json.loads(path.read_text()))
-    return dict(sorted(total.items()))
+    for path in sorted(directory.glob("*.drops.json")):
+        if path.name[:7] < TEST_WINDOW_START[:7]:
+            total.update(json.loads(path.read_text()))
+    return total
 
 
 #: The drop a `--fewer-requests` build counts for a change its snapshot records no comment on.
@@ -1853,23 +1856,21 @@ def _build_org(args: argparse.Namespace) -> int:
 
 def _stage_dedup(args: argparse.Namespace) -> int:
     """Report what dedup would remove. Deliberately writes nothing."""
-    examples = _load_examples(args)
-    if not examples:
+    held = read_kept(Path(args.root), args.org)
+    if not held.months:
         print(f"no examples under {_examples_dir(args)}; run build first", file=sys.stderr)
         return 1
-    kept, removed = run_dedup(examples)
-    print(f"{args.org}: {len(examples)} in, {len(kept)} kept, removed {dict(removed)}")
+    print(f"{args.org}: {len(held.months)} in, {len(held.rows)} kept, removed {dict(held.removed)}")
     return 0
 
 
 def _stage_split(args: argparse.Namespace) -> int:
     """Report the window assignment. Deliberately writes nothing."""
-    examples = _load_examples(args)
-    if not examples:
+    held = read_kept(Path(args.root), args.org)
+    if not held.months:
         print(f"no examples under {_examples_dir(args)}; run build first", file=sys.stderr)
         return 1
-    kept, _ = run_dedup(examples)
-    windows, straddling, unassigned = run_split(kept, WINDOWS)
+    windows, straddling, unassigned = run_split(held.rows, WINDOWS)
     for name, rows in windows.items():
         print(f"  {name:<6} {len(rows)}")
     # Flushed so the counts come before a refusal when both streams share one log file.
@@ -1885,8 +1886,8 @@ def _stage_split(args: argparse.Namespace) -> int:
 
 
 def _stage_freeze(args: argparse.Namespace) -> int:
-    """The only stage that commits windows to disk."""
-    examples = _load_examples(args)
+    """The only stage that commits windows to disk: the ones before the test window."""
+    examples = earlier_examples(Path(args.root), args.org)
     if not examples:
         print(f"no examples under {_examples_dir(args)}; run build first", file=sys.stderr)
         return 1
@@ -1911,8 +1912,8 @@ def _stage_freeze(args: argparse.Namespace) -> int:
         args.org,
         windows,
         stats={
-            "built_drops": _load_drops(args),
-            "refine_counts": _load_refine_counts(args),
+            "built_drops": dict(sorted(_load_drops(_examples_dir(args)).items())),
+            "refine_counts": dict(_load_drops(_refined_dir(args))),
             "deduped": dict(removed),
             "unassigned_changes": 0,
             # The rules the corpus was built and refined under; verify fails when either moves.
@@ -1922,13 +1923,6 @@ def _stage_freeze(args: argparse.Namespace) -> int:
     )
     print(f"{args.org}: froze {manifest['counts']}")
     return 0
-
-
-def _load_refine_counts(args: argparse.Namespace) -> dict[str, int]:
-    total: Counter[str] = Counter()
-    for path in sorted(_refined_dir(args).glob("*.drops.json")):
-        total.update(json.loads(path.read_text()))
-    return dict(total)
 
 
 def _stage_verify(args: argparse.Namespace) -> int:
@@ -1975,7 +1969,7 @@ def _reproduce(args: argparse.Namespace, manifest: Mapping[str, Any]) -> list[st
     The rule digests cover build and refine. Dedup and split are covered only here, so a change
     to either leaves the frozen files intact and `verify` clean without this check.
     """
-    kept, removed = run_dedup(_load_examples(args))
+    kept, removed = run_dedup(earlier_examples(Path(args.root), args.org))
     windows, straddling, unassigned = run_split(kept, WINDOWS)
     splits = Path(args.root) / args.org / "splits"
     problems = []

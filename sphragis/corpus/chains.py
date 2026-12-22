@@ -144,18 +144,19 @@ def chain_map(artifact: Mapping[str, Any], org: str) -> dict[str, str]:
     return dict(artifact["change_chain"])
 
 
-def chains_sha256(artifact: Mapping[str, Any]) -> str:
+def chains_sha256(artifact: Mapping[str, Any], window: str = "train") -> str:
     """The digest of what a read takes from a chain artifact: its organization, its map from
-    Change-Id to chain, and the training window's cluster counts a simulation plans by.
+    Change-Id to chain, and one window's cluster counts: the training window's, which a simulation
+    plans by, or the test window's for the file that holds test changes alone.
 
     The bytes would change with any field added on a rebuild that moves no chain (#190's
     regeneration did), and would then refuse artifacts drawn from the same chains.
     """
-    train = artifact["windows"]["train"]
+    counts = artifact["windows"][window]
     read = {
         "org": artifact["org"],
         "change_chain": artifact["change_chain"],
-        "train": {key: train[key] for key in ("clusters_by_change", "clusters_by_chain")},
+        window: {key: counts[key] for key in ("clusters_by_change", "clusters_by_chain")},
     }
     return hashlib.sha256(
         json.dumps(read, sort_keys=True, separators=(",", ":")).encode()

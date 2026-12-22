@@ -15,6 +15,7 @@ from pathlib import Path
 
 from sphragis.corpus.github import GITHUB_ORGS
 from sphragis.corpus.storage import iter_snapshot
+from sphragis.corpus.windows import TEST_WINDOW_START
 
 # Release, maintenance and deployment branches, as named on the hosts (read from the raw
 # snapshots): OpenStack `stable/`, `unmaintained/`, `bugfix/`, `release_N` and StarlingX `r/stx`;
@@ -74,20 +75,23 @@ MERGE_UP = {
 }
 
 
-def raw_changes(root: Path, org: str) -> Iterator[dict]:
-    """Every raw change in an organization's snapshots, month by month."""
+def raw_changes(root: Path, org: str, *, earlier: bool = False) -> Iterator[dict]:
+    """Every raw change in an organization's snapshots, month by month; with `earlier`, in the
+    months before the test window alone, so a report on the windows frozen from them stays as it
+    was once the test fetch lists their changes again."""
     for path in sorted((Path(root) / org / "raw").glob("*.ndjson.gz")):
-        yield from iter_snapshot(path)
+        if not earlier or path.name[:7] < TEST_WINDOW_START[:7]:
+            yield from iter_snapshot(path)
 
 
 def index_changes(
-    root: Path, org: str
+    root: Path, org: str, *, earlier: bool = False
 ) -> tuple[dict[tuple[str, str], set[str]], dict[tuple[str, str], str | None]]:
     """In one pass over the raw snapshots, per (project, Change-Id): every branch it has a raw
     change on, and the earliest merge of any of them (None if none merged)."""
     branches: dict[tuple[str, str], set[str]] = {}
     merged: dict[tuple[str, str], str | None] = {}
-    for change in raw_changes(root, org):
+    for change in raw_changes(root, org, earlier=earlier):
         key = (change["project"], change["change_id"])
         branches.setdefault(key, set()).add(str(change.get("branch") or ""))
         when = change.get("submitted") if change.get("status") == "MERGED" else None
@@ -95,7 +99,9 @@ def index_changes(
     return branches, merged
 
 
-def branches_by_change(root: Path, org: str) -> dict[tuple[str, str], set[str]]:
+def branches_by_change(
+    root: Path, org: str, *, earlier: bool = False
+) -> dict[tuple[str, str], set[str]]:
     """Every branch a (project, Change-Id) has a raw change on, from the raw snapshots.
 
     Refused for a GitHub organization: its rows hold no branch, and the rule's names are the Gerrit
@@ -103,15 +109,15 @@ def branches_by_change(root: Path, org: str) -> dict[tuple[str, str], set[str]]:
     """
     if org in GITHUB_ORGS:
         raise SystemExit(f"{org}: the backport rule is defined on Gerrit branches, not GitHub's")
-    return index_changes(root, org)[0]
+    return index_changes(root, org, earlier=earlier)[0]
 
 
-def merge_up_projects(root: Path, org: str) -> frozenset[str]:
+def merge_up_projects(root: Path, org: str, *, earlier: bool = False) -> frozenset[str]:
     """The projects whose development branch merges a release branch up into it (Qt Creator's
     model, research log 2026-10-19): there a change lands on the release line first, so one on
     release branches alone is the original, not a pick of one."""
     found = set()
-    for change in raw_changes(root, org):
+    for change in raw_changes(root, org, earlier=earlier):
         merged = MERGE_FROM.match(str(change.get("subject") or ""))
         onto = str(change.get("branch") or "")
         if (

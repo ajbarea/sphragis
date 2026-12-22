@@ -133,6 +133,7 @@ ALLOWED_HASHES: tuple[HashField, ...] = (
     HashField("cleared_pool", "digest", "scripts/clear_foreign_pool.py"),
     HashField("foreign_pool", "pool_sha256", "scripts/rq1_pilot.py"),
     HashField("cluster_unit", "sha256", "scripts/partition_pilot.py"),
+    HashField("cluster_unit", "test_sha256", "scripts/partition_pilot.py"),
     HashField("", "digest", "scripts/label_audit_decision.py"),
     HashField("", "definition_sha256", "sphragis/corpus/split.py"),
 )

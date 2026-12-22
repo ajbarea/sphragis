@@ -27,8 +27,9 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from sphragis.corpus.github import GITHUB_KEY
-from sphragis.corpus.load import refined_month_files
+from sphragis.corpus.load import earlier_examples
 from sphragis.corpus.storage import iter_snapshot
+from sphragis.corpus.windows import TEST_WINDOW_START
 from sphragis.corpus.windows import WINDOWS as _CLI_WINDOWS
 from sphragis.provenance import provenance_header
 
@@ -54,9 +55,14 @@ WINDOWS = {name: (start[:7], _month_before(end)) for name, (start, end) in _CLI_
 # Derived per organization from the months actually built, never shared: Qt's examples stop
 # at 2025-09 because the ban blocked 2025-10, and a shared constant gave every Qt observation
 # a horizon one month too long, inflating every risk set with a cohort-month that could not
-# have produced an observation and understating Qt's loss.
+# have produced an observation and understating Qt's loss. The windows sized here were frozen before
+# the test fetch, so its months are no part of the collection they were cut from.
 def last_collected(org: str, root: Path = ROOT) -> str:
-    months = sorted(p.stem for p in (root / EXAMPLES.format(org=org)).glob("*.jsonl"))
+    months = sorted(
+        p.stem
+        for p in (root / EXAMPLES.format(org=org)).glob("*.jsonl")
+        if p.stem < TEST_WINDOW_START[:7]
+    )
     if not months:
         raise SystemExit(f"no built months under {root / EXAMPLES.format(org=org)}")
     return months[-1]
@@ -85,12 +91,7 @@ def change_key(row: Mapping[str, Any]) -> tuple[str, str, str]:
 
 def example_bearing(org: str, root: Path = ROOT) -> set[tuple[str, str, str]]:
     """Changes the corpus actually keeps: those with a comment anchored to a code hunk."""
-    kept: set[tuple[str, str, str]] = set()
-    for path in refined_month_files(root, org):
-        with path.open() as handle:
-            for line in handle:
-                kept.add(change_key(json.loads(line)))
-    return kept
+    return {change_key(row) for row in earlier_examples(root, org)}
 
 
 def observations(
@@ -110,6 +111,8 @@ def observations(
     seen: set[str | tuple[str, str, str]] = set()
     out: list[Observation] = []
     for path in sorted((root / RAW.format(org=org)).glob("*.ndjson.gz")):
+        if path.name[:7] >= TEST_WINDOW_START[:7]:
+            continue
         for row in iter_snapshot(path):
             # A GitHub month lists the pull requests merged in it (`cli._stage_fetch_github`), so
             # the merge is what the boundary selects on there, as the last update is on Gerrit,

@@ -88,10 +88,17 @@ def _calls_any(tree: ast.AST, *, direct: set[str], attrs: set[str], via: set[str
     return False
 
 
-_LOADERS = {"training_file_rows", "derived_file_rows", "refined_examples"}
+_LOADERS = {
+    "training_file_rows",
+    "derived_file_rows",
+    "earlier_examples",
+    "refined_examples",
+    "refined_month_files",
+}
 # Readers that load through one of `_LOADERS` themselves (checked below), so calling them is
 # reading through the loader.
 _WRAPPERS = {
+    "sphragis.corpus.frozen": {"read_kept"},
     "sphragis.corpus.windowed": {"read_split"},
     "sphragis.experiment.holdout": {"window_split"},
     "sphragis.experiment.retrieval": {"read_halves", "half_pools"},
@@ -299,3 +306,40 @@ def test_the_runner_the_comparator_and_the_distiller_are_held_to_the_rule() -> N
 def test_a_bare_name_without_its_import_is_not_a_loader_call() -> None:
     tree = ast.parse("def read_halves(root):\n    return []\n\nread_halves(1)\n")
     assert not _calls_a_loader(tree)
+
+
+# Every month an organization holds, late changes of the test fetch included, or its month files to
+# choose from. The foreign pools have no test fetch and take their span; the audits look rows up by
+# id, or count what is held; `bot_sensitivity` leaves the late changes out and `placebo_corpus`
+# keeps what `read_kept` keeps; the rest name the months they read.
+_EVERY_MONTH = {
+    "scripts/bot_sensitivity.py",
+    "scripts/clear_foreign_pool.py",
+    "scripts/contamination_windows.py",
+    "scripts/data_audit.py",
+    "scripts/foreign_pool_coverage.py",
+    "scripts/label_audit_open_rater.py",
+    "scripts/placebo_corpus.py",
+    "scripts/project_corpora.py",
+    "scripts/separability.py",
+    "scripts/separability_over_time.py",
+    "scripts/window_report.py",
+    "sphragis/corpus/frozen.py",
+    "sphragis/experiment/holdout.py",
+}
+
+
+def test_only_these_read_every_month_of_an_organization() -> None:
+    """The rest read windows through `read_split` or `read_kept`, or take `earlier_examples`, so
+    the test fetch cannot add a late change to a window frozen before it."""
+    found = set()
+    for path in [*_ROOT.glob("scripts/*.py"), *_ROOT.glob("sphragis/**/*.py")]:
+        tree = ast.parse(path.read_text())
+        module, names = (
+            "sphragis.corpus.load",
+            {"built_examples", "refined_examples", "refined_month_files"},
+        )
+        direct = _from_import_aliases(tree, module, names)
+        if _calls_any(tree, direct=direct, attrs=names, via=_module_aliases(tree, module)):
+            found.add(str(path.relative_to(_ROOT)))
+    assert found == _EVERY_MONTH

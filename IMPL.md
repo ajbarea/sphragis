@@ -8,11 +8,21 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## In flight
 
+- **Issue #314, the test fetch joins the frozen windows (branch `feat/314-frozen-windows-join`).**
+  `corpus/frozen.py`: once a corpus holds a month of the test fetch, the earlier windows are the
+  frozen split files; late changes join no window and are counted. `relation_chains.py --test-window`
+  and `partition_pilot.py --test-chains`: the test window's own chain file, the fifth step of the
+  second OSF update. The two rules on test examples are in the code. Open: nothing writes the test window's digest or its funnel row
+  yet (`freeze` writes the earlier windows only); needed after the fetch, before the paper.
+  Verify: `uv run pytest tests/unit/corpus/test_frozen.py tests/unit/test_corpus_reads.py
+  tests/unit/test_relation_chains.py tests/unit/test_partition_pilot.py
+  tests/unit/test_admissible_partitions.py tests/unit/test_backport_lookup.py
+  tests/unit/test_foreign_pool_coverage.py`.
+
 - **Issue #314, a Gerrit organization's test read (branch `fix/314-test-read`).** Done: the loader
   asks the seal, the fetch ends at the window's end, no corpus file with a test-window example is
   trained on, the label audit and the funnel follow the seal (research log, 2026-12-22). Its open
-  items (late changes, chains for test changes, and the two rules decided 2026-12-22) are on branch
-  `feat/314-frozen-windows-join`. Verify:
+  items are the entry above. Verify:
   `uv run pytest tests/unit/corpus/test_windowed.py tests/unit/test_rq1_pilot_guards.py
   tests/unit/test_dataset_funnel.py tests/unit/corpus/test_cli.py`.
 
@@ -27,12 +37,13 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/corpus/test_split.py
   tests/unit/test_censoring.py tests/unit/experiment/test_neutral.py`.
 
-- **Four steps added after registration, decided 2026-12-22 (branch `docs/four-decisions`).** .NET's
-  planned test size, backports on GitHub, deduplicating test examples, reused Change-Ids: registered
-  decisions, "Added after registration", and the research log. .NET's size is in the code and its
-  projection artifact (branch `feat/dotnet-test-size`). Next, each in its own change: the GitHub
-  backport rule and its full repository list, the test-example rules (#314), and the OSF update. Verify: `uv run pytest tests/unit/test_docs_site.py
-  tests/unit/test_log_tables.py`.
+- **Five steps added after registration.** .NET's planned test size, backports on GitHub,
+  deduplicating test examples and reused Change-Ids, decided 2026-12-22 (PR #319); relation chains for
+  test changes, proposed 2026-12-22 and decided by filing the OSF update (branch
+  `feat/314-frozen-windows-join`): registered decisions, "Added after registration", and the research
+  log. .NET's size is in the code (PR #320). Next: the GitHub backport rule and its repository list
+  (branch `feat/github-backports`), and the OSF update. Verify: `uv run pytest
+  tests/unit/test_docs_site.py tests/unit/test_log_tables.py`.
 
 - **Issue #313, the registered H1 sensitivities for Apache and .NET (branch
   `feat/github-sensitivities`).** Done: the AI-trailer reading (`github_merges.py`, one definition for
@@ -186,7 +197,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Needed | State |
    |---|---|
    | OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19; seals beside the corpora of Apache and .NET, here and on TIGRIS; the Gerrit three still to copy |
-   | Second OSF update: the four steps added after registration | ❌ not filed; no test data is fetched before it is (registered decisions, "Added after registration") |
+   | Second OSF update: the five steps added after registration | ❌ not filed; no test data is fetched before it is (registered decisions, "Added after registration") |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
@@ -196,10 +207,10 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |
    | Apache, .NET: the four registered H1 sensitivities | layout ✅; AI trailers ✅ read for the earlier windows; checkpoint lookup 🔄 .NET's development window read, Apache's running; backports: rule decided 2026-12-22 and every held repository read, ❌ the code and the list's artifact not merged. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
-   | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`--through-test`, `--window test`); `relation_chains.py` still reads the earlier windows only (`WINDOWS_READ`) |
-   | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; dedup now sees test rows, so a training row or the boilerplate count may move |
-   | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist |
-   | A Gerrit test read end to end (#314) | loader, fetch end and training on test rows ✅ PR #317; late changes, chains for test changes and the two rules decided 2026-12-22 (deduplication, reused Change-Ids) on branch `feat/314-frozen-windows-join` |
+   | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
+   | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |
+   | After the read: spread rule, `power_at_size.py`, rank-256 rerun | ✅ scripts exist, but ❌ `power_at_size.py` does not read chains, so it stops for every Gerrit organization (#321) |
+   | A Gerrit test read end to end (#314) | loader, fetch end, frozen windows, the two rules on test examples and test chains ✅ built; ❌ nothing writes the test window's own digest |
    | Anonymous, history-free export of this repository for double-anonymous review | ❌ not started |
    | Paper: sections that need no results | 📋 papers#178, open |
    | TIGRIS maintenance 2027-01-05 and 2027-02-09, 08:00 to 20:00 | plan runs around both |

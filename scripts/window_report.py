@@ -13,9 +13,9 @@ import json
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
-from sphragis.corpus.load import in_test_window, refined_month_files
+from sphragis.corpus.load import earlier_examples, refined_month_files
 from sphragis.corpus.pipeline import run_dedup, run_split
-from sphragis.corpus.windows import WINDOWS
+from sphragis.corpus.windows import TEST_WINDOW_START, WINDOWS
 from sphragis.experiment.neutral import closest_training_match
 from sphragis.provenance import provenance_header
 
@@ -37,9 +37,7 @@ COLLECTED = [name for name in WINDOWS if name != "test"]
 report: dict[str, dict] = {}
 
 for org in args.org or ["openstack", "qt"]:
-    months = refined_month_files(args.root, org)
-    held = [json.loads(line) for path in months for line in path.read_text().splitlines() if line]
-    rows = [row for row in held if not in_test_window(row)]
+    rows = earlier_examples(args.root, org)
     if not rows:
         print(f"{org}: no refined examples under {args.root / org}; build and refine first")
         continue
@@ -84,7 +82,9 @@ for org in args.org or ["openstack", "qt"]:
             "max_similarity": max(similarities, default=0.0),
         }
     report[org] = {
-        "months_built": len(months),
+        "months_built": sum(
+            path.name[:7] < TEST_WINDOW_START[:7] for path in refined_month_files(args.root, org)
+        ),
         "examples": len(rows),
         "after_dedup": len(kept),
         "dedup_removed": removed,

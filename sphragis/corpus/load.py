@@ -324,6 +324,22 @@ def refined_examples(root: Path, org: str) -> list[dict[str, Any]]:
     return [row for path in refined_month_files(root, org) for row in _rows(path)]
 
 
+def earlier_examples(root: Path, org: str) -> list[dict[str, Any]]:
+    """An organization's refined examples from the months before the test window: what its pilot,
+    training and development windows were frozen from.
+
+    The test fetch adds later months, which also list changes created earlier that settled late;
+    a reader of the earlier windows alone takes this, so that fetch changes nothing it reads.
+    """
+    return [
+        row
+        for path in refined_month_files(root, org)
+        if path.name[:7] < TEST_WINDOW_START[:7]
+        for row in _rows(path)
+        if not in_test_window(row)
+    ]
+
+
 def file_record(path: Path) -> Path:
     return Path(path).with_name(Path(path).name + ".source.json")
 
@@ -416,8 +432,18 @@ def training_file_rows(path: Path, *, legacy: bool = False) -> list[dict[str, An
     return rows
 
 
-def built_examples(root: Path, org: str) -> list[dict[str, Any]]:
-    """Examples as built, before the label rules: only for analysing what the rules remove."""
-    rows = [row for path in sorted(built_dir(root, org).glob("*.jsonl")) for row in _rows(path)]
-    refuse_sealed(rows, [(Path(root), org)])
-    return rows
+def built_examples(root: Path, org: str, *, late: bool = True) -> list[dict[str, Any]]:
+    """Examples as built, before the label rules: only for analysing what the rules remove.
+
+    Without `late`, leaves out what a month of the test fetch holds and no window does: a change
+    created before the test window, and an example whose id an earlier month holds. A cherry-pick
+    can carry the id of an example already scored, with other comments.
+    """
+    months = [(path, _rows(path)) for path in sorted(built_dir(root, org).glob("*.jsonl"))]
+    refuse_sealed([row for _, rows in months for row in rows], [(Path(root), org)])
+    if late:
+        return [row for _, rows in months for row in rows]
+    kept = [r for path, rows in months if path.name[:7] < TEST_WINDOW_START[:7] for r in rows]
+    held = {row["id"] for row in kept}
+    fetched = [r for path, rows in months if path.name[:7] >= TEST_WINDOW_START[:7] for r in rows]
+    return kept + [row for row in fetched if in_test_window(row) and row["id"] not in held]

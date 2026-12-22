@@ -23,14 +23,13 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from sphragis.corpus.frozen import read_kept
 from sphragis.corpus.halves import (
     excluded_projects,
     halves,
     organization_train,
     split_criteria,
 )
-from sphragis.corpus.load import refined_examples
-from sphragis.corpus.pipeline import run_dedup
 from sphragis.corpus.windows import WINDOWS
 from sphragis.experiment.partitions import K_MAX
 from sphragis.provenance import provenance_header
@@ -80,7 +79,8 @@ def main() -> None:
     args = parser.parse_args()
     reference = json.loads(args.reference.read_text())
     size_floor = json.loads(args.training_size.read_text())["training_size"]
-    rows, removed = run_dedup(refined_examples(args.root, args.org))
+    held = read_kept(args.root, args.org)
+    rows, removed = held.rows, held.removed
     checked: list[dict] = []
     seed = args.start
     short = False

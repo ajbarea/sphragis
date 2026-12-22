@@ -22,7 +22,7 @@ from sphragis.corpus.halves import (
     runner_train,
     split_criteria,
 )
-from sphragis.corpus.load import refined_examples
+from sphragis.corpus.load import earlier_examples
 from sphragis.corpus.windows import WINDOWS
 from sphragis.provenance import provenance_header
 
@@ -56,7 +56,7 @@ parser.add_argument(
 def org_halves(
     root: Path, org: str, order_seed: int | None = None, dedup_org: bool = False
 ) -> tuple[list[dict], list[str]]:
-    rows = refined_examples(root, org)
+    rows = earlier_examples(root, org)
     if not rows:
         raise SystemExit(f"{org}: no refined examples under {root / org}")
     if dedup_org:
