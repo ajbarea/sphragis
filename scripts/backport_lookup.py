@@ -27,7 +27,6 @@ from sphragis.corpus.cli import USER_AGENT
 from sphragis.corpus.halves import TYPED_TARGET_MIN_CHARS
 from sphragis.corpus.hosts import claim_host
 from sphragis.corpus.windows import WINDOWS
-from sphragis.experiment.holdout import SEALED_WINDOWS
 from sphragis.provenance import provenance_header
 
 CLASSES = ("clean", "suspicious", "found", "no_eligible_line", "no_reference")
@@ -39,7 +38,7 @@ parser.add_argument(
     "--window",
     action="append",
     choices=sorted(WINDOWS),
-    help="a window to read, repeatable (default pilot, train and dev); never a sealed one",
+    help="a window to read, repeatable (default pilot, train, dev); test only once its seal opens",
 )
 parser.add_argument("--clones", type=Path, required=True, help="where bare clones are kept")
 parser.add_argument("--out", type=Path, required=True)
@@ -53,9 +52,6 @@ def summarize(readings: list[dict[str, Any]]) -> dict[str, Any]:
 def main() -> None:
     args = parser.parse_args()
     windows = args.window or ["pilot", "train", "dev"]
-    sealed = sorted(set(windows) & set(SEALED_WINDOWS))
-    if sealed:
-        raise SystemExit(f"{sealed} sealed: read only once its seal opens, as the runner")
     rows = lookup.read_windows(args.root, args.org, windows)
     projects = sorted({row["project"] for held in rows.values() for row in held})
     cloner = lookup.Cloner(args.clones, user_agent=USER_AGENT, claim=claim_host)

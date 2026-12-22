@@ -87,13 +87,14 @@ def own_half_gains(path: Path) -> list[tuple[float, float]]:
 
 
 def registered_run(path: Path) -> bool:
-    """A control run the rate reads: registered, so no plant, no foreign arms, and not the
-    rank-256 rerun (`-r256`, Stage 1 report "Rank 256"), which would move the registered δ."""
+    """A control run the rate reads: registered, so no plant, no foreign arms, not a read of the
+    test window (`-test`), and not the rank-256 rerun (`-r256`, Stage 1 report "Rank 256"): δ was
+    fixed on the development window, and any of them would move it."""
     name = path.name
     return (
         "-plant" not in name
         and "-foreign" not in name
-        and not re.search(r"-r\d+(?=-|\.json$)", name)
+        and not re.search(r"-(?:test|r\d+)(?=-|\.json$)", name)
     )
 
 

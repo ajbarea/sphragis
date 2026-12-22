@@ -624,14 +624,52 @@ def test_a_run_tag_names_the_results(tmp_path: Path) -> None:
         ({"PLANT": "0.5", "PLANT_CONVENTION": "quotes"}, "[-plantquotes0.5]"),
         ({"PLANT_CONVENTION": "quotes"}, "[]"),
         ({"PLANT": "1.0", "PLANT_CONVENTION": "code"}, "[-plantcode1.0]"),
+        ({"SEEDS": "3", "TRAIN_SIZE": "1850", "EVAL_WINDOW": "test"}, "[-s3-n1850-test]"),
+        ({"EVAL_WINDOW": "dev"}, "[]"),
     ],
 )
 def test_another_seed_or_training_size_never_takes_the_default_name(
     tmp_path: Path, env: dict[str, str], expected: str
 ) -> None:
     """Untagged, SEEDS=2 wrote over the seed-1 result and adapters on TIGRIS."""
-    tagged = _suffix(tmp_path, tags="SEEDS TRAIN_SIZE PLANT", SLURM_CLUSTER_NAME="tigris", **env)
+    tagged = _suffix(
+        tmp_path, tags="SEEDS TRAIN_SIZE PLANT EVAL_WINDOW", SLURM_CLUSTER_NAME="tigris", **env
+    )
     assert tagged == expected
+
+
+@pytest.mark.parametrize(
+    ("window", "plant", "message"),
+    [("tset", "", "must be dev or test"), ("test", "0.5", "never read on the test window")],
+)
+def test_a_window_no_run_reads_stops_the_job(
+    tmp_path: Path, window: str, plant: str, message: str
+) -> None:
+    _fake_uv(tmp_path / ".local" / "bin" / _MACHINE)
+    _fake_venv(tmp_path)
+    call = f"EVAL_WINDOW={window} PLANT={plant}; tag_result_suffix PLANT EVAL_WINDOW"
+    result = _source(tmp_path, tmp_path, call)
+    assert result.returncode != 0 and message in result.stderr
+
+
+def test_the_evaluation_window_is_passed_and_tagged_through_the_partition_chain() -> None:
+    """A job that dropped it would read the development window under a test run's name, or a test
+    read under the development run's; the tag comes before the corpus root, which differs too."""
+    for name in ("partition_run", "decoder_check", "foreign_arms", "likelihood_score"):
+        text = (_ROOT / "scripts" / f"{name}.sbatch").read_text()
+        assert re.search(r"^tag_result_suffix SEEDS .*EVAL_WINDOW$", text, re.MULTILINE), name
+        if name != "likelihood_score":  # which takes its windows from the run it scores
+            assert '--eval-window "${EVAL_WINDOW:-dev}"' in text, name
+            assert text.index("EVAL_WINDOW\n") < text.index('\nROOT="'), name
+
+
+@pytest.mark.parametrize("script", ["decoder_check.sbatch", "likelihood_score.sbatch"])
+def test_a_placebo_rescore_refuses_an_evaluation_window(tmp_path: Path, script: str) -> None:
+    """The placebo's stored run read the development window; naming another would mislabel it."""
+    result = _run_job(script, tmp_path, KIND="placebo", PLACEBO_ROOT="/unused", TRAIN_SIZE="",
+                      EVAL_WINDOW="test")  # fmt: skip
+    assert result.returncode != 0
+    assert "without a size, plant or evaluation window" in result.stderr
 
 
 def test_a_variable_the_script_does_not_pass_on_never_renames_it(tmp_path: Path) -> None:
@@ -1608,6 +1646,8 @@ def test_the_likelihood_job_scores_the_foreign_arms_run_and_stops_without_it(
 def test_the_foreign_arms_job_reuses_the_decoder_checked_run_and_refuses_a_plant(
     tmp_path: Path,
 ) -> None:
+    exploratory = _run_job("foreign_arms.sbatch", tmp_path, EXPLORATORY="1", EVAL_WINDOW="test")
+    assert exploratory.returncode != 0 and "development window only" in exploratory.stderr
     refused = _run_job("foreign_arms.sbatch", tmp_path, PLANT="0.5")
     assert refused.returncode != 0 and "unplanted run only" in refused.stderr
     done = _run_job("foreign_arms.sbatch", tmp_path, FAKE_ID="JOB_ONE")

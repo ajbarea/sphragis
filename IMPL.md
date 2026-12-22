@@ -8,6 +8,16 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## In flight
 
+- **Issue #302, readers and the git route follow the seal (branch `feat/302-follow-the-seal`).**
+  `corpus/windowed.py` reads a corpus's windows under its seal: it refuses test-window rows until the
+  seal of the corpus they were fetched into opens (a half follows its source's), and reads every
+  window after. `lookup.read_windows`, `holdout.window_split`, `backport_share.py`,
+  `reviewer_overlap.py` and `ai_trailers.py` go through it. `EVAL_WINDOW=test` runs the partition
+  chain on the test window, tagged `-test`. `fetch --via git` refuses the window's months, open seal
+  or not. Next: independent review until clean, then merge. Verify: `uv run pytest
+  tests/unit/corpus/test_windowed.py tests/unit/experiment/test_holdout.py
+  tests/unit/experiment/test_cluster_env.py`.
+
 - **Issue #277, check 5 and δ from one plant (papers S1): done, PR #281 merged (bc68789).** δ's
   plant (quote style on Python/PHP/JS, control-keyword spacing on C++/Java/C#, f = 1.0) is check 5
   on OpenStack and Wikimedia (10/10 each, TIGRIS 1027701 to 1027791); Qt keeps the end-of-line

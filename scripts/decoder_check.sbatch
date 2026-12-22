@@ -38,8 +38,8 @@ case "${KIND:-partition}" in
     ;;
   placebo)
     PLACEBO_ROOT="${PLACEBO_ROOT:?set PLACEBO_ROOT to the corpus root the stored run read}"
-    if [ "${SEEDS:-1}" != 1 ] || [ -n "${TRAIN_SIZE:-}${PLANT:-}${PLANT_CONVENTION:-}" ]; then
-      echo "KIND=placebo rescores a single-seed run without a size or plant" >&2
+    if [ "${SEEDS:-1}" != 1 ] || [ -n "${TRAIN_SIZE:-}${PLANT:-}${PLANT_CONVENTION:-}${EVAL_WINDOW:-}" ]; then
+      echo "KIND=placebo rescores a single-seed run without a size, plant or evaluation window" >&2
       exit 1
     fi
     SEEDS=1 TRAIN_SIZE="" PLANT=""
@@ -47,7 +47,7 @@ case "${KIND:-partition}" in
     ;;
   *) echo "KIND must be partition or placebo, not $KIND" >&2; exit 1 ;;
 esac
-tag_result_suffix SEEDS TRAIN_SIZE PLANT
+tag_result_suffix SEEDS TRAIN_SIZE PLANT EVAL_WINDOW
 ROOT="${PLACEBO_ROOT:-$SPHRAGIS_DATA/corpus-$NAME$RESULT_SUFFIX}"
 # LORA_RANK=256 is the rerun the Stage 1 report registers ("Rank 256"): tagged -r256 after the
 # corpus root, so it reads the registered run's corpus and writes its own results and adapters.
@@ -61,6 +61,7 @@ uv run --no-sync python scripts/rq1_pilot.py \
   --root "$ROOT" --org "$ORG-a" --org "$ORG-b" \
   "${SIZE[@]}" --equalize-train \
   ${LORA_RANK:+--lora-rank "$LORA_RANK"} \
+  --eval-window "${EVAL_WINDOW:-dev}" \
   --adapters "$SPHRAGIS_ADAPTERS/sphragis-adapters-$NAME$RESULT_SUFFIX" \
   --reuse-from "$STORED" \
   --repetition-penalty "$REPETITION_PENALTY" \

@@ -16,8 +16,9 @@ from pathlib import Path
 from typing import Any
 
 from sphragis.corpus.load import derived_file_rows, refined_examples
-from sphragis.corpus.pipeline import run_dedup, run_split
-from sphragis.corpus.windows import TEST_WINDOW_START, WINDOWS
+from sphragis.corpus.pipeline import run_dedup
+from sphragis.corpus.windowed import read_split, sealed_reason
+from sphragis.corpus.windows import TEST_WINDOW_START
 
 
 def holdout_by_change(
@@ -198,15 +199,17 @@ def split_by_window(
     report claims.
     `holdout_by_change` is the pilot's stand-in for it.
 
-    Refuses to read a sealed window whatever the caller asks for. The test window is defined
-    and hashed at Stage 1 and collected only once its seal opens, and a driver that
-    could name it as an evaluation set is one typo away from spending it early.
+    Refuses to read a window in `sealed`, and by default the test window is: a driver that could
+    name it as an evaluation set is one typo away from spending it early. `window_split` empties
+    `sealed` once the seal opens. The test window is never trained on, open or not.
     """
     for name in (train_window, eval_window):
         if name in sealed:
             raise ValueError(f"{name!r} is sealed and cannot be read before its seal opens")
         if name not in windows:
             raise ValueError(f"no window named {name!r}; have {sorted(windows)}")
+    if train_window in SEALED_WINDOWS:
+        raise ValueError(f"{train_window!r} is the sealed study's evaluation set, never trained on")
     if train_window == eval_window:
         raise ValueError(f"train and eval windows are both {train_window!r}")
     return [dict(r) for r in windows[train_window]], [dict(r) for r in windows[eval_window]]
@@ -218,31 +221,29 @@ def window_split(
     *,
     train_window: str = "train",
     eval_window: str = "dev",
-    refuse_sealed_rows: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     """One corpus's training and held-out rows as the registered runner reads them.
 
-    Deduplicated as its own corpus, split into the study's time windows, and refused if any
-    change straddles a boundary or falls outside every window. Returns the two row sets and a
+    Read through `corpus.windowed.read_split`, with its refusals, and held out on the test window
+    only once the seal of the corpus it was fetched into opens. Returns the two row sets and a
     summary of where they came from. `rq1_pilot.py` and the retrieval comparator read through
     it, so a comparator is evaluated on the examples the adapters were.
     """
-    rows = refined_examples(root, org)
-    if not rows:
-        raise ValueError(f"no refined examples under {root / org}; build and refine first")
-    kept, removed = run_dedup(rows)
-    windows, straddling, unassigned = run_split(kept, WINDOWS)
-    if straddling or unassigned:
-        raise ValueError(
-            f"{org}: {len(straddling)} straddling and {len(unassigned)} unassigned changes"
-        )
-    # A reader that must not hold sealed rows at all, as the corpus readers that refuse them.
-    if refuse_sealed_rows and windows.get("test"):
-        raise ValueError(f"{org}: the corpus holds test-window examples; it is sealed")
-    train, held_out = split_by_window(windows, train_window=train_window, eval_window=eval_window)
+    # Asked before the corpus is read, so a sealed read costs nothing and names the seal.
+    sealed = SEALED_WINDOWS
+    if eval_window in SEALED_WINDOWS:
+        if reason := sealed_reason(root, org):
+            raise ValueError(f"{org}'s {eval_window} window is sealed ({reason})")
+        sealed = ()
+    windows, examples, removed = read_split(root, org)
+    train, held_out = split_by_window(
+        windows, train_window=train_window, eval_window=eval_window, sealed=sealed
+    )
+    if eval_window in SEALED_WINDOWS and not held_out:
+        raise ValueError(f"{org}: the seal is open but the corpus holds no {eval_window} examples")
     summary = {
         "source": f"{train_window} -> {eval_window} windows under {root / org / 'refined'}",
-        "examples": len(rows),
+        "examples": examples,
         "dedup_removed": removed,
     }
     return train, held_out, summary
