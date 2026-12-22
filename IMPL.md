@@ -25,6 +25,13 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/corpus/test_split.py
   tests/unit/test_censoring.py tests/unit/experiment/test_neutral.py`.
 
+- **Issue #313, the registered H1 sensitivities for Apache and .NET (branch
+  `feat/github-sensitivities`).** Done: the AI-trailer reading (`github_merges.py`, one definition for
+  merge, squash and rebase), clone sources for the checkpoint lookup, and the refusal of the backport
+  rule on GitHub. Next: the two checkpoint lookups on development, and a backport reading for GitHub,
+  proposed and not in force. Verify: `uv run pytest tests/unit/test_github_merges.py
+  tests/unit/test_sensitivity_ids.py tests/unit/test_backport_share.py tests/unit/corpus/test_lookup.py`.
+
 - **Issue #302, readers and the git route follow the seal: done, PR #315 merged (795a88b).**
   `corpus/windowed.py` decides what a reader sees; `EVAL_WINDOW=test` runs the partition chain on the
   test window, tagged `-test`; `fetch --via git` refuses the window's months. What a Gerrit test read
@@ -177,7 +184,7 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
    | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 📋 not run; needs a TIGRIS login; `sphragis-data-local/github/submit-member.sh` |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 📋 not run; the same script |
-   | Apache, .NET: the four registered H1 sensitivities | ❌ missing. `partition_pilot.py` refuses a test read without them; `ai_trailers.py` reads Gerrit only, no GitHub row holds its base branch (backports), and `lookup.SOURCES` names neither organization. Fetch the missing fields by a listing of their own: a new field in `github.py` makes the frozen months stale |
+   | Apache, .NET: the four registered H1 sensitivities | ❌ layout ✅; AI trailers ✅ read for the earlier windows; checkpoint lookup 📋 runs per repository; backports ❌ need a reading that fits GitHub. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`--through-test`, `--window test`); `relation_chains.py` still reads the earlier windows only (`WINDOWS_READ`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; dedup now sees test rows, so a training row or the boilerplate count may move |

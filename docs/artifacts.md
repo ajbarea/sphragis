@@ -2,8 +2,8 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 905 artifacts under
-76 writers, grouped by the script that wrote them, each described by
+repository. This page is generated from those scripts: 907 artifacts under
+77 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
 
@@ -367,6 +367,15 @@ GitHub's thread-to-example conversion, read from a built pilot month of a GitHub
 | `github-conversion-hashicorp.json` |
 | `github-conversion-llvm.json` |
 | `github-conversion-openjdk.json` |
+
+## `scripts/github_merges.py`
+
+How each held GitHub pull request was merged, and which merged commits name an AI tool.
+
+| artifact |
+|---|
+| `ai-trailers-apache.json` |
+| `ai-trailers-dotnet.json` |
 
 ## `scripts/github_sizing.py`
 

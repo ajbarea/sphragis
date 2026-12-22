@@ -218,3 +218,25 @@ def test_a_lookup_that_did_not_read_exactly_these_examples_is_refused(
 ) -> None:
     with pytest.raises(SystemExit, match=match):
         script.found_before_checkpoint(lookup, "openstack", "dev", ["a", "b"])
+
+
+def test_a_github_listing_reads_what_was_asked_and_leaves_backports_out(tmp_path: Path) -> None:
+    """A GitHub row holds no branch and no merge date: an empty backport listing would pass for a
+    reading, and a merge date never held would call every example unsearched."""
+    _corpus(tmp_path / "corpus", "apache")
+    org = {"changes_ai": ["p c1"], "changes_read": ["c1", "c2", "c4", "c5"]}
+    trailers = tmp_path / "trailers.json"
+    trailers.write_text(json.dumps({**TRAILERS, "orgs": {"apache": org}}))
+    out = tmp_path / "ids.json"
+    lookup = _lookup(tmp_path / "lookup.json", [], org="apache")
+    _run(
+        [
+            "--root", str(tmp_path / "corpus"), "--org", "apache",
+            "--ai-trailers", str(trailers), "--lookup", str(lookup), "--out", str(out),
+        ]
+    )  # fmt: skip
+    listing = json.loads(out.read_text())
+    assert set(listing["ids"]) == {"ai_assisted", "layout_only", "found_before_checkpoint"}
+    assert "backport_only" not in listing["rules"]
+    assert listing["ids"]["ai_assisted"] == ["apache:c1:f.py:1"]
+    assert listing["ai_unsearched"] == ["apache:c3:f.py:1"]

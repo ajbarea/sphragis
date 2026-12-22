@@ -13,6 +13,7 @@ import re
 from collections.abc import Iterator
 from pathlib import Path
 
+from sphragis.corpus.github import GITHUB_ORGS
 from sphragis.corpus.storage import iter_snapshot
 
 # Release, maintenance and deployment branches, as named on the hosts (read from the raw
@@ -95,7 +96,13 @@ def index_changes(
 
 
 def branches_by_change(root: Path, org: str) -> dict[tuple[str, str], set[str]]:
-    """Every branch a (project, Change-Id) has a raw change on, from the raw snapshots."""
+    """Every branch a (project, Change-Id) has a raw change on, from the raw snapshots.
+
+    Refused for a GitHub organization: its rows hold no branch, and the rule's names are the Gerrit
+    hosts', so every pull request would read as not a backport.
+    """
+    if org in GITHUB_ORGS:
+        raise SystemExit(f"{org}: the backport rule is defined on Gerrit branches, not GitHub's")
     return index_changes(root, org)[0]
 
 

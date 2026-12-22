@@ -11761,3 +11761,56 @@ no sealed data was read and no rule was added.
    test-window cherry-pick that reuses an earlier change's Change-Id would join that change's
    window. If that is training, with the seal open a registered run could train on it. Until the
    seal opens the loader refuses the corpus, so this cannot happen now.
+
+### The GitHub members' AI trailer: whose message counts, fixed before any member result (2026-12-22)
+
+Issue #313. **Clarification, dated before any member's result was read.** The registered sensitivity
+drops examples "whose change's merged commit message carries an AI trailer naming a tool"
+(registered decisions). A Gerrit change lands as one commit, so the words have one meaning there. A
+pull request can land three ways, and GitHub's `merge_commit_sha` names a different commit in each:
+the merge commit, the squashed commit, or, after a rebase, "the commit that the base branch was
+updated to" (docs.github.com, REST pulls, read 2026-12-22).
+
+**One definition for all three:** a pull request is flagged when any commit that carried its change
+onto the base branch has a trailer naming a tool. That is the one commit of a squash, and the pull
+request's own commits when a merge commit or a rebase put them there. The merge commit's own message
+("Merge pull request #1 from ...") carries no commit's trailers. A replayed commit keeps its
+author date and a squash is authored when it is merged, which is how the script tells the two apart.
+GitHub does not document that, so it was checked against the base branch's history: on 204 pull
+requests of 2 to 30 commits (84 rebases, every one .NET has of that size among them, and 120
+squashes) and on the 7 others of several commits where comparing messages gives another answer. On 210
+the history agreed with the author date: all of a rebase's own commits stand in it, merges of the base
+branch aside, and none of a squash's. On the last, `apache/nuttx#16838`, one of its two commits does,
+so it is read as a rebase but not confirmed; it names no AI tool either way. The message was wrong on
+the other 6.
+
+Two other counts are reported beside it: the literal reading, the message of the commit
+`merge_commit_sha` names, and the widest, any commit of the pull request, landed or squashed away.
+
+| Examples flagged | held | **registered reading** | the merged commit alone | any commit |
+|---|---|---|---|---|
+| Apache, development | 3,699 | **76** (2.1%) | 73 | 97 |
+| Apache, training | 28,988 | 106 (0.4%) | 104 | 164 |
+| Apache, pilot | 3,017 | 1 | 1 | 1 |
+| .NET, development | 752 | **37** (4.9%) | 30 | 77 |
+| .NET, training | 6,266 | 111 (1.8%) | 98 | 172 |
+| .NET, pilot | 734 | 0 | 0 | 0 |
+
+`ai-trailers-{apache,dotnet}.json`, made by `scripts/github_merges.py`. It asks GitHub for the pull
+requests the frozen windows hold, by number and under the seal, and keeps the kind of each trailer
+and the tool it names, never a message. A pull request that could not be read is counted as unread,
+never as naming nothing: eight of Apache's that GitHub no longer serves, one whose merged commit it no
+longer names, and the longest ones, since GitHub lists at most 250 of a pull request's commits
+(docs.github.com, REST pulls). That leaves unread 2 of Apache's pilot examples, 136 of its training
+examples (21 changes) and none of its development, and of .NET's 1 training example and 7 development
+ones (one change). A pull request read in part is still flagged when what was read names a tool.
+Trailers are voluntary, so none of these bounds the use of AI tools.
+
+**The backport sensitivity does not carry over as registered.** Its rule calls a change a backport when
+every copy of its Change-Id sits on a branch named as the Gerrit hosts name theirs. A GitHub
+cherry-pick is a new pull request that shares no id with its original, so the rule could only read the
+branch name, and the names differ. Its pattern matches none of the 7,752 .NET examples held, though some
+sit on release branches (`release/9.0`), and 239 of Apache's 35,704 (34 pilot, 183 training, 22
+development), on branches such as `2.1` and `4.20`. A GitHub listing is therefore refused by
+`backports.branches_by_change` and left out of a member's listing by `sensitivity_ids.py`, so a test
+read without a rule stops instead of removing nothing and saying so.

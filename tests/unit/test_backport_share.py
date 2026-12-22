@@ -6,6 +6,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("backports", ROOT / "scripts" / "backport_share.py")
 assert _spec is not None and _spec.loader is not None
@@ -26,3 +28,8 @@ def test_an_example_is_only_backport_when_every_change_with_its_id_is() -> None:
     ]
     out = script.bounds({"dev": rows}, branches)["dev"]
     assert out == {"examples": 5, "only_backport": 2, "possibly_backport": 3, "no_raw_change": 1}
+
+
+def test_a_github_organization_is_refused_not_read_as_holding_none(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="defined on Gerrit branches"):
+        script.branches_by_change(tmp_path, "dotnet")

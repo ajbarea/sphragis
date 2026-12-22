@@ -177,6 +177,11 @@ def test_sources_resolve_in_the_registered_order_on_permitted_hosts() -> None:
     assert lookup.SOURCES["wikimedia"]("mediawiki/core") == [
         "https://gerrit.wikimedia.org/r/mediawiki/core"
     ]
+    # A GitHub member's project is its own repository; one renamed since is cloned by its new name.
+    assert lookup.SOURCES["dotnet"]("dotnet/runtime") == ["https://github.com/dotnet/runtime.git"]
+    assert lookup.SOURCES["apache"]("apache/incubator-kie-kogito-docs") == [
+        "https://github.com/apache/incubator-kie-sonataflow-docs.git"
+    ]
     hosts = {urlparse(url).netloc for source in lookup.SOURCES.values() for url in source("a/b")}
     assert hosts <= set(lookup.LOOKUP_PERMITTED)
 
