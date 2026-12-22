@@ -48,6 +48,16 @@ LOOKUP_PERMITTED = {
     "github.com": "GitHub's research clause (research log, 2026-10-19)",
 }
 
+#: Repositories renamed since their pull requests were collected, by the collected name. The
+#: cloner follows no redirect, which is how GitHub answers the old name (read 2026-12-22).
+RENAMED = {"apache/incubator-kie-kogito-docs": "apache/incubator-kie-sonataflow-docs"}
+
+
+def _github(project: str) -> list[str]:
+    """A GitHub member's project is a repository, cloned from its own path."""
+    return [f"https://github.com/{RENAMED.get(project, project)}.git"]
+
+
 #: Where each organization's projects are cloned from, in the order tried.
 SOURCES: dict[str, Callable[[str], list[str]]] = {
     "openstack": lambda project: [f"https://opendev.org/{project}.git"],
@@ -57,6 +67,8 @@ SOURCES: dict[str, Callable[[str], list[str]]] = {
         f"https://github.com/qtproject/{project.replace('/', '-')}.git",
         f"https://github.com/qtproject/{project.rsplit('/', 1)[-1]}.git",
     ],
+    "apache": _github,
+    "dotnet": _github,
 }
 
 

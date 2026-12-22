@@ -31,6 +31,7 @@ from sphragis.corpus.backports import (
     only_backport,
     registered_merge_up,
 )
+from sphragis.corpus.github import GITHUB_ORGS
 from sphragis.corpus.split import seal_open, seal_path
 from sphragis.corpus.windows import WINDOWS
 from sphragis.experiment.holdout import window_split
@@ -112,7 +113,8 @@ def main() -> None:
         raise SystemExit(
             f"{args.ai_trailers} searched changes merged {trailers['since']} to "
             f"{trailers['merged_before']}, not the {args.window} window {WINDOWS[args.window]}; "
-            "for the test window, once its seal opens, rerun ai_trailers.py --through-test"
+            "for the test window, once its seal opens, rerun "
+            + ("github_merges.py" if args.org in GITHUB_ORGS else "ai_trailers.py --through-test")
         )
     try:
         _, rows, read = window_split(args.root, args.org, eval_window=args.window)
@@ -126,21 +128,35 @@ def main() -> None:
     # change merged on or after the search bound, or never, was never searched: counted, so the
     # AI-assisted reading states what it could not see.
 
+    asked = trailers["orgs"][args.org].get("changes_read")
+
     def searched(row: dict) -> bool:
+        if asked is not None:  # GitHub: each held pull request was asked for by number
+            return row["change_id"] in asked
         when = merged.get((row["project"], row["change_id"]))
         return when is not None and when < trailers["merged_before"]
 
     unsearched = sorted(r["id"] for r in rows if not searched(r))
-    removed = {
-        "ai_assisted": sorted(r["id"] for r in rows if (r["project"], r["change_id"]) in ai),
-        "backport_only": sorted(
+    # The backport rule names branches as the Gerrit hosts do and reads them from the raw changes;
+    # a GitHub row holds none, and every one would read as not a backport. So a GitHub listing
+    # leaves the sensitivity out, and `partition_pilot.py --without backport_only=` refuses it.
+    backports, rule = {}, {}
+    if args.org not in GITHUB_ORGS:
+        backports["backport_only"] = sorted(
             r["id"]
             for r in rows
             if only_backport(
                 branches.get((r["project"], r["change_id"]), set()),
                 merge_up=r["project"] in merge_up,
             )
-        ),
+        )
+        rule["backport_only"] = (
+            f"(project, Change-Id) only on branches matching {BACKPORT.pattern}, outside the"
+            f" projects that merge their release branches up ({sorted(merge_up)})"
+        )
+    removed = {
+        "ai_assisted": sorted(r["id"] for r in rows if (r["project"], r["change_id"]) in ai),
+        **backports,
         "layout_only": sorted(r["id"] for r in rows if row_layout_only(r)),
         "found_before_checkpoint": found_before_checkpoint(
             lookup, args.org, args.window, [r["id"] for r in rows]
@@ -154,10 +170,7 @@ def main() -> None:
         "changes": len({(r["project"], r["change_id"]) for r in rows}),
         "rules": {
             "ai_assisted": f"(project, Change-Id) among {args.ai_trailers}'s changes_ai",
-            "backport_only": (
-                f"(project, Change-Id) only on branches matching {BACKPORT.pattern}, outside the"
-                f" projects that merge their release branches up ({sorted(merge_up)})"
-            ),
+            **rule,
             "layout_only": "the revision changes the hunk's layout alone (experiment.layout)",
             "found_before_checkpoint": (
                 f"η ≥ {lookup['rule']['found_from']} in {args.lookup}: the added lines stood in the"
