@@ -1,6 +1,6 @@
 ---
 title: Scripts
-description: What each job and tool under scripts/ does, and the order the registered H1 reading runs in.
+description: What the jobs and main tools under scripts/ do, and the order the registered H1 reading runs in.
 ---
 
 # Scripts

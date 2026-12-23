@@ -68,6 +68,7 @@ Repo-specific facts the techne skills read. Logic lives in the skills; only fact
 
 - workflows: `.github/workflows/ci.yml` (Lint (ruff + ty), Test on 3.12 / 3.13 / 3.14),
   `.github/workflows/docs.yml` (harvest check, Zensical build, Pages deploy),
+  `.github/workflows/workflow-lint.yml` (zizmor + actionlint),
   `.github/workflows/dependabot-auto-merge.yml`
 - required checks on `main`: `Lint (ruff + ty)` and the three `Test (Python …)` legs
 - referenced configs: `pyproject.toml` (`requires-python`, `[tool.ruff]`, dev group),

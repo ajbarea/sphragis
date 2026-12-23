@@ -93,10 +93,10 @@ committed measurement with the script that wrote it.
 <https://ajbarea.github.io/sphragis/>. Each push to `main` that touches the docs builds and
 deploys it.
 
-Every figure on the site is asserted against the artifact that produced it. `make
-docs-harvest` fails on a number that has drifted from its measurement or on a stale artifact
-index, and the test suite runs the same check, so a page cannot quietly outlive the
-apparatus.
+`make docs-harvest` fails when a figure registered in `harvest.py` has drifted from its artifact
+or the artifact index is stale. The test suite runs the same check, and also checks the dataset
+page's table against its artifact and fails on an unregistered figure with three or more
+decimals. `harvest.py` does not check shorter unregistered figures or the research log.
 
 ## Building a corpus
 
@@ -178,9 +178,9 @@ without it.
 
 ## Developing the model code on a local GPU
 
-The registered 7B peaks at 22.8 to 41.1 GB in rank-32 training (`memory-probe-sporc.json`)
-and will not fit a typical desktop card, but the model code can be developed against
-`Qwen2.5-Coder-1.5B` on a smaller card.
+The registered 7B peaks at 22.8 to 41.1 GB allocated in rank-32 training (research log,
+2026-10-03) and will not fit a typical desktop card, but the model code can be developed
+against `Qwen2.5-Coder-1.5B` on a smaller card.
 
 ```bash
 make gpu-local                                   # the experiment extra: cu130 torch on Linux

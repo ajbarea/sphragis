@@ -96,8 +96,8 @@ GERRIT = {
     "lineageos": "https://review.lineageos.org",
     "openstack": "https://review.opendev.org",
     "qt": "https://codereview.qt-project.org",
-    # Wikimedia serves Gerrit under /r. Checked live 2026-09-26; a candidate for Qt's place in H1
-    # (research log, 2026-09-26), collected under the Wikitech Robot policy recorded below.
+    # Wikimedia serves Gerrit under /r. Checked live 2026-09-26; admitted to H1
+    # (research log, 2026-09-30), collected under the Wikitech Robot policy recorded below.
     "wikimedia": "https://gerrit.wikimedia.org/r",
 }
 
