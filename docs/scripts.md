@@ -67,7 +67,7 @@ token-class tables from their artifacts (a test asserts the log quotes each as p
 
 | script | what it does |
 |---|---|
-| `fetch_chromium.sh` | Collects Chromium over the train and development windows through the CLI, over git. |
+| `fetch_chromium.sh` | Collects Chromium over the train and development windows through the CLI, over git. Refuses to run while `notedb.GIT_PERMITTED` does not permit Chromium's git host; H2's pool came over REST. |
 | `control_window.sh` | Collects the pre-cutoff control window, built exactly like the post-cutoff window. |
 | `resume_when_allowed.sh` | Finishes a month's build once the host is answering again. |
 | `extract_bot_templates.py` | Extracts Qt's Sanity Bot message templates from the hook that writes them. |

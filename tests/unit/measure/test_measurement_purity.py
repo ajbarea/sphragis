@@ -31,7 +31,9 @@ def test_measurement_modules_import_no_gpu_stack(module: str) -> None:
     path = _MEASURE / module
     assert path.is_file(), f"{path} should exist"
     offenders = _imported_roots(path) & _HEAVY
-    assert not offenders, f"{module} imports {sorted(offenders)}; plan C supplies these inputs"
+    assert not offenders, (
+        f"{module} imports {sorted(offenders)}; sphragis/experiment supplies these inputs"
+    )
 
 
 def test_importing_the_measurement_modules_pulls_in_no_gpu_stack() -> None:

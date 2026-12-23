@@ -15,8 +15,8 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 # Corpus construction and measurement are standard library only, by design: the
-# measurement must run without a GPU. The model stack arrives with plan C, under
-# `experiment`, and is pinned exactly rather than floated.
+# measurement must run without a GPU. The model stack is the `experiment` extra,
+# pinned exactly by uv.lock.
 dependencies = []
 
 [project.optional-dependencies]
@@ -98,7 +98,7 @@ include = ["sphragis", "tests"]
 # `experiment` extra IS installed, ty resolves the real stubs and type-checks against them
 # — which is stricter, and is what caught the loose typing in model.py.
 # A `ty: ignore` needed where the model stack resolves is necessarily unused where it does
-# not, and CI is the second case: it installs the dev group only. Downgraded to a warning
+# not, and CI is the second case: it installs the dev group only. Ignored
 # so one suppression cannot make the two environments mutually unsatisfiable. `make lint`
 # still fails on any real error.
 [tool.ty.rules]
