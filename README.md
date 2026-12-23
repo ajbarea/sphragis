@@ -1,5 +1,7 @@
 <div align="center">
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/seal-hero.svg"><img src="docs/assets/seal-hero-light.svg" alt="A crimson wax seal" width="240"></picture>
+
 # Sphragis
 
 ### Can a model learn an organization's house style from the code it reviews?
@@ -84,22 +86,22 @@ committed measurement with the script that wrote it.
 | `docs/registered-decisions.md` | every registered choice, the measurement behind it, and the data read before the Stage 1 report |
 | `docs/outcome-neutral.md` | what must hold for the study to be interpretable |
 | `docs/artifacts.md` | generated: every artifact under `datasets/results/` and its writer |
-| `docs/scripts.md` | what each script under `scripts/` does, and the order H1 is read in |
+| `docs/scripts.md` | what the jobs and main tools under `scripts/` do, and the order H1 is read in |
 | `docs/research-log.md` | the dated record, superseded readings included |
 
 `make docs-serve` renders it locally with live reload. The site is published at
 <https://ajbarea.github.io/sphragis/>. Each push to `main` that touches the docs builds and
 deploys it.
 
-Every figure on the site is asserted against the artifact that produced it. `make
-docs-harvest` fails on a number that has drifted from its measurement or on a stale artifact
-index, and the test suite runs the same check, so a page cannot quietly outlive the
-apparatus.
+`make docs-harvest` fails when a figure registered in `harvest.py` has drifted from its artifact
+or the artifact index is stale. The test suite runs the same check, and also checks the dataset
+page's table against its artifact and fails on an unregistered figure with three or more
+decimals. `harvest.py` does not check shorter unregistered figures or the research log.
 
 ## Building a corpus
 
 ```bash
-export SPHRAGIS_CORPUS_SALT=$(python -c "import secrets; print(secrets.token_hex(32))")
+set -a; . ./.env; set +a   # .env.example says how to make the salt, once
 
 uv run python -m sphragis.corpus fetch  --org openstack --month 2024-10
 uv run python -m sphragis.corpus build  --org openstack
@@ -154,7 +156,7 @@ one runs; `fetch` refuses to replace an existing snapshot. Pass `--overwrite` fo
 OpenStack is 24 requests; the same month of Qt is 387, because Qt caps a page at ten
 changes regardless of what you ask for.
 
-The other registered organizations are `wikimedia`, `lineageos`, `qt` and `chromium` (Gerrit),
+The CLI also accepts `wikimedia`, `lineageos`, `qt`, `chromium`, `aosp` and `fuchsia` (Gerrit),
 and `apache`, `llvm`, `dotnet`, `grafana`, `openjdk` and `hashicorp` (GitHub). A GitHub
 organization is collected with `--via github`, which reads `GITHUB_TOKEN` (for example
 `GITHUB_TOKEN=$(gh auth token)`). Other flags of the CLI:
@@ -176,8 +178,9 @@ without it.
 
 ## Developing the model code on a local GPU
 
-The registered 7B needs ~17 GB and will not fit a typical desktop card, but the model code
-can be developed against `Qwen2.5-Coder-1.5B` on anything with ~6 GB.
+The registered 7B peaks at 22.8 to 41.1 GB allocated in rank-32 training (research log,
+2026-10-03) and will not fit a typical desktop card, but the model code can be developed
+against `Qwen2.5-Coder-1.5B` on a smaller card.
 
 ```bash
 make gpu-local                                   # the experiment extra: cu130 torch on Linux

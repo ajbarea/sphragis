@@ -27,6 +27,7 @@ PROJECTS=${PROJECTS:?pass the project set: PROJECTS="a/b c/d" scripts/fetch_chro
 MONTHS="2024-11 2024-12 2025-01 2025-02 2025-03 2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10"
 CUTOFF=2024-11-01
 ORG=chromium
+HOST=chromium.googlesource.com
 
 cd "$(dirname "$0")/.." || exit 1
 MAIN=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
@@ -37,9 +38,8 @@ from sphragis.corpus.notedb import GIT_PERMITTED
 permission = GIT_PERMITTED.get('chromium.googlesource.com')
 raise SystemExit(0 if permission and permission.permitted else 1)
 "; then
-  echo "refusing to run: chromium.googlesource.com is not permitted in" \
-    "sphragis.corpus.notedb.GIT_PERMITTED; bulk Chromium collection waits for the host's" \
-    "permission" >&2
+  echo "refusing to run: host=$HOST is not permitted in" \
+    "sphragis.corpus.notedb.GIT_PERMITTED, which gives the reason" >&2
   exit 1
 fi
 

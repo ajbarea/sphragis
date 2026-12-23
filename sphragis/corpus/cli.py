@@ -91,13 +91,13 @@ GERRIT = {
     # Second in H2's source order; its pool covers, but Chromium's, first, does too (research
     # log, 2026-10-27).
     "fuchsia": "https://fuchsia-review.googlesource.com",
-    # Checked live 2026-09-29: about 29,800 changes merged in the training window. A candidate
-    # organization for H1, and at most an exploratory H2 cell (research log, 2026-09-29).
+    # Checked live 2026-09-29: about 29,800 changes merged in the training window. Read and
+    # kept out of H1: its training window is too small (research log, 2026-09-30).
     "lineageos": "https://review.lineageos.org",
     "openstack": "https://review.opendev.org",
     "qt": "https://codereview.qt-project.org",
-    # Wikimedia serves Gerrit under /r. Checked live 2026-09-26; a candidate for Qt's place in H1
-    # (research log, 2026-09-26), collected under the Wikitech Robot policy recorded below.
+    # Wikimedia serves Gerrit under /r. Checked live 2026-09-26; admitted to H1
+    # (research log, 2026-09-30), collected under the Wikitech Robot policy recorded below.
     "wikimedia": "https://gerrit.wikimedia.org/r",
 }
 
