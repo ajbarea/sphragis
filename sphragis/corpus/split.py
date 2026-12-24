@@ -74,9 +74,9 @@ def seal(definition: Mapping[str, Any]) -> dict[str, Any]:
 # registration before any fetch, that adds five steps to the plan (registered decisions,
 # "Added after registration"). Neither opens it before `fetch_horizon()`. Each maps to
 # the earliest date it can truly hold: acceptance follows the Stage 1 submission, and the second
-# update cannot predate the day its text was written. So a slipped year, a placeholder date or the
-# date of the first update, 2026-12-19, opens nothing (research log, 2026-12-22).
-SEAL_OPENERS = {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-22"}
+# update was filed and accepted on 2026-12-24, its own date. So a slipped year, a placeholder date
+# or the date of the first update, 2026-12-19, opens nothing (research log, 2026-12-24).
+SEAL_OPENERS = {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-24"}
 
 _ISO_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
@@ -102,18 +102,26 @@ def seal_refusal(seal_record: Mapping[str, Any], *, today: str | None = None) ->
     It opens only when both hold: an opener in `SEAL_OPENERS` records a real date from its
     earliest possible date through today (a date still to come, one before it could have
     happened, or anything that is not a date, opens nothing), and today has reached
-    `fetch_horizon()`, whichever route opened it.
+    `fetch_horizon()`, whichever route opened it. When none opened it, a date before its opener's
+    earliest is named beside that earliest date.
     """
     checked = today if today is not None else today_utc()
     now = _day(checked)
     if now is None:
         raise ValueError(f"today must be a date YYYY-MM-DD, not {checked!r}")
-    opened = [
-        name
+    recorded = [
+        (name, when, date.fromisoformat(earliest))
         for name, earliest in SEAL_OPENERS.items()
-        if (when := _day(seal_record.get(name))) and date.fromisoformat(earliest) <= when <= now
+        if (when := _day(seal_record.get(name)))
     ]
-    if not opened:
+    if not any(earliest <= when <= now for _, when, earliest in recorded):
+        early = [
+            f"{name} {when} is before {earliest}"
+            for name, when, earliest in recorded
+            if when < earliest
+        ]
+        if early:
+            return f"records a date, but too early to open the seal: {'; '.join(early)}"
         return "records neither in-principle acceptance nor a filed OSF update dated by today"
     horizon = fetch_horizon()
     if now < date.fromisoformat(horizon):

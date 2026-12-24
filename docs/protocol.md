@@ -145,7 +145,8 @@ and the share of such examples grows from the training window to the development
 The test window is defined and hash-sealed now and fetched only once its seal opens, never
 before the registered fetch horizon: three months after the window ends, so 2027-02-01. The
 seal opens on the second OSF update, dated and filed on the registration on or before the first
-fetch; the first update's date opens nothing (research log, 2026-12-08 and 2026-12-22). Its content hash in
+fetch. It was filed on 2026-12-24; the first update's date opens nothing (research log, 2026-12-08,
+2026-12-22 and 2026-12-24). The window's content hash in
 the tracked manifests is the hash over no content. Wikimedia is frozen on corpus v3 as well, and its
 manifest is not tracked; its window sizes are in `window-report-wikimedia-v3.json`:
 

@@ -830,18 +830,19 @@ def test_a_filed_osf_update_opens_the_fetch_only_from_the_horizon(
     assert _fetch(tmp_path, monkeypatch, "2026-10")
 
 
-def test_the_first_osf_update_fetches_no_test_month_and_every_frozen_one(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("filed", ["2026-12-19", "2026-12-22", "2026-12-23"])
+def test_a_date_before_the_second_osf_update_fetches_no_test_month_and_every_frozen_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, filed: str
 ) -> None:
     import json
 
     from sphragis.corpus import split
 
     (tmp_path / "openstack").mkdir(parents=True)
-    (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"osf_update_at": "2026-12-19"}))
+    (tmp_path / "openstack" / "seal.json").write_text(json.dumps({"osf_update_at": filed}))
     monkeypatch.setattr(split, "today_utc", lambda: "2027-02-01")
     for month in ("2025-11", "2026-10", "2027-01"):
-        with pytest.raises(SystemExit, match="nor a filed OSF update"):
+        with pytest.raises(SystemExit, match=f"osf_update_at {filed} is before 2026-12-24"):
             _fetch(tmp_path, monkeypatch, month)
     assert _fetch(tmp_path, monkeypatch, "2025-10")
 

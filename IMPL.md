@@ -39,10 +39,10 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 - **Five steps added after registration.** .NET's planned test size, backports on GitHub,
   deduplicating test examples and reused Change-Ids, decided 2026-12-22 (PR #319); relation chains for
-  test changes, proposed 2026-12-22 and decided by filing the OSF update (branch
+  test changes, proposed 2026-12-22 and decided with the OSF update (branch
   `feat/314-frozen-windows-join`): registered decisions, "Added after registration", and the research
-  log. All five are in the code (PRs #320, #322 and branch `feat/github-backports`). Next: the OSF
-  update. Verify: `uv run pytest
+  log. All five are in the code (PRs #320, #322 and branch `feat/github-backports`), and filed as
+  the second OSF update, accepted 2026-12-24. Verify: `uv run pytest
   tests/unit/test_docs_site.py tests/unit/test_log_tables.py`.
 
 - **Issue #313, the registered H1 sensitivities for Apache and .NET (branch
@@ -196,12 +196,12 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 0. **Ready for 2027-02-01 (the route: research log, 2026-12-08).** The study runs under its OSF
    registration (jhnva) and goes to ASE 2027 (abstract 2027-03-04, paper 2027-03-10), ICSE 2028 the
-   fallback. What the fetch, the runs and the paper need, as of 2026-12-22:
+   fallback. What the fetch, the runs and the paper need, as of 2026-12-22 (the OSF rows, 2026-12-24):
 
    | Needed | State |
    |---|---|
    | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal; seals beside the corpora of Apache and .NET, here and on TIGRIS; the Gerrit three still to copy |
-   | Second OSF update: the five steps added after registration | ❌ not filed, and the seal stays shut until it is (`split.SEAL_OPENERS`). Once filed: its date into the five `seal.json` files (here, beside the corpora and on TIGRIS) and as the new floor |
+   | Second OSF update: the five steps added after registration | ✅ filed and accepted 2026-12-24; its date is in the five committed `seal.json` files and is the earliest one taken (`split.SEAL_OPENERS`), so they open on 2027-02-01. 📋 The copies beside the corpora of Apache and .NET, here and on TIGRIS, still hold the first update's date and stay shut until they are copied again |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
@@ -261,7 +261,8 @@ A test window below its projected size is read with `power_at_size.py` run on it
 the gate as `powers`.
 
 The test window is sealed until its seal records the second OSF update (or in-principle acceptance)
-and today has reached the fetch horizon, 2027-02-01 (`split.seal_refusal`). The registered
+and today has reached the fetch horizon, 2027-02-01 (`split.seal_refusal`). The five committed seals
+record the update, filed 2026-12-24, so only the horizon keeps them shut. The registered
 Stage 1 plan is papers `org-house-style/house-style-stage1-plan.pdf` at ff921a3, pinned to this
 repository at f0a17f0. `make redact` before committing a fresh result, `make pull-logs` after a job finishes,
 and `make docs-index` *after* staging, never before. A host is read only as its registry admits

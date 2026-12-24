@@ -18,7 +18,7 @@ the paper plan is `org-house-style/ASE-PLAN.md` in the `papers` repo.
 
 **What the registration requires of this code:**
 - The test window stays sealed until its seal opens: a dated OSF update filed on the
-  registration before any fetch (since 2026-12-22, the second one), and never before the fetch horizon (`split.seal_refusal`).
+  registration before any fetch (the second one, filed 2026-12-24), and never before the fetch horizon (`split.seal_refusal`).
   Pilot numbers never feed a confirmatory result.
 - The analysis runs at the registered code with its pinned dependencies, the pass rule in code,
   and the admitted organizations and replication members frozen as the plan names them.
@@ -917,7 +917,7 @@ Every registered decision, with the evidence that chose it, is on the docs site:
 These are not style rules. CI asserts them, and loosening one has to show up in a diff.
 
 - **The test window is sealed.** It is defined and hashed in `seal.json` and fetched no earlier than
-  2027-02-01, and only once the second OSF update is filed, so fetch timestamps are the evidence that
+  2027-02-01, and only under the second OSF update, filed 2026-12-24, so fetch timestamps are the evidence that
   collection followed the registration.
 - **One binding metric.** Exact match decides the gate. Normalized EM and edit similarity are
   reported and are not part of the pass rule. LLM-as-judge is excluded from both.

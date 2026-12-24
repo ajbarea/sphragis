@@ -196,8 +196,8 @@ the registered cluster unit (a Gerrit organization's relation chains, a GitHub m
 and by chain all three draw the same chains, which each records by a digest of what a read takes
 from the chains file: its chain map and training cluster counts (`chains.chains_sha256`,
 `cells.cluster_of`). That file holds no test-window change: a second file for
-test changes was proposed on 2026-12-22 and is decided by the second OSF update ("Relation chains for
-test changes", below). A test window is read only after its
+test changes was proposed on 2026-12-22 and decided with the second OSF update, filed on 2026-12-24
+("Relation chains for test changes", below). A test window is read only after its
 organization is frozen as admitted or as a member. So nothing the reading depends on can be
 chosen, or redrawn, after its result is seen.
 
@@ -207,8 +207,9 @@ This makes the confirmatory contrast's low censoring a protocol guarantee rather
 accident of when the seal opened. The window ends 2026-11-01, so the earliest fetch is
 2027-02-01, when the last month the capture projection counts, 2027-01, is whole. `fetch`
 refuses any earlier date on every route (`windows.fetch_horizon`, `split.seal_refusal`). Under
-the OSF route the seal opens at this horizon once the second OSF update is filed: the first one's
-date opens nothing (`split.SEAL_OPENERS`; research log, 2026-12-08 and 2026-12-22). The projection
+the OSF route the seal opens at this horizon once the second OSF update is filed. It was filed on
+2026-12-24, the earliest date the seal takes: the first one's date opens nothing
+(`split.SEAL_OPENERS`; research log, 2026-12-08, 2026-12-22 and 2026-12-24). The projection
 artifacts' `fetch` field names the last month collected, 2027-01, not the day of the fetch.
 
 The sealed window's size is projected from the training months' arrival rate (.NET's from its
@@ -576,8 +577,8 @@ The study was registered on OSF on 2026-12-03. Testing its pipeline on developme
 five steps to add before any test data is requested or read: four the registered plan does not
 settle, and a fifth it states in a way no Gerrit test read can meet. The study's author decided the
 first four on 2026-12-22, on the evidence and with the weak points given here. The fifth, relation
-chains for test changes, was proposed the same day and is not the author's decision yet: the author
-decides it by filing the update that holds it. All five go into a second OSF update, filed before
+chains for test changes, was proposed the same day, and the author decided it on 2026-12-24 with the
+update that holds it. All five are in the second OSF update, filed and accepted on 2026-12-24, before
 the test window is fetched (the first, of 2026-12-19, changed what opens the seal), and the paper
 reports each as a deviation or an unregistered step. No hypothesis, metric, interval, pass rule or δ
 changes. Clarifications of registered wording, such as whose commit message counts for a GitHub AI
@@ -653,7 +654,7 @@ neither window and is counted. The frozen change is unchanged.**
 examples. Few are expected: across the training and development boundary it leaves out one of Qt's
 865 examples and none elsewhere. A GitHub pull request's number is its own, so it cannot arise there.
 
-### Relation chains for test changes: a second chain file (proposed 2026-12-22, decided by the update)
+### Relation chains for test changes: a second chain file (proposed 2026-12-22, decided 2026-12-24)
 
 A Gerrit read, its K and its bounds must "draw the same chains", checked by a digest ("Reading the
 test window", above). The chain file K and the bounds were made from holds no test-window change,
