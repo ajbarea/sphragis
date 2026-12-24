@@ -6,8 +6,8 @@ description: Every choice fixed before the seal opens, with the measurement that
 # Registered decisions
 
 Each decision below is fixed before the seal opens and stated in the Stage 1 report, except what
-opens the seal (Fetch horizon, changed 2026-12-08), four steps added after registration and a fifth
-proposed, which have a section of their own. Every one is recorded with the evidence that chose it, so a reader can
+opens the seal (Fetch horizon, changed 2026-12-08) and five steps added after registration, which
+have a section of their own. Every one is recorded with the evidence that chose it, so a reader can
 check the choice rather than take it. Changing one after the test window is fetched is a protocol
 deviation and has to be declared as one.
 
