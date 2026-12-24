@@ -200,8 +200,8 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
    | Needed | State |
    |---|---|
-   | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal; seals beside the corpora of Apache and .NET, here and on TIGRIS; the Gerrit three still to copy |
-   | Second OSF update: the five steps added after registration | ✅ filed and accepted 2026-12-24; its date is in the five committed `seal.json` files and is the earliest one taken (`split.SEAL_OPENERS`), so they open on 2027-02-01. 📋 The copies beside the corpora of Apache and .NET, here and on TIGRIS, still hold the first update's date and stay shut until they are copied again |
+   | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal |
+   | Second OSF update: the five steps added after registration | ✅ filed and accepted 2026-12-24; its date is in the five committed `seal.json` files and is the earliest one taken (`split.SEAL_OPENERS`), so they open on 2027-02-01. Copied 2026-12-24 beside the corpora of Apache and .NET here, and beside all five in `corpus-v3` on TIGRIS; each has the committed file's SHA-256 |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
