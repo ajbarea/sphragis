@@ -21,7 +21,7 @@ from sphragis.corpus.split import (
 from sphragis.corpus.windows import WINDOWS, fetch_horizon
 from sphragis.experiment.decomposition import ADMITTED_ORGANIZATIONS, REPLICATION_MEMBERS
 
-# The first day the second OSF update opens the seal from.
+# The day the second OSF update was filed, the first date that opens the seal by that route.
 FILED = SEAL_OPENERS["osf_update_at"]
 BOUNDS = {
     "pilot": ("2024-10-01", "2024-11-01"),
@@ -143,7 +143,53 @@ def test_an_opener_opens_from_its_earliest_possible_date(opener: str, earliest: 
 
 
 def test_the_openers_floors_are_the_submission_and_the_second_osf_update() -> None:
-    assert SEAL_OPENERS == {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-22"}
+    assert SEAL_OPENERS == {"accepted_at": "2026-11-20", "osf_update_at": "2026-12-24"}
+
+
+NOTHING_USABLE = "records neither in-principle acceptance nor a filed OSF update dated by today"
+TOO_EARLY = "records a date, but too early to open the seal: "
+FIRST_UPDATE = "osf_update_at 2026-12-19 is before 2026-12-24"
+
+
+@pytest.mark.parametrize(
+    ("record", "reason"),
+    [
+        ({"osf_update_at": "2026-12-19"}, TOO_EARLY + FIRST_UPDATE),
+        (
+            {"osf_update_at": "2026-12-23"},
+            TOO_EARLY + "osf_update_at 2026-12-23 is before 2026-12-24",
+        ),
+        ({"accepted_at": "2026-11-19"}, TOO_EARLY + "accepted_at 2026-11-19 is before 2026-11-20"),
+        # One early beside one that is missing, still to come or no date: the early one is named.
+        ({"accepted_at": None, "osf_update_at": "2026-12-19"}, TOO_EARLY + FIRST_UPDATE),
+        ({"accepted_at": "2027-03-02", "osf_update_at": "2026-12-19"}, TOO_EARLY + FIRST_UPDATE),
+        ({"accepted_at": "soon", "osf_update_at": "2026-12-19"}, TOO_EARLY + FIRST_UPDATE),
+        (
+            {"accepted_at": "2026-11-19", "osf_update_at": "2026-12-19"},
+            TOO_EARLY + "accepted_at 2026-11-19 is before 2026-11-20; " + FIRST_UPDATE,
+        ),
+        # No early date: nothing recorded, a date still to come, or no date at all.
+        ({}, NOTHING_USABLE),
+        ({"accepted_at": None, "osf_update_at": None}, NOTHING_USABLE),
+        ({"osf_update_at": "2027-03-02"}, NOTHING_USABLE),
+        ({"osf_update_at": "2026-12-19T00:00:00"}, NOTHING_USABLE),
+        ({"opened_at": "2026-12-19"}, NOTHING_USABLE),
+        # An early date does not shut a seal that the other route opens.
+        ({"accepted_at": "2027-02-04", "osf_update_at": "2026-12-19"}, None),
+        ({"accepted_at": "2026-11-19", "osf_update_at": "2026-12-24"}, None),
+    ],
+)
+def test_a_refusal_names_a_date_recorded_too_early_and_the_earliest_taken(
+    record: dict[str, object], reason: str | None
+) -> None:
+    assert seal_refusal(record, today="2027-03-01") == reason
+
+
+def test_a_date_too_early_is_named_as_such_before_today_reaches_it() -> None:
+    record = {"osf_update_at": "2026-12-19"}
+    assert seal_refusal(record, today="2026-12-10") == TOO_EARLY + FIRST_UPDATE
+    # The update's own date, read the day before it: still to come, not too early.
+    assert seal_refusal({"osf_update_at": "2026-12-24"}, today="2026-12-23") == NOTHING_USABLE
 
 
 def test_an_unknown_field_opens_nothing_and_a_bad_today_is_refused() -> None:
@@ -186,7 +232,9 @@ def test_a_missing_seal_is_locked_and_a_malformed_one_refused(tmp_path) -> None:
 
 
 @pytest.mark.parametrize("org", [*(ADMITTED_ORGANIZATIONS or ()), *(REPLICATION_MEMBERS or ())])
-def test_every_committed_seal_stays_shut_until_the_second_osf_update_is_filed(org: str) -> None:
+def test_every_committed_seal_records_the_second_osf_update_and_opens_on_the_horizon(
+    org: str,
+) -> None:
     # The corpus the study reads: Qt's from its grant, a member's from GitHub.
     roots = {"qt": "gerrit-granted", **dict.fromkeys(REPLICATION_MEMBERS or (), "gerrit-github")}
     root = Path(__file__).resolve().parents[3] / "datasets" / roots.get(org, "gerrit")
@@ -195,14 +243,16 @@ def test_every_committed_seal_stays_shut_until_the_second_osf_update_is_filed(or
     assert definition["org"] == org
     assert (definition["created_from"], definition["created_before"]) == WINDOWS["test"]
     assert record["definition_sha256"] == seal(definition)["definition_sha256"]
-    # The first OSF update, of 2026-12-19, opens nothing: the test read waits for the second.
-    assert record["accepted_at"] is None and record["osf_update_at"] == "2026-12-19"
-    for today in ("2027-01-31", "2027-02-01", "2027-02-02", "2028-01-01"):
-        assert seal_refusal(record, today=today) == (
-            "records neither in-principle acceptance nor a filed OSF update dated by today"
-        )
-    # A second update filed on or after 2026-12-22 opens it, from the registered horizon on.
-    for filed in ("2026-12-22", "2027-01-15", "2027-02-01"):
-        renewed = {**record, "osf_update_at": filed}
-        assert not is_test_window_unlocked(renewed, today="2027-01-31")
-        assert is_test_window_unlocked(renewed, today="2027-02-01")
+    assert record["accepted_at"] is None and record["osf_update_at"] == "2026-12-24"
+    # Filed, it still waits for the registered horizon.
+    for today in ("2026-12-24", "2027-01-15", "2027-01-31"):
+        assert seal_refusal(record, today=today) == "the registered fetch horizon is 2027-02-01"
+    for today in ("2027-02-01", "2027-02-02", "2028-01-01"):
+        assert seal_refusal(record, today=today) is None
+    # The first OSF update, of 2026-12-19, and any day before the second opens nothing.
+    for filed in ("2026-12-19", "2026-12-22", "2026-12-23"):
+        earlier = {**record, "osf_update_at": filed}
+        for today in ("2027-01-31", "2027-02-01", "2028-01-01"):
+            assert seal_refusal(earlier, today=today) == (
+                f"{TOO_EARLY}osf_update_at {filed} is before 2026-12-24"
+            )

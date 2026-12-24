@@ -101,6 +101,7 @@ def on(monkeypatch: pytest.MonkeyPatch):
         (OPENED, "2027-01-31"),
         ({}, "2027-02-01"),
         ({"osf_update_at": "2026-12-19"}, "2027-02-01"),  # the first OSF update
+        ({"osf_update_at": "2026-12-23"}, "2027-02-01"),  # the day before the second
     ],
 )
 def test_a_closed_seal_refuses_a_corpus_holding_the_window_to_every_reader(
