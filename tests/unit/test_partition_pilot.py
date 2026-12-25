@@ -109,6 +109,8 @@ def _planted(tmp_path: Path, org: str) -> list[str]:
         json.dumps(
             {
                 "train_size": TRAIN_SIZE,
+                "max_new_tokens": 256,
+                "lora_rank": 32,
                 "corpora": {h: {"source": _source(org, root)} for h in (f"{org}-a", f"{org}-b")},
                 "verdict": {"verdict": "pass", "binding": True},
                 "results": results,
@@ -1785,10 +1787,19 @@ def test_an_h1_read_on_the_registered_score_reads_check_2_crossed(
     assert json.loads(out.read_text())["positive_control"] is None
 
 
+def _at_rank(tmp_path: Path, rank: int) -> None:
+    """Every H1 run of the read as the grid at `rank`."""
+    for k in range(1, len(ADMISSIBLE) + 1):
+        run = tmp_path / f"run-{k}.json"
+        run.write_text(json.dumps(json.loads(run.read_text()) | {"lora_rank": rank}))
+
+
+@pytest.mark.parametrize("rank", [32, 256])
 def test_a_test_read_whose_crossed_check_2_fails_writes_the_withdrawal_and_stops(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None, rank: int
 ) -> None:
     argv = _replication_argv(tmp_path, "test")
+    _at_rank(tmp_path, rank)
     _set_base(argv, REGISTERED_METRIC, 0.0)
     with pytest.raises(SystemExit, match="positive_control_crossed:apache failed"):
         _main(monkeypatch, argv)
@@ -1799,6 +1810,81 @@ def test_a_test_read_whose_crossed_check_2_fails_writes_the_withdrawal_and_stops
     from sphragis.experiment.neutral import withdrawing_failures
 
     assert withdrawing_failures(battery, org="apache") == ["positive_control_crossed:apache"]
+    assert battery["lora_rank"] == rank
+
+
+def _planted_file(argv: list[str]) -> Path:
+    return Path(argv[argv.index("--planted") + 1])
+
+
+def _edit_planted(argv: list[str], **changes: object) -> None:
+    run = json.loads(_planted_file(argv).read_text())
+    _planted_file(argv).write_text(json.dumps({**run, **changes}))
+
+
+_MIXED = {"verdict": "mixed", "binding": True}
+
+
+def test_a_test_read_whose_check_5_fails_writes_the_withdrawal_and_stops(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    from sphragis.experiment.neutral import withdrawing_failures
+
+    argv = _replication_argv(tmp_path, "test")
+    _edit_planted(argv, verdict=_MIXED)
+    with pytest.raises(SystemExit, match="planted_convention failed"):
+        _main(monkeypatch, argv)
+    battery = json.loads((tmp_path / "pilot.json").read_text())
+    assert battery["org"] == "apache"
+    assert withdrawing_failures(battery, org="apache") == ["planted_convention"]
+    assert battery["lora_rank"] == 32
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"train_size": TRAIN_SIZE + 1},
+        {"results": {}},
+        {"repetition_penalty": [1.3]},
+        {"max_new_tokens": 64},
+        {"model_id": "another"},
+        {"lora_rank": 256},
+        {"lora_rank": None},
+    ],
+)
+def test_a_wrong_planted_file_withdraws_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None, changes: dict
+) -> None:
+    argv = _replication_argv(tmp_path, "test")
+    _edit_planted(argv, verdict=_MIXED, **changes)
+    with pytest.raises(SystemExit, match="is not apache's check 5 run"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+@pytest.mark.parametrize("rank", [32, 256])
+def test_a_withdrawal_records_the_rank_it_was_read_at(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None, rank: int
+) -> None:
+    """The rerun's planted run is at either rank; its failure is the rerun's, never rank 32's."""
+    argv = _replication_argv(tmp_path, "test")
+    _at_rank(tmp_path, 256)
+    _edit_planted(argv, verdict=_MIXED, lora_rank=rank)
+    with pytest.raises(SystemExit, match="planted_convention failed"):
+        _main(monkeypatch, argv)
+    battery = json.loads((tmp_path / "pilot.json").read_text())
+    assert battery["lora_rank"] == 256
+    assert battery["checks"][0]["evidence"]["made_with"]["lora_rank"] == rank
+
+
+def test_a_development_read_whose_check_5_fails_stops_and_withdraws_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = [*_replication_argv(tmp_path, "dev"), *_planted(tmp_path, "apache")]
+    _edit_planted(argv, verdict=_MIXED)
+    with pytest.raises(SystemExit, match="check 5 failed"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
 
 
 def test_an_h2_read_on_the_registered_score_carries_its_joint_reading_and_no_s_prime_one(

@@ -143,6 +143,18 @@ such as a GitHub member (mostly Java or C#, where keyword spacing stands in), ta
 otherwise the end-of-line marker at 0.5 if its ten runs do, otherwise it is withdrawn as an
 apparatus failure.
 
+The final read takes a withdrawal from a record, not from a name. When both plants fail,
+`planted_withdrawal.py` writes it from the two readings. When an organization's registered plant
+fails at its test read, `partition_pilot.py` writes it. Both gates apply the rule to the recorded
+runs again (`neutral.withdrawing_failures`). They refuse a record in which only one of the two
+plants failed, one of another organization, and one whose planted run was the wrong file or cut
+short, which fails the check without the apparatus having failed. A planted run made with another
+model, rank or decoder than the runs it vouches for is a wrong file. Only `planted_withdrawal.py`
+checks that the ten runs are the organization's first ten admissible partitions: the gates check
+that both plants were read on the same ten. A record carries the rank its runs were read at,
+whichever check failed: one from the rank-256 rerun withdraws the organization from the rerun
+alone, which changes no verdict, and one that names no rank is refused.
+
 On exact match, the marker planted on every refinement of one half returns +0.310 and +0.316
 over the two sides, about fifteen times what the two real organizations differ by, so the contrast
 can see a house style of that size. The marker's strength was measured before it was registered, on OpenStack's first ten admissible

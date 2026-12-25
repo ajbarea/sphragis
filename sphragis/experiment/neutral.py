@@ -28,8 +28,10 @@ from statistics import fmean
 from typing import Any
 
 from sphragis.corpus.dedup import pair_text, shingles
-from sphragis.experiment.cells import registered_plant
+from sphragis.experiment import cells
+from sphragis.experiment.cells import PLANT_ORDER, REGISTERED_METRIC, registered_plant
 from sphragis.experiment.runner import to_clusters
+from sphragis.experiment.runs import made_with
 from sphragis.measure.stats import cluster_bootstrap, supports_direction
 
 # Test 4 as registered (registered decisions, "Leakage threshold"): at most 2% of held-out examples
@@ -43,6 +45,14 @@ LEAKAGE_MAX_RATE = 0.02
 # 2026-11-16 and Qt's still (research log,
 # 2026-10-01): at a quarter it passed 2 of 10 OpenStack dev runs, at a half 10 of 10
 # (`rq1-partition-openstack-*-plant0.5.json`).
+#: The rule a plant is registered under for an organization (research log, 2026-11-16, item 4): this
+#: many runs, each of a different partition and read on s, every one passing and every one
+#: projected to pass at the floor or above.
+REGISTERED_RUNS = 10
+PROJECTED_FLOOR = 0.95
+#: How `planted_convention` opens the one reason that is the apparatus failing. Its other reasons
+#: say the file is not the organization's check 5 run at all.
+DEGENERATE_ADAPTERS = "degenerate adapter arms"
 
 
 @dataclass(frozen=True)
@@ -223,13 +233,16 @@ def planted_convention(
     train_size: int,
     convention: str | None = None,
     fraction: float | None = None,
+    made: Mapping[str, Sequence[Any]] | None = None,
 ) -> Check:
     """Test 5: a run with each half's own convention planted reads `pass` on both halves.
 
     The run is `org`'s `partition_run` result built with `PLANT=<fraction>` and
     `PLANT_CONVENTION=<convention>` on the development window at `train_size`; its two halves,
     their corpus paths (which carry the convention, the fraction and the organization) and its
-    training size are read rather than trusted, and every half must match.
+    training size are read rather than trusted, and every half must match. `made` lists the values
+    every field of `runs.made_with` may take (the model, adapter rank and decoder of the runs it
+    vouches for).
     Only the planted run is read: the unplanted runs are H1's own data, so a condition on them
     would not be outcome neutral. Its adapter arms, which the contrast compares, must not be
     degenerate (test 6 on those arms). Its base arms are left out: the plant rewrites the
@@ -240,6 +253,9 @@ def planted_convention(
         raise ValueError("a candidate plant names its convention and fraction together")
     if convention is None or fraction is None:
         convention, fraction = registered_plant(org)
+    found = made_with(run)
+    if made is not None and set(made) != set(found):
+        raise ValueError(f"made names {sorted(made)}, not every field of {sorted(found)}")
     corpora = run["corpora"]
     sources = [corpus["source"] for corpus in corpora.values()]
     tags = [m.groups() if (m := _PLANT_TAG.search(s)) else None for s in sources]
@@ -254,6 +270,7 @@ def planted_convention(
         "planted": planted,
         "conventions": conventions,
         "windows": sorted(windows),
+        "made_with": found,
     }
     halves = {f"{org}-a", f"{org}-b"}
     own_root = all(f"/corpus-partition-{org}-p" in s for s in sources)
@@ -267,17 +284,157 @@ def planted_convention(
         evidence["reason"] = f"planted at {planted}, not {fraction} in every half"
     elif windows != {"train -> dev"}:
         evidence["reason"] = "not read on the development window"
+    elif other := {k: v for k, v in found.items() if made is not None and v not in made[k]}:
+        evidence["reason"] = f"made with {other}, not as the runs it is the check of"
+    elif unread := _unread_arms(run["results"], org):
+        evidence["reason"] = f"adapter arms {unread} hold no rows"
     else:
         adapters = {arm: rows for arm, rows in run["results"].items() if arm.startswith("adapter:")}
         # On exact match whatever the run is scored on: it asks whether the adapters generate at
         # all at the registered decoder, a precondition of reading them by any metric.
         arms = non_degeneracy(adapters)
         evidence["adapter_exact_match"] = arms.evidence["exact_match"]
-        if not adapters or not arms.passed:
-            evidence["reason"] = f"degenerate adapter arms {arms.evidence['degenerate'] or 'none'}"
+        if not arms.passed:
+            evidence["reason"] = f"{DEGENERATE_ADAPTERS} {arms.evidence['degenerate']}"
     if "reason" in evidence:
         return Check("planted_convention", False, evidence)
     return Check("planted_convention", run["verdict"]["verdict"] == "pass", evidence)
+
+
+def _unread_arms(results: Mapping[str, Sequence[Any]], org: str) -> list[str]:
+    """The adapter arms of `org`'s planted run, each half's adapter on each half, that are absent
+    or empty, and any other adapter arm that is empty: a truncated file, not a failed check."""
+    unread = {arm for arm, rows in results.items() if arm.startswith("adapter:") and not rows}
+    for own in "ab":
+        for half in "ab":
+            arm = f"adapter:{org}-{own}|{org}-{half}"
+            if not any(a.startswith(f"{arm}|") for a in results):
+                unread.add(arm)
+    return sorted(unread)
+
+
+def not_check_5(evidence: Mapping[str, Any]) -> str | None:
+    """Why `planted_convention` found a run not to be the organization's check 5 run (another
+    organization, plant, training size, window, model, rank or decoder, or a truncated file), or
+    None when it read one. A wrong file fails the check without the apparatus having failed, so it
+    withdraws nothing."""
+    reason = evidence.get("reason")
+    if reason is None or str(reason).startswith(DEGENERATE_ADAPTERS):
+        return None
+    return str(reason)
+
+
+def plant_runs_whole(runs: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether these are the runs item 4 reads a plant on: `REGISTERED_RUNS` of them, each of a
+    different partition, each read on s."""
+    partitions = [run.get("partition") for run in runs]
+    return (
+        len(runs) == REGISTERED_RUNS
+        and None not in partitions
+        and len(set(partitions)) == len(runs)
+        and all(run.get("metric") == REGISTERED_METRIC for run in runs)
+    )
+
+
+def plant_unread(runs: Sequence[Mapping[str, Any]]) -> str | None:
+    """Why `planted_check.py`'s runs are not a reading of a plant, a wrong file among them or not
+    item 4's ten runs, or None when the rule applies: a plant not read has neither met it nor
+    failed it."""
+    wrong = {r.get("file"): why for r in runs if (why := not_check_5(r.get("evidence") or {}))}
+    if wrong:
+        return f"{len(wrong)} of {len(runs)} are not its runs: {wrong}"
+    if not plant_runs_whole(runs):
+        return f"not {REGISTERED_RUNS} runs of different partitions on {REGISTERED_METRIC}"
+    return None
+
+
+def plant_rule_met(runs: Sequence[Mapping[str, Any]]) -> bool:
+    """Item 4's rule over one plant's runs (`planted_check.py`'s `by_run`)."""
+    return plant_runs_whole(runs) and all(
+        run["passed"] and run["projected_pass"] >= PROJECTED_FLOOR for run in runs
+    )
+
+
+def _check_5_passed(evidence: Mapping[str, Any]) -> bool | None:
+    """Whether the evidence of a check 5 run (`planted_convention`'s) says it passed, None when it
+    records no verdict."""
+    verdict = evidence.get("verdict")
+    if not isinstance(verdict, str):
+        return None
+    return verdict == "pass" and evidence.get("reason") is None
+
+
+def _failed_plant(reading: Mapping[str, Any], *, org: str) -> frozenset[int]:
+    """The partitions of a `planted_check.py` artifact that shows a plant failing item 4's rule on
+    `org`; refused when it is not `org`'s, when any run in it is not a check 5 run or records no
+    result, when its runs are not the rule's, or when the plant meets the rule."""
+    plant = f"the plant {reading.get('convention')!r} at {reading.get('fraction')!r}"
+    if reading.get("kind") != "planted_check" or reading.get("org") != org:
+        raise ValueError(f"{org}: {plant} is not read by its own planted_check.py artifact")
+    runs = reading.get("by_run")
+    if not (isinstance(runs, list) and all(isinstance(run, Mapping) for run in runs)):
+        raise ValueError(f"{org}: {plant} records no runs")
+    for run in runs:
+        evidence = run.get("evidence") or {}
+        named = (evidence.get("convention"), evidence.get("fraction"))
+        reason = not_check_5(evidence)
+        if named != (reading.get("convention"), reading.get("fraction")):
+            reason = f"it read the plant {named}"
+        if reason is not None:
+            raise ValueError(f"{org}: {run.get('file')} is not a run of {plant}: {reason}")
+        projected = run.get("projected_pass")
+        if not (
+            isinstance(run.get("passed"), bool)
+            and run["passed"] is _check_5_passed(evidence)
+            and isinstance(projected, (int, float))
+            and 0 <= projected <= 1
+        ):
+            raise ValueError(f"{org}: {run.get('file')} records no result for {plant}")
+    if not plant_runs_whole(runs):
+        raise ValueError(
+            f"{org}: {plant} is not read on {REGISTERED_RUNS} runs of different partitions on "
+            f"{REGISTERED_METRIC}, so the rule has not been applied to it"
+        )
+    met = plant_rule_met(runs)
+    if reading.get("rule_met") is not met:
+        raise ValueError(
+            f"{org}: {plant} records rule_met {reading.get('rule_met')!r}, reads {met}"
+        )
+    if met:
+        raise ValueError(f"{org}: {plant} meets the rule, so it is its check 5, not a failure")
+    return frozenset(run["partition"] for run in runs)
+
+
+def _require_check_5_failed(checks: Sequence[Mapping[str, Any]], *, org: str) -> None:
+    """Refuse failed check 5 records that do not withdraw `org`. An organization with a registered
+    plant is withdrawn by that plant's failure alone; one with none only when every plant of
+    `cells.PLANT_ORDER` failed item 4's rule on the same partitions (research log, 2026-11-17)."""
+    plants = []
+    for check in checks:
+        evidence = check.get("evidence")
+        if not isinstance(evidence, Mapping) or "convention" not in evidence:
+            raise ValueError(f"{org}: its failed check 5 names no plant")
+        reason = not_check_5(evidence)
+        if reason is not None:
+            raise ValueError(f"{org}: its check 5 read another run, so it did not fail: {reason}")
+        plants.append((evidence["convention"], evidence.get("fraction")))
+    registered = cells.PLANT_BY_ORG.get(org)
+    if registered is not None:
+        if plants != [registered]:
+            raise ValueError(
+                f"{org}: check 5 failed on {plants}, its registered plant {registered}"
+            )
+        if _check_5_passed(checks[0]["evidence"]) is not False:
+            raise ValueError(f"{org}: its failed check 5 records no failing verdict")
+        return
+    if len(plants) != len(PLANT_ORDER) or set(plants) != set(PLANT_ORDER):
+        raise ValueError(
+            f"{org}: check 5 failed on {plants}; an organization with no registered plant is "
+            f"withdrawn only when every plant of {PLANT_ORDER} failed"
+        )
+    read_on = {_failed_plant(check["evidence"], org=org) for check in checks}
+    if len(read_on) != 1:
+        raise ValueError(f"{org}: its plants were read on different partitions")
 
 
 #: The checks whose failure withdraws an organization, by the name each `Check` carries before its
@@ -319,12 +476,15 @@ def withdrawing_failures(battery: Any, *, org: str) -> list[str]:
     foreign arm's (`foreign_check`), each labelled with `org`'s halves, or `org` itself, where it
     is labelled (`labelled_halves`).
 
-    Refused when `battery` records no checks, a check's `passed` is not a bool, a labelled check
-    names another organization's halves, or the battery says it held while a check failed.
+    Refused when `battery` records no checks, a check's `passed` is not a bool, the battery or a
+    labelled check names another organization, the battery says it held while a check failed, or a
+    failed check 5 does not withdraw `org` (`_require_check_5_failed`).
     """
     checks = battery.get("checks") if isinstance(battery, Mapping) else None
     if not isinstance(checks, list) or not checks:
         raise ValueError(f"not a recorded battery: {battery!r}")
+    if battery.get("org", org) != org:
+        raise ValueError(f"{org}: the battery is another organization's, {battery['org']!r}")
     failed = []
     for c in checks:
         if not (isinstance(c, Mapping) and isinstance(c.get("passed"), bool)):
@@ -338,6 +498,11 @@ def withdrawing_failures(battery: Any, *, org: str) -> list[str]:
             failed.append((kind, name))
     if failed and battery.get("apparatus_holds") is True:
         raise ValueError(f"{org}: the battery says it held, and {[n for _, n in failed]} failed")
+    check_5 = [c for c in checks if check_kind(c) == "planted_convention" and not c["passed"]]
+    if check_5:
+        if battery.get("org") != org:
+            raise ValueError(f"{org}: the battery of its failed check 5 names no organization")
+        _require_check_5_failed(check_5, org=org)
     return sorted(
         name for kind, name in failed if kind in WITHDRAWING_CHECKS and not foreign_check(name)
     )

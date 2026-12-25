@@ -957,7 +957,7 @@ def confirmatory_gate(
     _require_rank(lora_rank)
     if ADMITTED_ORGANIZATIONS is None:
         raise ValueError("the admitted organizations are not frozen yet")
-    lost = _withdrawals(withdrawn)
+    lost = _withdrawals(withdrawn, lora_rank=lora_rank)
     registered = registered_design(ADMITTED_ORGANIZATIONS)
     spec = registered_design(ADMITTED_ORGANIZATIONS, withdrawn=lost)
     orgs = spec["H1"]
@@ -1210,12 +1210,17 @@ def _withdrawals(
     withdrawn: Mapping[str, Any] | None,
     among: Sequence[str] | None = None,
     *,
+    lora_rank: int = REGISTERED_RANK,
     who: str = "the admitted; a foreign arm's failed check is recorded in H2_WITHDRAWN",
 ) -> dict[str, list[str]]:
     """Each withdrawn organization with the outcome-neutral checks it failed, read from the
     battery recorded for it (`neutral.withdrawing_failures`): refused unless every one is one of
     `among` (the admitted organizations when None) whose battery failed a check that withdraws,
-    2 to 6. Chromium's pool is withdrawn from H2 by `H2_WITHDRAWN`, not here."""
+    2 to 6; a failed check 5 only as registered, on the organization's own plant or, with none
+    registered, on every plant of `cells.PLANT_ORDER`. A record made at the rerun's rank withdraws
+    from the rerun's gate alone, which changes no verdict; one at the registered rank from both;
+    one that names no rank from neither. Chromium's pool is withdrawn from H2 by `H2_WITHDRAWN`,
+    not here."""
     from sphragis.experiment.neutral import withdrawing_failures
 
     if withdrawn is None:
@@ -1228,6 +1233,12 @@ def _withdrawals(
     if outside:
         raise ValueError(f"withdrawn organization(s) {outside} are not among {who}")
     failed = {o: withdrawing_failures(battery, org=o) for o, battery in withdrawn.items()}
+    ranks = {o: battery.get("lora_rank") for o, battery in withdrawn.items()}
+    unread = {o: rank for o, rank in ranks.items() if rank not in (REGISTERED_RANK, lora_rank)}
+    if unread:
+        raise ValueError(
+            f"withdrawn at rank {unread}, which this gate at {lora_rank} does not read"
+        )
     unfailed = sorted(o for o, checks in failed.items() if not checks)
     if unfailed:
         raise ValueError(
@@ -1349,8 +1360,9 @@ def replication_gate(
     `lora_rank` `RERUN_RANK` reads the rerun at 256, supplementary (`rank_reading`).
 
     `withdrawn` maps each member that failed an outcome-neutral check to its recorded battery (a
-    failed crossed check 2 is written by `partition_pilot.py`), reported as the deviation; the
-    family is read over the rest, as `confirmatory_gate` reads the admitted organizations.
+    failed crossed check 2 is written by `partition_pilot.py`, a check 5 failed on every plant by
+    `planted_withdrawal.py`), reported as the deviation; the family is read over the rest, as
+    `confirmatory_gate` reads the admitted organizations.
 
     The members are `REPLICATION_MEMBERS`, never an argument, so none joins after Stage 1; the
     gate refuses to run before they are frozen. `cells` holds each remaining member's
@@ -1375,7 +1387,7 @@ def replication_gate(
     if REPLICATION_MEMBERS is None:
         raise ValueError("the replication family's members are not frozen yet (Stage 1)")
     family = replication(REPLICATION_MEMBERS)
-    lost = _withdrawals(withdrawn, family["members"], who="the frozen members")
+    lost = _withdrawals(withdrawn, family["members"], lora_rank=lora_rank, who="the frozen members")
     members = tuple(o for o in family["members"] if o not in lost)
     for what, given in (("cells", cells), ("simulations", simulations)):
         _require_exactly(given, members, what=what)

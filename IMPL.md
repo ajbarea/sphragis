@@ -26,7 +26,10 @@ orchestrator pass or fail before anything else on .NET.
   `outcome-neutral.md`, `scripts.md`, `protocol.md`; the log. Then step 5.
 - **Fail:** .NET is withdrawn as an apparatus failure, no step 5. Record it in the log, registered
   decisions, those three docs and the table below. `REPLICATION_MEMBERS` stays as it is: a withdrawn
-  member is reported, not removed. The gate cannot take the withdrawal yet: issue #333.
+  member is reported, not removed. Write the record the final read takes and commit it:
+  `scripts/planted_withdrawal.py --org dotnet --admissible
+  datasets/results/admissible-partitions-dotnet.json --out
+  datasets/results/planted-withdrawal-dotnet.json` with both `planted-check-dotnet-*.json` files.
 
 Apache: no run whole yet; steps 2 to 7 when they are.
 
@@ -109,6 +112,18 @@ GPU-hours from `sacct` for Apache's test read; the table under "Ready for 2027-0
 results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 ## In flight
+
+- **Issues #333 and #332, the final read's withdrawals and the single decode.** Two worktrees, one
+  pull request each, #333 first.
+  - #333 (branch `feat/withdrawn-member-333`, worktree `.claude/worktrees/withdraw-333`): a failed
+    check 5 is a record. `planted_withdrawal.py` writes it when every plant of `cells.PLANT_ORDER`
+    failed, `partition_pilot.py` when a registered plant fails at a test read, and
+    `neutral.withdrawing_failures` applies the rule to it again in both gates. Verify: `uv run
+    pytest tests/unit/test_planted_withdrawal.py tests/unit/test_planted_check.py
+    tests/unit/experiment/test_decomposition.py tests/unit/test_partition_pilot.py`.
+  - #332 (branch `feat/decode-once-332`, worktree `.claude/worktrees/decode-332`):
+    `stored_decode.py` picks the run a job reads, the first decode where it records penalty 1.0.
+    Before merging: a scoring job on each organization's first decode gives the second's scores.
 
 - **Issue #312, the replication members' development pilots (branch `feat/member-pilot-results`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs

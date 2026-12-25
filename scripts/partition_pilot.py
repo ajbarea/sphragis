@@ -63,6 +63,7 @@ from sphragis.experiment.likelihood import COMPONENT_METRICS
 from sphragis.experiment.neutral import (
     apparatus_holds,
     battery_holds,
+    not_check_5,
     planted_convention,
     recorded_battery,
 )
@@ -77,7 +78,7 @@ from sphragis.experiment.partitions import (
     runs_needed,
     spread_targets,
 )
-from sphragis.experiment.runs import decoder
+from sphragis.experiment.runs import decoder, made_with
 from sphragis.experiment.tokens import lexer_unsure
 from sphragis.measure.stats import one_sided_alpha
 from sphragis.provenance import committed, provenance_header
@@ -228,11 +229,12 @@ def carries(runs: list[tuple[dict, int]], metric: str) -> bool:
     return all(metric in row for results, _ in runs for rows in results.values() for row in rows)
 
 
-def withdraw(out: Path, org: str, check: Any) -> None:
+def withdraw(out: Path, org: str, check: Any, *, lora_rank: int) -> None:
     """Write the failed check as the battery that withdraws `org` (`decomposition.confirmatory_
-    gate`'s `withdrawn`), and stop: none of its cells is read."""
+    gate`'s `withdrawn`) at the rank its runs were read at, and stop: none of its cells is read."""
     battery = {
         "org": org,
+        "lora_rank": lora_rank,
         "apparatus_holds": False,
         "checks": [{"name": check.name, "passed": check.passed, "evidence": check.evidence}],
         "provenance": provenance_header(),
@@ -320,6 +322,7 @@ def main() -> None:
     windows: set[str] = set()
     decoders: set[str] = set()
     ranks: set[Any] = set()
+    cell_made: dict[str, list[Any]] = {}
     batteries = []
     for k, path in enumerate(args.runs, start=1):
         run = json.loads(path.read_text())
@@ -350,6 +353,8 @@ def main() -> None:
         runs.append((run["results"], k))
         decoders.add(json.dumps(decoder(run), sort_keys=True))
         ranks.add(run.get("lora_rank"))
+        for name, value in made_with(run).items():
+            cell_made.setdefault(name, []).append(value)
     # Runs at the registered rank and the rerun's are two studies of one grid (Stage 1 report,
     # "Rank 256"), never one cell.
     if len(ranks) != 1:
@@ -491,11 +496,19 @@ def main() -> None:
                 f"{args.planted} is scored on {planted_run.get('metric', 'exact_match')}"
             )
         try:
-            check = planted_convention(planted_run, org=args.org, train_size=train_size)
+            # The plan names no rank for the rerun's planted run, so it may be the registered one's
+            # or the cell's own.
+            made = {**cell_made, "lora_rank": [REGISTERED_RANK, lora_rank]}
+            check = planted_convention(planted_run, org=args.org, train_size=train_size, made=made)
         except ValueError as error:
             raise SystemExit(str(error)) from error
+        wrong_file = not_check_5(check.evidence)
+        if wrong_file is not None:
+            raise SystemExit(f"{args.planted} is not {args.org}'s check 5 run: {wrong_file}")
         planted = {"file": str(args.planted), "passed": check.passed, **check.evidence}
         if not apparatus_holds([check]):
+            if window == "test":
+                withdraw(args.out, args.org, check, lora_rank=lora_rank)
             raise SystemExit(
                 f"{args.planted}: check 5 failed ({check.evidence}); the organization is "
                 "withdrawn and its cells are not read"
@@ -647,7 +660,7 @@ def main() -> None:
         except (KeyError, ValueError) as error:
             raise SystemExit(f"not read: check 2: {error}") from error
         if window == "test" and not check.passed:
-            withdraw(args.out, args.org, check)
+            withdraw(args.out, args.org, check, lora_rank=lora_rank)
         positive_control = {
             "name": check.name,
             "passed": check.passed,

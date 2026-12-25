@@ -73,7 +73,7 @@ def registered_plant(org: str) -> tuple[str, float]:
         raise ValueError(
             f"{org}: no plant is registered as its check 5; read its ten runs under item 4 in "
             f"the order {PLANT_ORDER} (planted_check.py --convention --fraction) and record the "
-            "plant that meets it, or withdraw the organization"
+            "plant that meets it, or withdraw the organization (planted_withdrawal.py)"
         )
     return PLANT_BY_ORG[org]
 

@@ -308,6 +308,7 @@ if not all(check.passed for check in leakage):
                 "foreign_pool": foreign_record,
                 "halted": "leakage",
                 "outcome_neutral": {
+                    "lora_rank": args.lora_rank,
                     "apparatus_holds": False,
                     "leakage_max_rate": args.leakage_max_rate,
                     "leakage_threshold": args.leakage_threshold,
@@ -528,6 +529,8 @@ args.out.write_text(
             "training": trainer.reports,
             "verdict": verdict,
             "outcome_neutral": {
+                # The rank the gates read a withdrawal at (`decomposition._withdrawals`).
+                "lora_rank": args.lora_rank,
                 "apparatus_holds": holds,
                 "leakage_max_rate": args.leakage_max_rate,
                 "leakage_threshold": args.leakage_threshold,

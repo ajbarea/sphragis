@@ -130,7 +130,9 @@ def test_a_check_5_summary_says_whether_the_rule_held_and_the_plant_is_registere
     summary = reading.planted_summary(_planted(tmp_path))
     assert "2 of 3 pass on logprob_per_token" in summary
     assert "min 0.3535 (floor 0.95)" in summary
-    assert summary.endswith("fails item 4's rule, not the registered plant")
+    # Three runs are not the rule's ten, so it has neither held nor failed.
+    assert "item 4's rule not read (not 10 runs of different partitions" in summary
+    assert "fails" not in summary and summary.endswith("not the registered plant")
 
 
 def test_a_check_5_summary_of_an_unread_organization_says_none_is_registered(

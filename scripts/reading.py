@@ -23,6 +23,8 @@ import argparse
 import json
 from pathlib import Path
 
+from sphragis.experiment.neutral import plant_unread
+
 #: The rule the study registered. Named here so a caller that wants "the reading we report"
 #: does not have to remember which of the four cells that is.
 REGISTERED = ("pooled", "crossed")
@@ -93,11 +95,13 @@ def planted_summary(path: Path) -> str:
     report = json.loads(path.read_text())
     passed = sum(1 for run in report["by_run"] if run["passed"])
     plant = [report["convention"], report["fraction"]]
+    unread = plant_unread(report["by_run"])
+    rule = "meets" if report["rule_met"] else "fails"
     return (
         f"{path.name}: {report['org']}, plant {report['convention']} at f = {report['fraction']}, "
         f"{passed} of {report['runs']} pass on {report['metric']}, projected pass "
         f"min {report['projected_pass_min']:.4f} (floor {report['projected_floor']}), "
-        f"{'meets' if report['rule_met'] else 'fails'} item 4's rule, "
+        + (f"{rule} item 4's rule, " if unread is None else f"item 4's rule not read ({unread}), ")
         + (
             "no plant registered yet"
             if report["registered_plant"] is None
