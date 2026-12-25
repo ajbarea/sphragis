@@ -86,17 +86,6 @@ uv run --no-sync --no-active python scripts/k_coverage.py --org $ORG \
 GPU-hours from `sacct` for Apache's test read; the table under "Ready for 2027-02-01"; `git add` the
 results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
-**PR B, any time after the second OSF update is filed (issue #323), on a branch of its own.** With D
-the filing date:
-1. `osf_update_at` = D in the five `datasets/{gerrit/openstack,gerrit/wikimedia,gerrit-granted/qt,gerrit-github/apache,gerrit-github/dotnet}/seal.json`.
-2. `SEAL_OPENERS["osf_update_at"]` = D in `sphragis/corpus/split.py`, and its comment.
-3. `seal_refusal`: a date that is recorded but earlier than the floor is refused by a message naming
-   both dates.
-4. The tests that pin the dates in `tests/unit/corpus/test_split.py`; the rows below; a log entry.
-   The record says the update was filed on D, and that filing decided its fifth step.
-5. After the merge, copy each file beside its corpus: `sphragis-data-local/github/gerrit/{apache,dotnet}/`
-   here, and `sphragis-data/corpus-v3/<org>/` on TIGRIS for all five (the Gerrit three have none there).
-
 What was tried on 2026-12-22: the watch, step 2 on one .NET result, and the arguments step 5 builds.
 Steps 3 and 4 wait for whole runs. The late-change rule (#314) is merged, PR #322; nothing waits on it.
 
@@ -109,10 +98,6 @@ Steps 3 and 4 wait for whole runs. The late-change rule (#314) is merged, PR #32
   `sphragis-data-local/github/pilots/` by the watch. Next: "Start here", above.
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/test_censoring.py
   tests/unit/experiment/test_neutral.py`.
-
-- **Issue #323, the seal waits for the second OSF update.** The floor is merged (PR #324): the five
-  `seal.json` record 2026-12-19 and open nothing. Next: PR B, in "Start here", above.
-  Verify: `uv run pytest tests/unit/corpus/test_split.py`.
 
 - **Issue #314, a Gerrit organization's test read.** Merged (PRs #317, #322, #326): the loader asks
   the seal, the fetch ends at the window's end, the earlier windows are the frozen split files
@@ -132,8 +117,8 @@ Steps 3 and 4 wait for whole runs. The late-change rule (#314) is merged, PR #32
   tests/unit/test_github_release_lines.py tests/unit/corpus/test_backports.py`.
 
 - **Five steps added after registration.** All in the code (PRs #320, #322, #325); registered
-  decisions, "Added after registration". The fifth, relation chains for test changes, is decided by
-  filing the OSF update.
+  decisions, "Added after registration". Filed as the second OSF update and accepted 2026-12-24
+  (PRs #330, #331); the five seals record that date and open on 2027-02-01.
 
 - **Issue #277, check 5 and δ from one plant (papers S1): done, PR #281 merged (bc68789).** δ's
   plant (quote style on Python/PHP/JS, control-keyword spacing on C++/Java/C#, f = 1.0) is check 5
@@ -270,12 +255,12 @@ Steps 3 and 4 wait for whole runs. The late-change rule (#314) is merged, PR #32
 
 0. **Ready for 2027-02-01 (the route: research log, 2026-12-08).** The study runs under its OSF
    registration (jhnva) and goes to ASE 2027 (abstract 2027-03-04, paper 2027-03-10), ICSE 2028 the
-   fallback. What the fetch, the runs and the paper need, as of 2026-12-22:
+   fallback. What the fetch, the runs and the paper need, as of 2026-12-22 (the OSF rows, 2026-12-24):
 
    | Needed | State |
    |---|---|
-   | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal; seals beside the corpora of Apache and .NET, here and on TIGRIS; the Gerrit three still to copy |
-   | Second OSF update: the five steps added after registration | ❌ not filed, and the seal stays shut until it is (`split.SEAL_OPENERS`). Once filed: its date into the five `seal.json` files (here, beside the corpora and on TIGRIS) and as the new floor |
+   | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal |
+   | Second OSF update: the five steps added after registration | ✅ filed and accepted 2026-12-24; its date is in the five committed `seal.json` files and is the earliest one taken (`split.SEAL_OPENERS`), so they open on 2027-02-01. Copied 2026-12-24 beside the corpora of Apache and .NET here, and beside all five in `corpus-v3` on TIGRIS; each has the committed file's SHA-256 |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
@@ -335,7 +320,8 @@ A test window below its projected size is read with `power_at_size.py` run on it
 the gate as `powers`.
 
 The test window is sealed until its seal records the second OSF update (or in-principle acceptance)
-and today has reached the fetch horizon, 2027-02-01 (`split.seal_refusal`). The registered
+and today has reached the fetch horizon, 2027-02-01 (`split.seal_refusal`). The five committed seals
+record the update, filed 2026-12-24, so only the horizon keeps them shut. The registered
 Stage 1 plan is papers `org-house-style/house-style-stage1-plan.pdf` at ff921a3, pinned to this
 repository at f0a17f0. `make redact` before committing a fresh result, `make pull-logs` after a job finishes,
 and `make docs-index` *after* staging, never before. A host is read only as its registry admits

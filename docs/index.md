@@ -45,7 +45,7 @@ hide:
 <section class="landing-section landing-section--intro">
   <div class="section-inner">
     <h2 class="section-title">What is Sphragis?</h2>
-    <p class="section-lead">Every organization has conventions its reviewers enforce and no public model has seen. Sphragis tests whether a model can learn them, as a registered report: the question, the pass rule and the checks are fixed before the confirmatory data is collected.</p>
+    <p class="section-lead">Every organization has conventions its reviewers enforce and no public model has seen. Sphragis tests whether a model can learn them, as a pre-registered study: the question, the pass rule and the checks are fixed before the confirmatory data is collected.</p>
   </div>
 </section>
 

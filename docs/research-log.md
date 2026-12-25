@@ -12188,3 +12188,24 @@ numbers there are no result.
 
 By chain, the partitions, the change-by-run noise and the shrinkage are the simulation's too. The
 Apache and .NET simulations will draw changes, and their pools are rebuilt as before.
+
+### The second OSF update is filed, and the seal waits only for 2027-02-01 (2026-12-24)
+
+The second update of the registration (https://osf.io/jhnva) was filed and accepted on 2026-12-24.
+It holds the five steps added after registration (registered decisions, "Added after registration").
+The study's author decided four of them on 2026-12-22, and the fifth, relation chains for test
+changes, with this filing.
+
+**What opens now.** The five committed seals record 2026-12-24 as `osf_update_at`, and that day is
+the earliest date `split.SEAL_OPENERS` takes for it. It was 2026-12-22, the first day the update
+could have existed. The seals stay shut through 2027-01-31 and open on 2027-02-01, the registered
+fetch horizon. The first update's date, 2026-12-19, still opens nothing, and neither do 2026-12-22
+and 2026-12-23. The route through in-principle acceptance and the horizon are unchanged.
+
+The refusal now tells two cases apart. A date recorded before the earliest one taken is named beside
+that earliest date. With nothing usable recorded, it says so as before.
+
+The copies of the Apache and .NET seals kept beside their corpora are not part of this change. They
+hold the first update's date, so they refuse a test read until they are copied again. A checkout from
+before this change takes an earlier update date, so the test fetch and its reads run from a commit
+that has this one. No test data has been requested or read.

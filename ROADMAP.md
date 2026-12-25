@@ -18,7 +18,7 @@ the paper plan is `org-house-style/ASE-PLAN.md` in the `papers` repo.
 
 **What the registration requires of this code:**
 - The test window stays sealed until its seal opens: a dated OSF update filed on the
-  registration before any fetch (since 2026-12-22, the second one), and never before the fetch horizon (`split.seal_refusal`).
+  registration before any fetch (the second one, filed 2026-12-24), and never before the fetch horizon (`split.seal_refusal`).
   Pilot numbers never feed a confirmatory result.
 - The analysis runs at the registered code with its pinned dependencies, the pass rule in code,
   and the admitted organizations and replication members frozen as the plan names them.
@@ -187,7 +187,7 @@ Before Stage 1 (2026-11-20), each registered before the seal:
   baseline.
 - [x] **Pre-cutoff code through cherry-picks and backports** (the bounded dev-window share landed
   2026-10-06: `backport_share.py`, `backport-share.json`, read beside H1 in
-  `partition-pilot-*-sensitivities.json`; the lookup against the checkpoint's branches registered, run and read 2026-10-20, about one dev target in twenty found; its registered sensitivity wired and read on the development window, moving no reading; the test window's lookup runs once acceptance unseals it, as the runner reads it): look each target's added lines up
+  `partition-pilot-*-sensitivities.json`; the lookup against the checkpoint's branches registered, run and read 2026-10-20, about one dev target in twenty found; its registered sensitivity wired and read on the development window, moving no reading; the test window's lookup runs once the seal opens, as the runner reads it): look each target's added lines up
   in every branch as it stood at the checkpoint's weight upload, report the rate and a
   sensitivity estimate without them (infini-gram mini, arXiv:2506.12229, as exact-lookup practice).
 - [x] **Pin the checkpoint revisions** (pins: `model.MODEL_REVISIONS`, every load pinned; checkpoint dates from the weights' upload commits and the disclosure record `docs/disclosure/`, 2026-10-20; the Qwen repos changed config and
@@ -249,7 +249,7 @@ Before Stage 1 (2026-11-20), each registered before the seal:
   `sphragis/experiment/across.py` and the H1 cell: meaningful, at least r of k, the random-effects
   summary. The AI-trailer and backport sensitivities run on the development window 2026-10-06
   (`sensitivity_ids.py`, `partition_pilot.py --without`; both gates require them); their test-window
-  listing and trailer searches follow the unsealing at acceptance. Reviewer exposure, on the
+  listing and trailer searches follow the seal's opening. Reviewer exposure, on the
   organization contrast, waits for the H2 read. "meaningful" when a cell's lower bound clears the SESOI
   (three-sided testing, Isager and Fitzgerald, AMPPS 2026); the largest r with "at least r of k
   organizations" rejected (partial conjunction, Benjamini and Heller 2008), so a failed
@@ -917,7 +917,7 @@ Every registered decision, with the evidence that chose it, is on the docs site:
 These are not style rules. CI asserts them, and loosening one has to show up in a diff.
 
 - **The test window is sealed.** It is defined and hashed in `seal.json` and fetched no earlier than
-  2027-02-01, and only once the second OSF update is filed, so fetch timestamps are the evidence that
+  2027-02-01, and only under the second OSF update, filed 2026-12-24, so fetch timestamps are the evidence that
   collection followed the registration.
 - **One binding metric.** Exact match decides the gate. Normalized EM and edit similarity are
   reported and are not part of the pass rule. LLM-as-judge is excluded from both.

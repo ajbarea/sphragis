@@ -72,9 +72,8 @@ jobs:
       - name: Keep only the pages the nav names
         run: uv run --no-sync --no-active python scripts/prune_site.py
 
-      # The publish half of the job, and it runs on a manual dispatch only, so publishing
-      # is a decision rather than a consequence of a merge. To publish, run this workflow
-      # from the Actions tab on main.
+      # The publish half of the job: runs on a push to main that touches the docs, or a
+      # manual dispatch.
       - name: Configure Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

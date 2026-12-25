@@ -5,7 +5,7 @@ Repo-specific facts the techne skills read. Logic lives in the skills; only fact
 ## repo
 
 - name: sphragis
-- kind: research apparatus (corpus, measurement, experiment) for a pre-registered MSR 2027
+- kind: research apparatus (corpus, measurement, experiment) for a pre-registered
   study, with a Zensical docs site. Public.
 - default_branch: main
 - package_root: `sphragis/` with three subpackages: `corpus/` (fetch, scrub, dedup, split,
@@ -68,6 +68,7 @@ Repo-specific facts the techne skills read. Logic lives in the skills; only fact
 
 - workflows: `.github/workflows/ci.yml` (Lint (ruff + ty), Test on 3.12 / 3.13 / 3.14),
   `.github/workflows/docs.yml` (harvest check, Zensical build, Pages deploy),
+  `.github/workflows/workflow-lint.yml` (zizmor + actionlint),
   `.github/workflows/dependabot-auto-merge.yml`
 - required checks on `main`: `Lint (ruff + ty)` and the three `Test (Python …)` legs
 - referenced configs: `pyproject.toml` (`requires-python`, `[tool.ruff]`, dev group),
@@ -114,8 +115,9 @@ Subagent scan-area split:
 
 - config: `zensical.toml`
 - workflow: `.github/workflows/docs.yml`
-- css_files: `docs/stylesheets/extra.css`
-- js_files: none
+- css_files: `docs/stylesheets/landing.css`, `docs/stylesheets/extra.css`,
+  `docs/stylesheets/shared.css` (synced)
+- js_files: `docs/javascripts/reveal.js`, `docs/javascripts/shared.js` (synced)
 - build_command: `uv run --no-sync --no-active zensical build --clean`
 - site_url: `https://ajbarea.github.io/sphragis/`
 - action_pins: full-SHA pins with a `# vX.Y.Z` comment, kept current by Dependabot
