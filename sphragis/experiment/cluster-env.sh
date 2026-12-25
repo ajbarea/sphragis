@@ -271,9 +271,16 @@ decoded_run() {
   fi
   printf -v "$name" '%s' "$path"
 }
-# Whether STEM's stored run already is the decode asked for, so a rescoring would repeat it.
+# Whether STEM's stored run already is the decode asked for, so a rescoring would repeat it. Only
+# stored_decode.py's own answer, exit 3, is a no: a run it cannot read stops the job.
 already_decoded() {
-  uv run --no-sync python scripts/stored_decode.py --first "$1" "$REPETITION_PENALTY"
+  local status=0
+  uv run --no-sync python scripts/stored_decode.py --first "$1" "$REPETITION_PENALTY" || status=$?
+  case "$status" in
+    0) return 0 ;;
+    3) return 1 ;;
+    *) echo "cannot tell whether $1.json is already decoded at $REPETITION_PENALTY" >&2; exit 1 ;;
+  esac
 }
 tag_result_suffix() {
   local name

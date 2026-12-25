@@ -218,7 +218,9 @@ def test_a_decode_is_the_first_only_on_the_registered_penalty_it_records(tmp_pat
 
     stem = str(tmp_path / "rq1-x")
     first, second = Path(f"{stem}.json"), Path(f"{stem}-rp1.0.json")
-    with pytest.raises(ValueError, match="no .*rq1-x.json that records"):
+    with pytest.raises(
+        ValueError, match="neither .*rq1-x.json, as registered, nor .*rq1-x-rp1.0.json"
+    ):
         decoded_run(stem, 1.0)
     # The empty file a running partition_run has claimed is no run yet.
     first.touch()

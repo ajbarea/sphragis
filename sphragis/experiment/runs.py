@@ -34,10 +34,13 @@ def decoder(run: dict[str, Any]) -> dict[str, Any]:
 
 def _recorded_penalty(path: Path) -> Any:
     """The penalty a stored result records, None when it records none, is missing or is the empty
-    file a running job has claimed."""
+    file a running job has claimed. A file cut off mid-write is an error, not a run to repeat."""
     if not path.is_file() or path.stat().st_size == 0:
         return None
-    return json.loads(path.read_text()).get("repetition_penalty")
+    try:
+        return json.loads(path.read_text()).get("repetition_penalty")
+    except ValueError as error:
+        raise ValueError(f"{path} cannot be read: {error}") from error
 
 
 def first_decode(stem: str, penalty: float) -> Path | None:
@@ -65,7 +68,8 @@ def decoded_run(stem: str, penalty: float) -> Path:
     if recorded is not None:
         raise ValueError(f"{rescored} records repetition penalty {recorded}, not {penalty}")
     raise ValueError(
-        f"no {stem}.json that records repetition penalty {penalty} as registered, and no {rescored}"
+        f"no finished run records repetition penalty {penalty}: neither {stem}.json, "
+        f"as registered, nor {rescored}"
     )
 
 

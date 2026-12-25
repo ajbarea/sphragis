@@ -1704,6 +1704,17 @@ def test_the_decoder_check_decodes_only_a_run_not_yet_at_the_registered_penalty(
     assert ("nothing to rescore" in done.stdout) is not decodes
 
 
+@pytest.mark.parametrize("script", ["decoder_check.sbatch", "likelihood_score.sbatch"])
+def test_a_stored_run_cut_off_mid_write_stops_the_job_by_name(tmp_path: Path, script: str) -> None:
+    """It is no answer to whether the run was decoded, so nothing is decoded again over it."""
+    home, checkout = _prepare(tmp_path)
+    _result_path(home, f"{_STEM}.json").write_text('{"repetition_penalty": [1.0], "resu')
+    before = set(_results(tmp_path))
+    done = _run_prepared(script, home, checkout, {})
+    assert done.returncode != 0 and f"{_STEM}.json cannot be read" in done.stderr
+    assert set(_results(tmp_path)) == before and not (home / "uv.calls").exists()
+
+
 def test_the_likelihood_job_scores_the_foreign_arms_run_and_stops_without_it(
     tmp_path: Path,
 ) -> None:
