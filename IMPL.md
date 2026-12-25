@@ -113,17 +113,47 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 ## In flight
 
-- **Issues #333 and #332, the final read's withdrawals and the single decode.** Two worktrees, one
-  pull request each, #333 first.
-  - #333 (branch `feat/withdrawn-member-333`, worktree `.claude/worktrees/withdraw-333`): a failed
-    check 5 is a record. `planted_withdrawal.py` writes it when every plant of `cells.PLANT_ORDER`
-    failed, `partition_pilot.py` when a registered plant fails at a test read, and
-    `neutral.withdrawing_failures` applies the rule to it again in both gates. Verify: `uv run
-    pytest tests/unit/test_planted_withdrawal.py tests/unit/test_planted_check.py
-    tests/unit/experiment/test_decomposition.py tests/unit/test_partition_pilot.py`.
-  - #332 (branch `feat/decode-once-332`, worktree `.claude/worktrees/decode-332`):
-    `stored_decode.py` picks the run a job reads, the first decode where it records penalty 1.0.
-    Before merging: a scoring job on each organization's first decode gives the second's scores.
+- **Issue #332, a run decodes once.** #333, the final read's withdrawals, is merged (PR #335). It
+  leaves two rules. Test-window runs are pinned at or after its merge, 0c382c7: the gates refuse a
+  withdrawal record that names no LoRA rank, and older runs write none. And until it is decided at
+  which rank the rank-256 rerun's planted run is made, 32 and 256 are both accepted.
+  - #332 (branch `feat/decode-once-332`, worktree `.claude/worktrees/decode-332`, PR #336):
+    `stored_decode.py` picks the run a job reads, the first decode where it records penalty 1.0
+    and its adapters' digests.
+    **Done:** phylax could not scan the merge of main (techne#360), so with the orchestrator's yes
+    (2026-12-25) the branch became one commit on main; its old head stays on origin as
+    `keep/decode-332-e24ee17`, deleted only once the proof is read and the PR merged. Review round
+    3 (Opus, 2026-12-25) read that change on main: the conflicts are resolved rightly, and one
+    should-fix, now fixed: a first decode that records no adapter digest is not read, because the
+    scoring step could not check its weights. All 64 .NET and Apache runs record them; 20 OpenStack
+    and Wikimedia runs at 1.0 do not and keep their rescoring. **Next:** 1. push the commit if
+    origin's branch is still at e24ee17: `git push --force-with-lease=feat/decode-once-332:e24ee17
+    origin HEAD:feat/decode-once-332`; if the lease or the secret scan refuses, stop and tell the
+    orchestrator. 2. One fresh Opus reviewer reads the whole diff against main, until a round is
+    clean. 3. Green CI. 4. The proof, below. **Verify:** `uv run --no-sync pytest
+    tests/unit/experiment/test_runs.py tests/unit/experiment/test_cluster_env.py`.
+    **Open: the proof.** Two development scoring jobs on TIGRIS, 1474883 (.NET) and 1474884
+    (Apache), pinned at b13949b, read only the first decodes, from a data root of their own,
+    `~/ajsoftworks/sphragis-data-proof-332`. Never point them at `sphragis-data`: they would claim
+    the names Apache's queued jobs write. When they have ended:
+    1. `python3 ~/ajsoftworks/sphragis-data-local/github/proof-332.py` copies the scores back and
+       compares every row and verdict with the pilots' own scores of the same runs. Exit 0 equal for
+       both, 1 a failed job or different scores, 3 not all there yet, 6 login needed. Apache's
+       second-decode scores come from its own queued job 1468524, which may run after 1474884.
+    2. Exit 1: do not merge; report it.
+    3. Exit 0: put the row counts in the research log and in the PR, and in the Apache compute row
+       below say one pass a run (about 330 GPU-hours at K = 10).
+    4. Merge on that, green CI and no open comment. Then `submit-member.sh`, beside the watch, can
+       drop its `decoder_check` step, **but only once the checkout it submits from has this merge**:
+       it pins the HEAD of `.claude/worktrees/fa-pilots`, and that branch's older
+       `likelihood_score.sbatch` stops without a second decode. So bring main into
+       `feat/member-pilot-results` first, by whoever holds that worktree. Then drop the step and
+       nothing else (the scoring job depends on the partition job), check it with `bash -n`, and
+       correct step 1 of "Start here" (two `make submit-pinned` lines a run, not three) and the
+       H2 chain below, which still names `decoder_check`. Any run without a second decode is pinned
+       at or after #336's merge.
+    5. Remove the proof's data root on TIGRIS. Its `adapters` and `hf-cache` are links to the real
+       ones, so unlink those first and never delete through them.
 
 - **Issue #312, the replication members' development pilots (branch `feat/member-pilot-results`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
