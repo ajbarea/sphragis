@@ -12289,8 +12289,8 @@ finished. This replaces the 29 to 51 hours a pass of 2026-12-22.
 The second pass need not cost anything. It rescores at a repetition penalty of 1.0, which the first
 pass has also used since plain greedy decoding became the default, and it repeats it exactly: 72,000 of
 72,000 predictions over .NET's 32 pairs of runs, and 138,723 of 138,723 over Apache's 13. So about half
-of that cost buys nothing. The scoring step reads the second pass's file, so dropping it takes a code
-change (issue #332).
+of that cost repeats a result already stored. The scoring step reads the second pass's file, so
+dropping it takes a code change (issue #332).
 
 **Corrected.** The entry "Check 5 on δ's plant" (2026-11-17) calls its "changed" column a share of
 the half's training examples. It is a share of all the half's examples, every window included (Qt's

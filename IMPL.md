@@ -12,12 +12,22 @@ Branch `feat/member-pilot-results`, worktree `.claude/worktrees/fa-pilots`; run 
 Development data only. The runs were submitted on 2026-12-22 and take days.
 
 **Where it stands (2026-12-25; research log, same date).** .NET: steps 2 and 3 done, pilot
-inconclusive. Step 4: δ's plant failed, 6 of 10. The marker's ten runs are submitted (TIGRIS 1474813 to
-1474842, pinned dc490a7, `submitted-2026-12-25.txt`). **Next: when they are whole, read them, and send
-the orchestrator pass or fail before anything else on .NET.** Pass: `("marker", 0.5)` for `dotnet` in
-`cells.PLANT_BY_ORG`; rerun `planted_check.py` for `code1.0` and `marker0.5` so both record it, and
-move .NET's case in `test_reading.py` to the registered list; registered decisions; then step 5.
-Fail: .NET is withdrawn, no step 5.
+inconclusive. Step 4: δ's plant failed, 6 of 10. The marker's ten runs are submitted (TIGRIS 1474813
+to 1474842, pinned dc490a7, `submitted-2026-12-25.txt`). **Next, when they are whole:** run step 2
+again for .NET, which publishes the `-plant0.5` files, then step 4 with the marker, and send the
+orchestrator pass or fail before anything else on .NET.
+
+- **Pass** (`rule_met` true): `"dotnet": ("marker", 0.5)` in `cells.PLANT_BY_ORG` and its comment;
+  rerun `planted_check.py` for `code1.0` and `marker0.5`, so both record the registered plant; in
+  `test_reading.py` replace .NET's own test with `dotnet-code1.0` and `dotnet-marker0.5` in the
+  registered list, and exempt `dotnet-code1.0` beside `qt-code1.0` in that test's last line; the
+  comment on members without a plant in `test_decomposition.py`; the text calling the marker Qt's in
+  `neutral.py`, `planted.py`, `placebo_corpus.py` and `partition_run.sbatch`; registered decisions,
+  `outcome-neutral.md`, `scripts.md`, `protocol.md`; the log. Then step 5.
+- **Fail:** .NET is withdrawn as an apparatus failure, no step 5. Record it in the log, registered
+  decisions, those three docs and the table below. `REPLICATION_MEMBERS` stays as it is: a withdrawn
+  member is reported, not removed. The gate cannot take the withdrawal yet: issue #333.
+
 Apache: no run whole yet; steps 2 to 7 when they are.
 
 **0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
@@ -27,12 +37,13 @@ whole, 6 login needed, 7 cluster down. It never submits. Its runs are the lines 
 file, and a new pinned commit goes into its `PINS`.
 
 **1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
-The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker> <first-run>`,
-beside the watch, submits every run from that one on, so for a single run take its three `make submit-pinned` lines.
+The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker>
+<first-run>`, beside the watch, submits every run from that one on, so for a single run take its three
+`make submit-pinned` lines.
 
 **2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
-empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id must come out as `299aa664286ac190`. Never generate a key, whatever
-the error message says.
+empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id
+must come out as `299aa664286ac190`. Never generate a key, whatever the error message says.
 
 ```bash
 ORG=dotnet
@@ -118,9 +129,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 - **Issue #313, the registered H1 sensitivities for Apache and .NET.** Merged (PRs #318, #325): the
   readers, both checkpoint lookups, the GitHub backport rule and both development listings
-  (`sensitivity-ids-{apache,dotnet}-dev.json`). Read beside .NET's
-  development pilot; Apache's next; after
-  the fetch, the same readers on the test window. The layout rule does not read C#: in the paper
+  (`sensitivity-ids-{apache,dotnet}-dev.json`). Read beside .NET's development pilot; Apache's next;
+  after the fetch, the same readers on the test window. The layout rule does not read C#: in the paper
   .NET's reading without layout-only revisions is marked not informative for C#, never as a check
   passed (research log, 2026-12-22). Verify: `uv run pytest tests/unit/test_sensitivity_ids.py
   tests/unit/test_github_release_lines.py tests/unit/corpus/test_backports.py`.
