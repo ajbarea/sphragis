@@ -1,0 +1,819 @@
+{
+  "kind": "planted_check",
+  "org": "dotnet",
+  "convention": "code",
+  "fraction": 1.0,
+  "runs": 10,
+  "registered_runs": 10,
+  "metric": "logprob_per_token",
+  "passed": 6,
+  "projected_pass_min": 0.7685859745169599,
+  "projected_pass_mean": 0.9400303219429464,
+  "projected_floor": 0.95,
+  "rule_met": false,
+  "registered_plant": null,
+  "by_run": [
+    {
+      "file": "likelihood-partition-dotnet-p1-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p1-n1850-plantcode1.0",
+      "partition": 1,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9999184227820896,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.0322687895587731,
+          "low": 0.016243472189564345,
+          "high": 0.04949994997657903
+        },
+        "dotnet-b": {
+          "estimate": 0.04887206939530986,
+          "low": 0.027141265129661196,
+          "high": 0.07211799804480057
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.0322687895587731,
+            "low": 0.016243472189564345,
+            "high": 0.04949994997657903,
+            "clusters": 214.0,
+            "resamples": 10000.0,
+            "binding_seed": 1.0
+          },
+          "dotnet-b": {
+            "estimate": 0.04887206939530986,
+            "low": 0.027141265129661196,
+            "high": 0.07211799804480057,
+            "clusters": 169.0,
+            "resamples": 10000.0,
+            "binding_seed": 1.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s1": 0.20300751879699247,
+          "adapter:dotnet-a|dotnet-b|s1": 0.19943019943019943,
+          "adapter:dotnet-b|dotnet-a|s1": 0.18796992481203006,
+          "adapter:dotnet-b|dotnet-b|s1": 0.21082621082621084
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 3898.0,
+          "eligible": 9.0,
+          "changed": 9.0,
+          "realised_fraction": 0.002308876346844536,
+          "carrying": 388.0,
+          "carrying_fraction": 0.09953822473063109
+        },
+        "dotnet-b": {
+          "examples": 3848.0,
+          "eligible": 406.0,
+          "changed": 406.0,
+          "realised_fraction": 0.10550935550935552,
+          "carrying": 407.0,
+          "carrying_fraction": 0.10576923076923077
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p2-s2-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p2-s2-n1850-plantcode1.0",
+      "partition": 2,
+      "metric": "logprob_per_token",
+      "passed": false,
+      "verdict": "mixed",
+      "projected_pass": 0.9630469619561836,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.014712565618812623,
+          "low": -0.0010670988627597966,
+          "high": 0.031202584275387912
+        },
+        "dotnet-b": {
+          "estimate": 0.05839843093976205,
+          "low": 0.039755476273170554,
+          "high": 0.07879071425336659
+        }
+      },
+      "evidence": {
+        "verdict": "mixed",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.014712565618812623,
+            "low": -0.0010670988627597966,
+            "high": 0.031202584275387912,
+            "clusters": 201.0,
+            "resamples": 10000.0,
+            "binding_seed": 2.0
+          },
+          "dotnet-b": {
+            "estimate": 0.05839843093976205,
+            "low": 0.039755476273170554,
+            "high": 0.07879071425336659,
+            "clusters": 182.0,
+            "resamples": 10000.0,
+            "binding_seed": 2.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s2": 0.22193211488250653,
+          "adapter:dotnet-a|dotnet-b|s2": 0.19346049046321526,
+          "adapter:dotnet-b|dotnet-a|s2": 0.195822454308094,
+          "adapter:dotnet-b|dotnet-b|s2": 0.23433242506811988
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 3606.0,
+          "eligible": 2.0,
+          "changed": 2.0,
+          "realised_fraction": 0.0005546311702717693,
+          "carrying": 320.0,
+          "carrying_fraction": 0.08874098724348309
+        },
+        "dotnet-b": {
+          "examples": 4140.0,
+          "eligible": 468.0,
+          "changed": 468.0,
+          "realised_fraction": 0.11304347826086956,
+          "carrying": 475.0,
+          "carrying_fraction": 0.11473429951690821
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p3-s3-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p3-s3-n1850-plantcode1.0",
+      "partition": 3,
+      "metric": "logprob_per_token",
+      "passed": false,
+      "verdict": "mixed",
+      "projected_pass": 0.873571339061005,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.010432549387188184,
+          "low": -0.006587232890730821,
+          "high": 0.029177607326261068
+        },
+        "dotnet-b": {
+          "estimate": 0.05264147580141931,
+          "low": 0.033884639751531775,
+          "high": 0.07316207854603418
+        }
+      },
+      "evidence": {
+        "verdict": "mixed",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.010432549387188184,
+            "low": -0.006587232890730821,
+            "high": 0.029177607326261068,
+            "clusters": 128.0,
+            "resamples": 10000.0,
+            "binding_seed": 3.0
+          },
+          "dotnet-b": {
+            "estimate": 0.05264147580141931,
+            "low": 0.033884639751531775,
+            "high": 0.07316207854603418,
+            "clusters": 255.0,
+            "resamples": 10000.0,
+            "binding_seed": 3.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s3": 0.20089285714285715,
+          "adapter:dotnet-a|dotnet-b|s3": 0.1844106463878327,
+          "adapter:dotnet-b|dotnet-a|s3": 0.1875,
+          "adapter:dotnet-b|dotnet-b|s3": 0.21863117870722434
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 2989.0,
+          "eligible": 8.0,
+          "changed": 8.0,
+          "realised_fraction": 0.0026764804282368685,
+          "carrying": 263.0,
+          "carrying_fraction": 0.08798929407828705
+        },
+        "dotnet-b": {
+          "examples": 4757.0,
+          "eligible": 530.0,
+          "changed": 530.0,
+          "realised_fraction": 0.11141475719991592,
+          "carrying": 532.0,
+          "carrying_fraction": 0.11183519024595333
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p4-s4-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p4-s4-n1850-plantcode1.0",
+      "partition": 4,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9902971583395591,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.043916463036885345,
+          "low": 0.02450554442945696,
+          "high": 0.06533871819713866
+        },
+        "dotnet-b": {
+          "estimate": 0.019847313953790247,
+          "low": 0.0037519442944081716,
+          "high": 0.03702656517352798
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.043916463036885345,
+            "low": 0.02450554442945696,
+            "high": 0.06533871819713866,
+            "clusters": 175.0,
+            "resamples": 10000.0,
+            "binding_seed": 4.0
+          },
+          "dotnet-b": {
+            "estimate": 0.019847313953790247,
+            "low": 0.0037519442944081716,
+            "high": 0.03702656517352798,
+            "clusters": 208.0,
+            "resamples": 10000.0,
+            "binding_seed": 4.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s4": 0.20461095100864554,
+          "adapter:dotnet-a|dotnet-b|s4": 0.20595533498759305,
+          "adapter:dotnet-b|dotnet-a|s4": 0.1786743515850144,
+          "adapter:dotnet-b|dotnet-b|s4": 0.22084367245657568
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 3819.0,
+          "eligible": 2.0,
+          "changed": 2.0,
+          "realised_fraction": 0.0005236973029588898,
+          "carrying": 378.0,
+          "carrying_fraction": 0.09897879025923016
+        },
+        "dotnet-b": {
+          "examples": 3927.0,
+          "eligible": 411.0,
+          "changed": 411.0,
+          "realised_fraction": 0.10466004583651642,
+          "carrying": 417.0,
+          "carrying_fraction": 0.10618792971734148
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p6-s5-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p6-s5-n1850-plantcode1.0",
+      "partition": 6,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9990015285234004,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.04377701890746344,
+          "low": 0.025986952402449637,
+          "high": 0.06263326946444747
+        },
+        "dotnet-b": {
+          "estimate": 0.03625483070688096,
+          "low": 0.013870998476243401,
+          "high": 0.05984685814343893
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.04377701890746344,
+            "low": 0.025986952402449637,
+            "high": 0.06263326946444747,
+            "clusters": 200.0,
+            "resamples": 10000.0,
+            "binding_seed": 5.0
+          },
+          "dotnet-b": {
+            "estimate": 0.03625483070688096,
+            "low": 0.013870998476243401,
+            "high": 0.05984685814343893,
+            "clusters": 183.0,
+            "resamples": 10000.0,
+            "binding_seed": 5.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s5": 0.20485175202156333,
+          "adapter:dotnet-a|dotnet-b|s5": 0.19788918205804748,
+          "adapter:dotnet-b|dotnet-a|s5": 0.1752021563342318,
+          "adapter:dotnet-b|dotnet-b|s5": 0.21899736147757257
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 4351.0,
+          "eligible": 11.0,
+          "changed": 11.0,
+          "realised_fraction": 0.002528154447253505,
+          "carrying": 456.0,
+          "carrying_fraction": 0.10480349344978165
+        },
+        "dotnet-b": {
+          "examples": 3395.0,
+          "eligible": 339.0,
+          "changed": 339.0,
+          "realised_fraction": 0.09985272459499264,
+          "carrying": 339.0,
+          "carrying_fraction": 0.09985272459499264
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p7-s6-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p7-s6-n1850-plantcode1.0",
+      "partition": 7,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9988319319068214,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.032210129806208965,
+          "low": 0.015496211761739986,
+          "high": 0.048980944840727236
+        },
+        "dotnet-b": {
+          "estimate": 0.03244052099453021,
+          "low": 0.012040799463633123,
+          "high": 0.053524140523565356
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.032210129806208965,
+            "low": 0.015496211761739986,
+            "high": 0.048980944840727236,
+            "clusters": 201.0,
+            "resamples": 10000.0,
+            "binding_seed": 6.0
+          },
+          "dotnet-b": {
+            "estimate": 0.03244052099453021,
+            "low": 0.012040799463633123,
+            "high": 0.053524140523565356,
+            "clusters": 182.0,
+            "resamples": 10000.0,
+            "binding_seed": 6.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s6": 0.21899736147757257,
+          "adapter:dotnet-a|dotnet-b|s6": 0.20754716981132076,
+          "adapter:dotnet-b|dotnet-a|s6": 0.17941952506596306,
+          "adapter:dotnet-b|dotnet-b|s6": 0.215633423180593
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 3814.0,
+          "eligible": 4.0,
+          "changed": 4.0,
+          "realised_fraction": 0.001048767697954903,
+          "carrying": 429.0,
+          "carrying_fraction": 0.11248033560566334
+        },
+        "dotnet-b": {
+          "examples": 3932.0,
+          "eligible": 361.0,
+          "changed": 361.0,
+          "realised_fraction": 0.09181078331637843,
+          "carrying": 366.0,
+          "carrying_fraction": 0.0930824008138352
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p8-s7-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p8-s7-n1850-plantcode1.0",
+      "partition": 8,
+      "metric": "logprob_per_token",
+      "passed": false,
+      "verdict": "mixed",
+      "projected_pass": 0.8384840409443859,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.007965369527998423,
+          "low": -0.008145265676177349,
+          "high": 0.023439038041079385
+        },
+        "dotnet-b": {
+          "estimate": 0.05031011067198876,
+          "low": 0.0252927179628073,
+          "high": 0.07824531501662446
+        }
+      },
+      "evidence": {
+        "verdict": "mixed",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.007965369527998423,
+            "low": -0.008145265676177349,
+            "high": 0.023439038041079385,
+            "clusters": 217.0,
+            "resamples": 10000.0,
+            "binding_seed": 7.0
+          },
+          "dotnet-b": {
+            "estimate": 0.05031011067198876,
+            "low": 0.0252927179628073,
+            "high": 0.07824531501662446,
+            "clusters": 166.0,
+            "resamples": 10000.0,
+            "binding_seed": 7.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s7": 0.2149122807017544,
+          "adapter:dotnet-a|dotnet-b|s7": 0.19387755102040816,
+          "adapter:dotnet-b|dotnet-a|s7": 0.19517543859649122,
+          "adapter:dotnet-b|dotnet-b|s7": 0.20408163265306123
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 4090.0,
+          "eligible": 8.0,
+          "changed": 8.0,
+          "realised_fraction": 0.0019559902200488996,
+          "carrying": 426.0,
+          "carrying_fraction": 0.10415647921760392
+        },
+        "dotnet-b": {
+          "examples": 3656.0,
+          "eligible": 367.0,
+          "changed": 367.0,
+          "realised_fraction": 0.10038293216630197,
+          "carrying": 369.0,
+          "carrying_fraction": 0.10092997811816193
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p9-s8-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p9-s8-n1850-plantcode1.0",
+      "partition": 9,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9708367010676918,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.021186438330647483,
+          "low": 0.00611367876234592,
+          "high": 0.03605485496164995
+        },
+        "dotnet-b": {
+          "estimate": 0.025040032678522506,
+          "low": 0.0005249215595166667,
+          "high": 0.05123858893010447
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.021186438330647483,
+            "low": 0.00611367876234592,
+            "high": 0.03605485496164995,
+            "clusters": 167.0,
+            "resamples": 10000.0,
+            "binding_seed": 8.0
+          },
+          "dotnet-b": {
+            "estimate": 0.025040032678522506,
+            "low": 0.0005249215595166667,
+            "high": 0.05123858893010447,
+            "clusters": 216.0,
+            "resamples": 10000.0,
+            "binding_seed": 8.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s8": 0.21525885558583105,
+          "adapter:dotnet-a|dotnet-b|s8": 0.195822454308094,
+          "adapter:dotnet-b|dotnet-a|s8": 0.1907356948228883,
+          "adapter:dotnet-b|dotnet-b|s8": 0.195822454308094
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 3853.0,
+          "eligible": 7.0,
+          "changed": 7.0,
+          "realised_fraction": 0.0018167661562418895,
+          "carrying": 379.0,
+          "carrying_fraction": 0.0983649104593823
+        },
+        "dotnet-b": {
+          "examples": 3893.0,
+          "eligible": 413.0,
+          "changed": 413.0,
+          "realised_fraction": 0.10608784998715644,
+          "carrying": 416.0,
+          "carrying_fraction": 0.1068584639095813
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p10-s9-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p10-s9-n1850-plantcode1.0",
+      "partition": 10,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.997729160331368,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.05469622016151565,
+          "low": 0.03688770157963417,
+          "high": 0.07358671750429557
+        },
+        "dotnet-b": {
+          "estimate": 0.02730610041544801,
+          "low": 0.009449721706520586,
+          "high": 0.04716752746800057
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.05469622016151565,
+            "low": 0.03688770157963417,
+            "high": 0.07358671750429557,
+            "clusters": 201.0,
+            "resamples": 10000.0,
+            "binding_seed": 9.0
+          },
+          "dotnet-b": {
+            "estimate": 0.02730610041544801,
+            "low": 0.009449721706520586,
+            "high": 0.04716752746800057,
+            "clusters": 182.0,
+            "resamples": 10000.0,
+            "binding_seed": 9.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s9": 0.18478260869565216,
+          "adapter:dotnet-a|dotnet-b|s9": 0.20418848167539266,
+          "adapter:dotnet-b|dotnet-a|s9": 0.16576086956521738,
+          "adapter:dotnet-b|dotnet-b|s9": 0.21204188481675393
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 3826.0,
+          "eligible": 10.0,
+          "changed": 10.0,
+          "realised_fraction": 0.0026136957658128594,
+          "carrying": 422.0,
+          "carrying_fraction": 0.11029796131730267
+        },
+        "dotnet-b": {
+          "examples": 3920.0,
+          "eligible": 372.0,
+          "changed": 372.0,
+          "realised_fraction": 0.09489795918367347,
+          "carrying": 373.0,
+          "carrying_fraction": 0.0951530612244898
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-dotnet-p11-s10-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-dotnet-p11-s10-n1850-plantcode1.0",
+      "partition": 11,
+      "metric": "logprob_per_token",
+      "passed": false,
+      "verdict": "mixed",
+      "projected_pass": 0.7685859745169599,
+      "halves": {
+        "dotnet-a": {
+          "estimate": 0.007254349069591104,
+          "low": -0.011861877295485601,
+          "high": 0.026866804197308913
+        },
+        "dotnet-b": {
+          "estimate": 0.04078254085845878,
+          "low": 0.021785360974711843,
+          "high": 0.06076117374054124
+        }
+      },
+      "evidence": {
+        "verdict": "mixed",
+        "binding": {
+          "dotnet-a": {
+            "estimate": 0.007254349069591104,
+            "low": -0.011861877295485601,
+            "high": 0.026866804197308913,
+            "clusters": 154.0,
+            "resamples": 10000.0,
+            "binding_seed": 10.0
+          },
+          "dotnet-b": {
+            "estimate": 0.04078254085845878,
+            "low": 0.021785360974711843,
+            "high": 0.06076117374054124,
+            "clusters": 229.0,
+            "resamples": 10000.0,
+            "binding_seed": 10.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "adapter_exact_match": {
+          "adapter:dotnet-a|dotnet-a|s10": 0.2088607594936709,
+          "adapter:dotnet-a|dotnet-b|s10": 0.195852534562212,
+          "adapter:dotnet-b|dotnet-a|s10": 0.17721518987341772,
+          "adapter:dotnet-b|dotnet-b|s10": 0.20506912442396313
+        }
+      },
+      "plant": {
+        "dotnet-a": {
+          "examples": 3181.0,
+          "eligible": 0.0,
+          "changed": 0.0,
+          "realised_fraction": 0.0,
+          "carrying": 229.0,
+          "carrying_fraction": 0.07198994027035524
+        },
+        "dotnet-b": {
+          "examples": 4565.0,
+          "eligible": 558.0,
+          "changed": 558.0,
+          "realised_fraction": 0.12223439211391018,
+          "carrying": 566.0,
+          "carrying_fraction": 0.123986856516977
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "generated_at": "2026-12-25T12:32:07.765753+00:00",
+    "git": {
+      "commit": "dc490a79042f68fe65cdbffe8a03cf8e60d0e06c",
+      "branch": "feat/member-pilot-results"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

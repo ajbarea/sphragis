@@ -167,3 +167,18 @@ def test_the_committed_check_5_reads_the_way_its_rule_does(name: str) -> None:
     assert report["registered_plant"] == list(registered_plant(report["org"]))
     registered = [report["convention"], report["fraction"]] == report["registered_plant"]
     assert registered is (name != "qt-code1.0") and (not registered or rule)
+
+
+def test_nets_failed_first_plant_leaves_it_with_none_registered() -> None:
+    path = _SCRIPT.parents[1] / "datasets" / "results" / "planted-check-dotnet-code1.0.json"
+    report = json.loads(path.read_text())
+    assert report["runs"] == 10
+    assert report["passed"] == sum(1 for run in report["by_run"] if run["passed"]) == 6
+    assert report["projected_pass_min"] < 0.95
+    assert report["rule_met"] is False
+    assert "fails item 4's rule" in reading.planted_summary(path)
+    # Once .NET has a registered plant this artifact is stale: rerun it, and read it above, as Qt's
+    # code plant is.
+    assert report["registered_plant"] is None
+    with pytest.raises(ValueError, match="dotnet"):
+        registered_plant("dotnet")

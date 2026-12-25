@@ -6,60 +6,138 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ---
 
+## Start here: the members' pilots, in this order
+
+Branch `feat/member-pilot-results`, worktree `.claude/worktrees/fa-pilots`; run everything from it.
+Development data only. The runs were submitted on 2026-12-22 and take days.
+
+**Where it stands (2026-12-25; research log, same date).** .NET: steps 2 and 3 done, pilot
+inconclusive. Step 4: δ's plant failed, 6 of 10. The marker's ten runs are submitted (TIGRIS 1474813
+to 1474842, pinned dc490a7, `submitted-2026-12-25.txt`). **Next, when they are whole:** run step 2
+again for .NET, which publishes the `-plant0.5` files, then step 4 with the marker, and send the
+orchestrator pass or fail before anything else on .NET.
+
+- **Pass** (`rule_met` true): `"dotnet": ("marker", 0.5)` in `cells.PLANT_BY_ORG` and its comment;
+  rerun `planted_check.py` for `code1.0` and `marker0.5`, so both record the registered plant; in
+  `test_reading.py` replace .NET's own test with `dotnet-code1.0` and `dotnet-marker0.5` in the
+  registered list, and exempt `dotnet-code1.0` beside `qt-code1.0` in that test's last line; the
+  comment on members without a plant in `test_decomposition.py`; the text calling the marker Qt's in
+  `neutral.py`, `planted.py`, `placebo_corpus.py` and `partition_run.sbatch`; registered decisions,
+  `outcome-neutral.md`, `scripts.md`, `protocol.md`; the log. Then step 5.
+- **Fail:** .NET is withdrawn as an apparatus failure, no step 5. Record it in the log, registered
+  decisions, those three docs and the table below. `REPLICATION_MEMBERS` stays as it is: a withdrawn
+  member is reported, not removed. The gate cannot take the withdrawal yet: issue #333.
+
+Apache: no run whole yet; steps 2 to 7 when they are.
+
+**0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
+and plant manifests back and prints one line. Exit 0 nothing new, 3 a failed job, 4 a run newly
+whole, 6 login needed, 7 cluster down. It never submits. Its runs are the lines of
+`submitted-*.txt` beside it: a resubmitted job's id replaces the failed one there, new jobs get a new
+file, and a new pinned commit goes into its `PINS`.
+
+**1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
+The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker>
+<first-run>`, beside the watch, submits every run from that one on, so for a single run take its three
+`make submit-pinned` lines.
+
+**2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
+empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id
+must come out as `299aa664286ac190`. Never generate a key, whatever the error message says.
+
+```bash
+ORG=dotnet
+P=~/ajsoftworks/sphragis-data-local/github/pilots
+RUNS22=$(python3 -c "import json
+a = json.load(open('datasets/results/admissible-partitions-$ORG.json'))['admissible'][:22]
+print(*(f'p{p}-s{k}' if k > 1 else f'p{p}' for k, p in enumerate(a, 1)))")
+uv run --no-sync --no-active --env-file ~/ajsoftworks/sphragis/.env python scripts/withhold_text.py \
+  --out-dir datasets/results $(find $P/results -name "*-partition-$ORG-*.json" -size +0)
+make redact
+```
+
+**3. The pilot, on the whole score.**
+
+```bash
+uv run --no-sync --no-active python scripts/partition_pilot.py --replication --org $ORG \
+  --metric logprob_per_token --admissible datasets/results/admissible-partitions-$ORG.json \
+  --out datasets/results/partition-pilot-$ORG-likelihood.json \
+  $(for r in $RUNS22; do echo datasets/results/likelihood-partition-$ORG-$r-n1850-rp1.0.json; done)
+```
+
+The four sensitivities are one more call: the same command with
+`--without NAME=datasets/results/sensitivity-ids-$ORG-dev.json` given four times, for `ai_assisted`,
+`backport_only`, `layout_only` and `found_before_checkpoint`, and `--out
+datasets/results/partition-pilot-$ORG-likelihood-sensitivities.json`.
+
+**4. Check 5, once its 10 planted runs are whole.** `planted_check.py --org $ORG --convention code
+--fraction 1.0`, with one `--run RESULT=MANIFEST` per run and `--out
+datasets/results/planted-check-$ORG-code1.0.json`. RESULT is
+`datasets/results/likelihood-partition-$ORG-<run>-n1850-plantcode1.0-rp1.0.json`; MANIFEST is
+`$P/planted-corpora/corpus-partition-$ORG-<run>-n1850-plantcode1.0/placebo.json`. If it fails, the
+end-of-line marker at 0.5 is run the same way: `submit-member.sh $ORG marker`, then
+`planted_check.py --convention marker --fraction 0.5` on the `-plant0.5` files. The plant that
+passes goes into `cells.PLANT_BY_ORG`. If neither does, the organization is withdrawn, as registered
+(`cells.PLANT_ORDER`): report that before anything else is run for it.
+
+**5. K.** Commit and push the pilot first, since a pinned job runs a pushed commit. Then submit the
+null at each K of the grid (10 12 15 20 25 30 35 40):
+
+```bash
+C=/home/ajb6289/ajsoftworks/sphragis-data/corpus-v3
+make submit-pinned JOB=partition_sensitivity CPU_ONLY=1 TIME=06:00:00 \
+  SBATCH_ARGS="--cpus-per-task=32 --export=ALL,ORG=$ORG,METRIC=logprob_per_token,RUN_TAG=rp1.0,CELLS=1,CORPUS_WINDOWS=$C,RUNS=10,NULL_ONLY=1"
+```
+
+.NET needs each a second time with `,PLANNED_FROM=refused`: its K must hold at 3,445 changes as well
+as at 2,925. Apache has 13,795 changes against the 3,103 the 6 hours were enough for, so run one with
+`,SMOKE=1` first and set `TIME` from it. The watch brings the results to `$P/results/`; copy the
+`partition-sensitivity-$ORG-*` files into `datasets/results/`, then:
+
+```bash
+S=datasets/results/partition-sensitivity-$ORG-rp1.0-logprob_per_token
+uv run --no-sync --no-active python scripts/k_coverage.py --org $ORG \
+  --pilot datasets/results/partition-pilot-$ORG-likelihood.json --grid $S-k??-null.json \
+  --out datasets/results/k-coverage-$ORG-likelihood.json   # .NET: --refused-grid $S-k??-null-refused-rate.json
+```
+
+**6. The bound.** The submission of step 5 with `RUNS=<K>` and no `NULL_ONLY` or `PLANNED_FROM`,
+`TIME=36:00:00`. For .NET that is at 2,925 changes.
+
+**7. Record it.** Research log entry with figures from the artifacts, weak results as they are; real
+GPU-hours from `sacct` for Apache's test read; the table under "Ready for 2027-02-01"; `git add` the
+results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
+
 ## In flight
 
-- **Issue #314, the test fetch joins the frozen windows (branch `feat/314-frozen-windows-join`).**
-  `corpus/frozen.py`: once a corpus holds a month of the test fetch, the earlier windows are the
-  frozen split files; late changes join no window and are counted. `relation_chains.py --test-window`
-  and `partition_pilot.py --test-chains`: the test window's own chain file, the fifth step of the
-  second OSF update. The two rules on test examples are in the code. Open: nothing writes the test window's digest or its funnel row
-  yet (`freeze` writes the earlier windows only); needed after the fetch, before the paper.
-  Verify: `uv run pytest tests/unit/corpus/test_frozen.py tests/unit/test_corpus_reads.py
-  tests/unit/test_relation_chains.py tests/unit/test_partition_pilot.py
-  tests/unit/test_admissible_partitions.py tests/unit/test_backport_lookup.py
-  tests/unit/test_foreign_pool_coverage.py`.
+- **Issue #312, the replication members' development pilots (branch `feat/member-pilot-results`).**
+  Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
+  #316, #320). On TIGRIS since 2026-12-22, pinned at cace12e: 22 pilot and 10 check-5 runs
+  each, .NET's done and Apache's running (jobs 1468451 to 1468648), copied back to
+  `sphragis-data-local/github/pilots/` by the watch. Next: "Start here", above.
+  Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/test_censoring.py
+  tests/unit/experiment/test_neutral.py`.
 
-- **Issue #314, a Gerrit organization's test read (branch `fix/314-test-read`).** Done: the loader
-  asks the seal, the fetch ends at the window's end, no corpus file with a test-window example is
-  trained on, the label audit and the funnel follow the seal (research log, 2026-12-22). Its open
-  items are the entry above. Verify:
-  `uv run pytest tests/unit/corpus/test_windowed.py tests/unit/test_rq1_pilot_guards.py
-  tests/unit/test_dataset_funnel.py tests/unit/corpus/test_cli.py`.
+- **Issue #314, a Gerrit organization's test read.** Merged (PRs #317, #322, #326): the loader asks
+  the seal, the fetch ends at the window's end, the earlier windows are the frozen split files
+  (`corpus/frozen.py`), the test window has its own chain file (`relation_chains.py --test-window`,
+  `partition_pilot.py --test-chains`), and `power_at_size.py` draws the simulation's chains. Open:
+  nothing writes the test window's digest or its funnel row (`freeze` writes the earlier windows
+  only); needed after the fetch, before the paper. Verify: `uv run pytest
+  tests/unit/corpus/test_frozen.py tests/unit/test_corpus_reads.py
+  tests/unit/test_relation_chains.py tests/unit/test_power_at_size.py`.
 
-- **Issue #312, the replication members before the fetch (branch `feat/member-pilots`).** Seals,
-  the exact near-duplicate filter, the GitHub reading of the capture model. Apache's
-  projection is written, and .NET's under the rule of 2026-12-22. Next: on TIGRIS copy the two corpora to
-  `sphragis-data/corpus-v3/{apache,dotnet}`, then `submit-member.sh <org> pilot` and `planted`,
-  then `partition_pilot.py --metric logprob_per_token --replication`, the simulations
-  (`partition_sensitivity`, `METRIC=logprob_per_token RUN_TAG=rp1.0 CELLS=1`) and `k_coverage.py`.
-  .NET also needs the null grid at its refused size (`PLANNED_FROM=refused RUNS=<K> NULL_ONLY=1`),
-  given to `k_coverage.py --refused-grid`.
-  Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/corpus/test_split.py
-  tests/unit/test_censoring.py tests/unit/experiment/test_neutral.py`.
+- **Issue #313, the registered H1 sensitivities for Apache and .NET.** Merged (PRs #318, #325): the
+  readers, both checkpoint lookups, the GitHub backport rule and both development listings
+  (`sensitivity-ids-{apache,dotnet}-dev.json`). Read beside .NET's development pilot; Apache's next;
+  after the fetch, the same readers on the test window. The layout rule does not read C#: in the paper
+  .NET's reading without layout-only revisions is marked not informative for C#, never as a check
+  passed (research log, 2026-12-22). Verify: `uv run pytest tests/unit/test_sensitivity_ids.py
+  tests/unit/test_github_release_lines.py tests/unit/corpus/test_backports.py`.
 
-- **Five steps added after registration.** .NET's planned test size, backports on GitHub,
-  deduplicating test examples and reused Change-Ids, decided 2026-12-22 (PR #319); relation chains for
-  test changes, proposed 2026-12-22 and decided with the OSF update (branch
-  `feat/314-frozen-windows-join`): registered decisions, "Added after registration", and the research
-  log. All five are in the code (PRs #320, #322 and branch `feat/github-backports`), and filed as
-  the second OSF update, accepted 2026-12-24. Verify: `uv run pytest
-  tests/unit/test_docs_site.py tests/unit/test_log_tables.py`.
-
-- **Issue #313, the registered H1 sensitivities for Apache and .NET (branch
-  `feat/github-backports`).** Done: the AI-trailer reading (`github_merges.py`), both checkpoint
-  lookups on development, the GitHub backport rule with its fixed repository list
-  (`github_release_lines.py`, `backports.github_backport`), and both development listings
-  (`sensitivity-ids-{apache,dotnet}-dev.json`). Next: read them beside the development pilots; after
-  the fetch, the same readers on the test window. The layout rule does not read C#: in
-  the paper .NET's reading without layout-only revisions is marked not informative for C#, never as a
-  check passed (research log, 2026-12-22). Verify: `uv run pytest tests/unit/test_github_release_lines.py
-  tests/unit/test_github_merges.py tests/unit/test_sensitivity_ids.py
-  tests/unit/corpus/test_backports.py tests/unit/corpus/test_lookup.py`.
-
-- **Issue #302, readers and the git route follow the seal: done, PR #315 merged (795a88b).**
-  `corpus/windowed.py` decides what a reader sees; `EVAL_WINDOW=test` runs the partition chain on the
-  test window, tagged `-test`; `fetch --via git` refuses the window's months. What a Gerrit test read
-  still needs is issue #314.
+- **Five steps added after registration.** All in the code (PRs #320, #322, #325); registered
+  decisions, "Added after registration". Filed as the second OSF update and accepted 2026-12-24
+  (PRs #330, #331); the five seals record that date and open on 2027-02-01.
 
 - **Issue #277, check 5 and δ from one plant (papers S1): done, PR #281 merged (bc68789).** δ's
   plant (quote style on Python/PHP/JS, control-keyword spacing on C++/Java/C#, f = 1.0) is check 5
@@ -203,13 +281,13 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
    | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal |
    | Second OSF update: the five steps added after registration | ✅ filed and accepted 2026-12-24; its date is in the five committed `seal.json` files and is the earliest one taken (`split.SEAL_OPENERS`), so they open on 2027-02-01. Copied 2026-12-24 beside the corpora of Apache and .NET here, and beside all five in `corpus-v3` on TIGRIS; each has the committed file's SHA-256 |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
-   | Dedup fast enough for 25 months of Apache | ✅ on this branch, same output on all five corpora |
+   | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
    | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); 📋 the simulations at both sizes, after its pilot |
-   | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
-   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 🔄 pilots queued on TIGRIS 2026-12-22, jobs 1468451 to 1468588, pinned at cace12e; results copied to `sphragis-data-local/github/pilots/` |
-   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |
-   | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; 📋 the readings beside the pilots. `partition_pilot.py` refuses a test read without all four |
+   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, two passes a run, so about 660 GPU-hours at K = 10, half of it a second pass that repeats the first (issue #332; research log, 2026-12-25) |
+   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | .NET: ✅ pilot, inconclusive; 📋 K and simulation wait for its check 5. Apache: 🔄 pilot running on TIGRIS |
+   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | .NET: ❌ δ's plant failed, 6 of 10; 🔄 the marker, jobs 1474813 to 1474842; withdrawn if it fails too. Apache: 🔄 δ's plant running |
+   | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots: .NET ✅, Apache 📋. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |
