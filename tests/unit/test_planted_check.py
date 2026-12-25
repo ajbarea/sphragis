@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from sphragis.experiment import neutral
+
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
     "planted_check", ROOT / "scripts" / "planted_check.py"
@@ -141,7 +143,7 @@ def test_a_run_projected_exactly_at_the_floor_registers(
 ) -> None:
     runs = [_run(tmp_path, f"r{i}.json", "pass", 0.05, partition=10 + i) for i in range(10)]
     floor = planted_check.projected_pass(json.loads(runs[0].read_text())["verdict"]["binding"])
-    monkeypatch.setattr(planted_check, "PROJECTED_FLOOR", floor)
+    monkeypatch.setattr(neutral, "PROJECTED_FLOOR", floor)
     assert _main(monkeypatch, tmp_path, runs)["rule_met"]
 
 

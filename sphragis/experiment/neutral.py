@@ -28,7 +28,8 @@ from statistics import fmean
 from typing import Any
 
 from sphragis.corpus.dedup import pair_text, shingles
-from sphragis.experiment.cells import registered_plant
+from sphragis.experiment import cells
+from sphragis.experiment.cells import PLANT_ORDER, REGISTERED_METRIC, registered_plant
 from sphragis.experiment.runner import to_clusters
 from sphragis.measure.stats import cluster_bootstrap, supports_direction
 
@@ -43,6 +44,14 @@ LEAKAGE_MAX_RATE = 0.02
 # 2026-11-16 and Qt's still (research log,
 # 2026-10-01): at a quarter it passed 2 of 10 OpenStack dev runs, at a half 10 of 10
 # (`rq1-partition-openstack-*-plant0.5.json`).
+#: The rule a plant is registered under for an organization (research log, 2026-11-16, item 4): this
+#: many runs, each of a different partition and read on s, every one passing and every one
+#: projected to pass at the floor or above.
+REGISTERED_RUNS = 10
+PROJECTED_FLOOR = 0.95
+#: How `planted_convention` opens the one reason that is the apparatus failing. Its other reasons
+#: say the file is not the organization's check 5 run at all.
+DEGENERATE_ADAPTERS = "degenerate adapter arms"
 
 
 @dataclass(frozen=True)
@@ -274,10 +283,105 @@ def planted_convention(
         arms = non_degeneracy(adapters)
         evidence["adapter_exact_match"] = arms.evidence["exact_match"]
         if not adapters or not arms.passed:
-            evidence["reason"] = f"degenerate adapter arms {arms.evidence['degenerate'] or 'none'}"
+            evidence["reason"] = f"{DEGENERATE_ADAPTERS} {arms.evidence['degenerate'] or 'none'}"
     if "reason" in evidence:
         return Check("planted_convention", False, evidence)
     return Check("planted_convention", run["verdict"]["verdict"] == "pass", evidence)
+
+
+def not_check_5(evidence: Mapping[str, Any]) -> str | None:
+    """Why `planted_convention` found a run not to be the organization's check 5 run (another
+    organization, plant, training size or window), or None when it read one. A wrong file fails
+    the check without the apparatus having failed, so it withdraws nothing."""
+    reason = evidence.get("reason")
+    if reason is None or str(reason).startswith(DEGENERATE_ADAPTERS):
+        return None
+    return str(reason)
+
+
+def plant_runs_whole(runs: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether these are the runs item 4 reads a plant on: `REGISTERED_RUNS` of them, each of a
+    different partition, each read on s."""
+    partitions = [run["partition"] for run in runs]
+    return (
+        len(runs) == REGISTERED_RUNS
+        and None not in partitions
+        and len(set(partitions)) == len(runs)
+        and all(run["metric"] == REGISTERED_METRIC for run in runs)
+    )
+
+
+def plant_rule_met(runs: Sequence[Mapping[str, Any]]) -> bool:
+    """Item 4's rule over one plant's runs (`planted_check.py`'s `by_run`)."""
+    return plant_runs_whole(runs) and all(
+        run["passed"] and run["projected_pass"] >= PROJECTED_FLOOR for run in runs
+    )
+
+
+def _failed_plant(reading: Mapping[str, Any], *, org: str) -> frozenset[int]:
+    """The partitions of a `planted_check.py` artifact that shows a plant failing item 4's rule on
+    `org`; refused when it is not `org`'s, when any run in it is not a check 5 run or records no
+    result, when its runs are not the rule's, or when the plant meets the rule."""
+    plant = f"the plant {reading.get('convention')!r} at {reading.get('fraction')!r}"
+    if reading.get("kind") != "planted_check" or reading.get("org") != org:
+        raise ValueError(f"{org}: {plant} is not read by its own planted_check.py artifact")
+    runs = reading.get("by_run")
+    if not (isinstance(runs, list) and all(isinstance(run, Mapping) for run in runs)):
+        raise ValueError(f"{org}: {plant} records no runs")
+    for run in runs:
+        reason = not_check_5(run.get("evidence") or {})
+        if reason is not None:
+            raise ValueError(f"{org}: {run.get('file')} is not a run of {plant}: {reason}")
+        projected = run.get("projected_pass")
+        if not (
+            isinstance(run.get("passed"), bool)
+            and isinstance(projected, (int, float))
+            and 0 <= projected <= 1
+        ):
+            raise ValueError(f"{org}: {run.get('file')} records no result for {plant}")
+    if not plant_runs_whole(runs):
+        raise ValueError(
+            f"{org}: {plant} is not read on {REGISTERED_RUNS} runs of different partitions on "
+            f"{REGISTERED_METRIC}, so the rule has not been applied to it"
+        )
+    met = plant_rule_met(runs)
+    if reading.get("rule_met") is not met:
+        raise ValueError(
+            f"{org}: {plant} records rule_met {reading.get('rule_met')!r}, reads {met}"
+        )
+    if met:
+        raise ValueError(f"{org}: {plant} meets the rule, so it is its check 5, not a failure")
+    return frozenset(run["partition"] for run in runs)
+
+
+def _require_check_5_failed(checks: Sequence[Mapping[str, Any]], *, org: str) -> None:
+    """Refuse failed check 5 records that do not withdraw `org`. An organization with a registered
+    plant is withdrawn by that plant's failure alone; one with none only when every plant of
+    `cells.PLANT_ORDER` failed item 4's rule on the same partitions (research log, 2026-11-17)."""
+    plants = []
+    for check in checks:
+        evidence = check.get("evidence")
+        if not isinstance(evidence, Mapping) or "convention" not in evidence:
+            raise ValueError(f"{org}: its failed check 5 names no plant")
+        reason = not_check_5(evidence)
+        if reason is not None:
+            raise ValueError(f"{org}: its check 5 read another run, so it did not fail: {reason}")
+        plants.append((evidence["convention"], evidence.get("fraction")))
+    registered = cells.PLANT_BY_ORG.get(org)
+    if registered is not None:
+        if plants != [registered]:
+            raise ValueError(
+                f"{org}: check 5 failed on {plants}, its registered plant {registered}"
+            )
+        return
+    if len(plants) != len(PLANT_ORDER) or set(plants) != set(PLANT_ORDER):
+        raise ValueError(
+            f"{org}: check 5 failed on {plants}; an organization with no registered plant is "
+            f"withdrawn only when every plant of {PLANT_ORDER} failed"
+        )
+    read_on = {_failed_plant(check["evidence"], org=org) for check in checks}
+    if len(read_on) != 1:
+        raise ValueError(f"{org}: its plants were read on different partitions")
 
 
 #: The checks whose failure withdraws an organization, by the name each `Check` carries before its
@@ -319,12 +423,15 @@ def withdrawing_failures(battery: Any, *, org: str) -> list[str]:
     foreign arm's (`foreign_check`), each labelled with `org`'s halves, or `org` itself, where it
     is labelled (`labelled_halves`).
 
-    Refused when `battery` records no checks, a check's `passed` is not a bool, a labelled check
-    names another organization's halves, or the battery says it held while a check failed.
+    Refused when `battery` records no checks, a check's `passed` is not a bool, the battery or a
+    labelled check names another organization, the battery says it held while a check failed, or a
+    failed check 5 does not withdraw `org` (`_require_check_5_failed`).
     """
     checks = battery.get("checks") if isinstance(battery, Mapping) else None
     if not isinstance(checks, list) or not checks:
         raise ValueError(f"not a recorded battery: {battery!r}")
+    if battery.get("org", org) != org:
+        raise ValueError(f"{org}: the battery is another organization's, {battery['org']!r}")
     failed = []
     for c in checks:
         if not (isinstance(c, Mapping) and isinstance(c.get("passed"), bool)):
@@ -338,6 +445,9 @@ def withdrawing_failures(battery: Any, *, org: str) -> list[str]:
             failed.append((kind, name))
     if failed and battery.get("apparatus_holds") is True:
         raise ValueError(f"{org}: the battery says it held, and {[n for _, n in failed]} failed")
+    check_5 = [c for c in checks if check_kind(c) == "planted_convention" and not c["passed"]]
+    if check_5:
+        _require_check_5_failed(check_5, org=org)
     return sorted(
         name for kind, name in failed if kind in WITHDRAWING_CHECKS and not foreign_check(name)
     )

@@ -1801,6 +1801,52 @@ def test_a_test_read_whose_crossed_check_2_fails_writes_the_withdrawal_and_stops
     assert withdrawing_failures(battery, org="apache") == ["positive_control_crossed:apache"]
 
 
+def _planted_file(argv: list[str]) -> Path:
+    return Path(argv[argv.index("--planted") + 1])
+
+
+def _edit_planted(argv: list[str], **changes: object) -> None:
+    run = json.loads(_planted_file(argv).read_text())
+    _planted_file(argv).write_text(json.dumps({**run, **changes}))
+
+
+_MIXED = {"verdict": "mixed", "binding": True}
+
+
+def test_a_test_read_whose_check_5_fails_writes_the_withdrawal_and_stops(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    from sphragis.experiment.neutral import withdrawing_failures
+
+    argv = _replication_argv(tmp_path, "test")
+    _edit_planted(argv, verdict=_MIXED)
+    with pytest.raises(SystemExit, match="planted_convention failed"):
+        _main(monkeypatch, argv)
+    battery = json.loads((tmp_path / "pilot.json").read_text())
+    assert battery["org"] == "apache"
+    assert withdrawing_failures(battery, org="apache") == ["planted_convention"]
+
+
+def test_a_wrong_planted_file_withdraws_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _replication_argv(tmp_path, "test")
+    _edit_planted(argv, train_size=TRAIN_SIZE + 1)
+    with pytest.raises(SystemExit, match="is not apache's check 5 run"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+def test_a_development_read_whose_check_5_fails_stops_and_withdraws_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = [*_replication_argv(tmp_path, "dev"), *_planted(tmp_path, "apache")]
+    _edit_planted(argv, verdict=_MIXED)
+    with pytest.raises(SystemExit, match="check 5 failed"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
 def test_an_h2_read_on_the_registered_score_carries_its_joint_reading_and_no_s_prime_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

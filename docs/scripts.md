@@ -46,7 +46,9 @@ OpenStack and Wikimedia, `PLANT=0.5` with the end-of-line marker on Qt), chained
 `decoder_check.sbatch` and `likelihood_score.sbatch`; `partition_pilot.py --planted` reads it.
 `planted_check.py` reads an organization's ten such runs under the rule that registers a plant
 (research log, 2026-11-16, item 4) and writes `planted-check-<org>-<plant>.json`; `--convention`
-and `--fraction` read a candidate plant.
+and `--fraction` read a candidate plant. When every plant of `cells.PLANT_ORDER` fails on an
+organization, `planted_withdrawal.py` turns those artifacts into the record that withdraws it,
+`planted-withdrawal-<org>.json`.
 
 A test-window run is the same chain with `EVAL_WINDOW=test` on each job, its results and corpus tagged
 `-test`; `rq1_pilot.py` refuses it until the organization's seal opens. A test-window read takes its K, bounds and planted run from these artifacts, as

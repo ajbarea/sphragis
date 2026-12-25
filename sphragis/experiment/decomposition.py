@@ -1215,7 +1215,9 @@ def _withdrawals(
     """Each withdrawn organization with the outcome-neutral checks it failed, read from the
     battery recorded for it (`neutral.withdrawing_failures`): refused unless every one is one of
     `among` (the admitted organizations when None) whose battery failed a check that withdraws,
-    2 to 6. Chromium's pool is withdrawn from H2 by `H2_WITHDRAWN`, not here."""
+    2 to 6; a failed check 5 only as registered, on the organization's own plant or, with none
+    registered, on every plant of `cells.PLANT_ORDER`. Chromium's pool is withdrawn from H2 by
+    `H2_WITHDRAWN`, not here."""
     from sphragis.experiment.neutral import withdrawing_failures
 
     if withdrawn is None:
@@ -1349,7 +1351,8 @@ def replication_gate(
     `lora_rank` `RERUN_RANK` reads the rerun at 256, supplementary (`rank_reading`).
 
     `withdrawn` maps each member that failed an outcome-neutral check to its recorded battery (a
-    failed crossed check 2 is written by `partition_pilot.py`), reported as the deviation; the
+    failed crossed check 2 is written by `partition_pilot.py`, a check 5 failed on every plant by
+    `planted_withdrawal.py`), reported as the deviation; the
     family is read over the rest, as `confirmatory_gate` reads the admitted organizations.
 
     The members are `REPLICATION_MEMBERS`, never an argument, so none joins after Stage 1; the

@@ -63,6 +63,7 @@ from sphragis.experiment.likelihood import COMPONENT_METRICS
 from sphragis.experiment.neutral import (
     apparatus_holds,
     battery_holds,
+    not_check_5,
     planted_convention,
     recorded_battery,
 )
@@ -494,8 +495,13 @@ def main() -> None:
             check = planted_convention(planted_run, org=args.org, train_size=train_size)
         except ValueError as error:
             raise SystemExit(str(error)) from error
+        wrong_file = not_check_5(check.evidence)
+        if wrong_file is not None:
+            raise SystemExit(f"{args.planted} is not {args.org}'s check 5 run: {wrong_file}")
         planted = {"file": str(args.planted), "passed": check.passed, **check.evidence}
         if not apparatus_holds([check]):
+            if window == "test":
+                withdraw(args.out, args.org, check)
             raise SystemExit(
                 f"{args.planted}: check 5 failed ({check.evidence}); the organization is "
                 "withdrawn and its cells are not read"

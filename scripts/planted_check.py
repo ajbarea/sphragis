@@ -5,11 +5,13 @@ the pass probability projected from its two halves' estimates and interval half-
 per half, the half-width over 1.96 as its standard error, the product over halves (research log,
 2026-09-30, the rule check 5's plant was first registered under). The plant is registered for the
 organization only on `REGISTERED_RUNS` runs of different partitions, each read on s, every one
-passing and every one projected at `PROJECTED_FLOOR` or above (research log, 2026-11-16, item 4;
+passing and every one projected at `PROJECTED_FLOOR` or above (`neutral.plant_rule_met`, item 4
+of the research log, 2026-11-16;
 which partitions the runs are, the organization's first ten admissible, is the submission's).
 Each run's corpus manifest gives the share of each half the plant changed and the share carrying
 its convention. The plant read is the organization's registered one (`cells.registered_plant`)
-unless `--convention` and `--fraction` name a candidate, as the 2026-11-16 runs were read.
+unless `--convention` and `--fraction` name a candidate, as the 2026-11-16 runs were read. When
+every candidate fails, `planted_withdrawal.py` writes the record that withdraws the organization.
 
     uv run --no-sync --no-active python scripts/planted_check.py --org qt \
         --convention code --fraction 1.0 \
@@ -27,12 +29,14 @@ from pathlib import Path
 from typing import Any
 
 from sphragis.experiment.cells import PLANT_BY_ORG, REGISTERED_METRIC, registered_plant
-from sphragis.experiment.neutral import planted_convention
+from sphragis.experiment.neutral import (
+    PROJECTED_FLOOR,
+    REGISTERED_RUNS,
+    plant_rule_met,
+    planted_convention,
+)
 from sphragis.provenance import provenance_header
 
-#: The registered rule's floor on each run's projected pass probability, and its count of runs.
-PROJECTED_FLOOR = 0.95
-REGISTERED_RUNS = 10
 #: The training size every check 5 run is read at, the admissible list's size floor.
 TRAIN_SIZE = 1850
 _Z = 1.959963984540054
@@ -128,17 +132,8 @@ def main() -> None:
         runs.append(read_run(Path(run), Path(manifest) if manifest else None, args.org, plant))
     passed = sum(r["passed"] for r in runs)
     projected = [r["projected_pass"] for r in runs]
-    # Item 4: ten runs of different partitions, read on s, all passing, each projected at the floor.
-    partitions = [r["partition"] for r in runs]
-    distinct = None not in partitions and len(set(partitions)) == len(runs)
     on_s = all(r["metric"] == REGISTERED_METRIC for r in runs)
-    rule_met = (
-        len(runs) == REGISTERED_RUNS
-        and distinct
-        and on_s
-        and passed == len(runs)
-        and min(projected) >= PROJECTED_FLOOR
-    )
+    rule_met = plant_rule_met(runs)
     out = {
         "kind": "planted_check",
         "org": args.org,
