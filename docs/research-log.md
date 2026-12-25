@@ -12212,8 +12212,8 @@ that has this one. No test data has been requested or read.
 
 ### .NET fails check 5 on δ's plant, and its development pilot is inconclusive (2026-12-25)
 
-Issue #312. .NET's 22 pilot runs and ten check 5 runs ran at cace12e (TIGRIS 1468451 to 1468618,
-none failed). Development data only.
+Issue #312. .NET's 22 pilot runs and ten check 5 runs ran at cace12e (TIGRIS 1468451 to 1468521
+and 1468589 to 1468618, none failed). Development data only.
 
 **Check 5, δ's plant: 6 of 10 pass, so the rule is not met** (`planted-check-dotnet-code1.0.json`).
 All ten must pass on s on both halves, each projected at 0.95 or above; the lowest projection is
@@ -12257,7 +12257,8 @@ on Qt, only that s sees an easy, artificial convention, not one like δ's.
 
 **The pilot: inconclusive** (`partition-pilot-dotnet-likelihood.json`). Over 22 partitions, 750
 examples and 383 changes, H1's contrast on s is +0.0066, 97.5% interval [-0.0001, +0.0138]. The
-interval includes zero, and its upper end is below δ on s, 0.0161. The change-averaged estimate is
+interval includes zero, and its upper end is below δ on s, 0.0161. It does not read bounded: that
+needs the cell's own simulation, which does not exist yet. The change-averaged estimate is
 +0.0051 [-0.0031, +0.0135]. The per-run spread is 0.0056, its 90% upper bound 0.0070. The K the
 spread formula gives is its floor, 10; the K .NET would use comes from the coverage rule, not run yet.
 
@@ -12271,7 +12272,8 @@ The registered sensitivities, beside it and binding no verdict
 | layout-only revisions | 0 | +0.0066 | [-0.0001, +0.0138] |
 | examples found before the checkpoint | 42 | +0.0065 | [-0.0006, +0.0137] |
 
-Without AI-assisted examples the interval excludes zero, still wholly below δ. That is one of four
+Seven examples could not be searched for an AI trailer and stay in. Without AI-assisted examples the
+interval excludes zero, still wholly below δ. That is one of four
 readings beside an inconclusive one, on development data, and is not taken as support. The layout
 row removes nothing because its rule does not read C# (entry of 2026-12-22), so it is not a check
 .NET passed.
@@ -12283,6 +12285,12 @@ projected changes, about 28,700 examples, one decoding pass takes about 33 hours
 takes two passes and about 40 minutes of training and set-up, so about 66 GPU-hours, or 660 at K = 10,
 the smallest K the design allows. The likelihood scoring is not in this; no Apache job of it has
 finished. This replaces the 29 to 51 hours a pass of 2026-12-22.
+
+The second pass need not cost anything. It rescores at a repetition penalty of 1.0, which the first
+pass has also used since plain greedy decoding became the default, and it repeats it exactly: 72,000 of
+72,000 predictions over .NET's 32 pairs of runs, and 138,723 of 138,723 over Apache's 13. So about half
+of that cost buys nothing. The scoring step reads the second pass's file, so dropping it takes a code
+change (issue #332).
 
 **Corrected.** The entry "Check 5 on δ's plant" (2026-11-17) calls its "changed" column a share of
 the half's training examples. It is a share of all the half's examples, every window included (Qt's

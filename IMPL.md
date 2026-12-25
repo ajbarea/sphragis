@@ -15,7 +15,9 @@ Development data only. The runs were submitted on 2026-12-22 and take days.
 inconclusive. Step 4: δ's plant failed, 6 of 10. The marker's ten runs are submitted (TIGRIS 1474813 to
 1474842, pinned dc490a7, `submitted-2026-12-25.txt`). **Next: when they are whole, read them, and send
 the orchestrator pass or fail before anything else on .NET.** Pass: `("marker", 0.5)` for `dotnet` in
-`cells.PLANT_BY_ORG`, registered decisions, then step 5. Fail: .NET is withdrawn, no step 5.
+`cells.PLANT_BY_ORG`; rerun `planted_check.py` for `code1.0` and `marker0.5` so both record it, and
+move .NET's case in `test_reading.py` to the registered list; registered decisions; then step 5.
+Fail: .NET is withdrawn, no step 5.
 Apache: no run whole yet; steps 2 to 7 when they are.
 
 **0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
@@ -25,11 +27,11 @@ whole, 6 login needed, 7 cluster down. It never submits. Its runs are the lines 
 file, and a new pinned commit goes into its `PINS`.
 
 **1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
-The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted> <first-run>`
-submits every run from that one on, so for a single run take its three `make submit-pinned` lines.
+The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker> <first-run>`,
+beside the watch, submits every run from that one on, so for a single run take its three `make submit-pinned` lines.
 
-**2. Publish an organization's runs once its 22 pilot runs are whole** (.NET first). The key is in the
-main checkout's `.env`, and its id must come out as `299aa664286ac190`. Never generate a key, whatever
+**2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
+empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id must come out as `299aa664286ac190`. Never generate a key, whatever
 the error message says.
 
 ```bash
@@ -39,7 +41,7 @@ RUNS22=$(python3 -c "import json
 a = json.load(open('datasets/results/admissible-partitions-$ORG.json'))['admissible'][:22]
 print(*(f'p{p}-s{k}' if k > 1 else f'p{p}' for k, p in enumerate(a, 1)))")
 uv run --no-sync --no-active --env-file ~/ajsoftworks/sphragis/.env python scripts/withhold_text.py \
-  --out-dir datasets/results $P/results/*-partition-$ORG-*.json
+  --out-dir datasets/results $(find $P/results -name "*-partition-$ORG-*.json" -size +0)
 make redact
 ```
 
@@ -99,8 +101,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 - **Issue #312, the replication members' development pilots (branch `feat/member-pilot-results`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
-  #316, #320). Running on TIGRIS since 2026-12-22, pinned at cace12e: 22 pilot and 10 check-5 runs
-  each for Apache and .NET (jobs 1468451 to 1468648), copied back to
+  #316, #320). On TIGRIS since 2026-12-22, pinned at cace12e: 22 pilot and 10 check-5 runs
+  each, .NET's done and Apache's running (jobs 1468451 to 1468648), copied back to
   `sphragis-data-local/github/pilots/` by the watch. Next: "Start here", above.
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/test_censoring.py
   tests/unit/experiment/test_neutral.py`.
@@ -116,7 +118,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 - **Issue #313, the registered H1 sensitivities for Apache and .NET.** Merged (PRs #318, #325): the
   readers, both checkpoint lookups, the GitHub backport rule and both development listings
-  (`sensitivity-ids-{apache,dotnet}-dev.json`). Next: read them beside the development pilots; after
+  (`sensitivity-ids-{apache,dotnet}-dev.json`). Read beside .NET's
+  development pilot; Apache's next; after
   the fetch, the same readers on the test window. The layout rule does not read C#: in the paper
   .NET's reading without layout-only revisions is marked not informative for C#, never as a check
   passed (research log, 2026-12-22). Verify: `uv run pytest tests/unit/test_sensitivity_ids.py
@@ -271,7 +274,7 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
    | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); 📋 the simulations at both sizes, after its pilot |
-   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, two passes a run, so at least 660 GPU-hours at K = 10 (research log, 2026-12-25) |
+   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, two passes a run, so about 660 GPU-hours at K = 10, half of it a second pass that repeats the first (issue #332; research log, 2026-12-25) |
    | Apache, .NET: pilot (22 runs each), K, one-cell simulation | .NET: ✅ pilot, inconclusive; 📋 K and simulation wait for its check 5. Apache: 🔄 pilot running on TIGRIS |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | .NET: ❌ δ's plant failed, 6 of 10; 🔄 the marker, jobs 1474813 to 1474842; withdrawn if it fails too. Apache: 🔄 δ's plant running |
    | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots: .NET ✅, Apache 📋. `partition_pilot.py` refuses a test read without all four |
