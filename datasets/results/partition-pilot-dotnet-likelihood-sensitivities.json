@@ -1,0 +1,372 @@
+{
+  "hypothesis": "H1",
+  "foreign_source": null,
+  "exploratory": false,
+  "run_files": [
+    "datasets/results/likelihood-partition-dotnet-p1-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p2-s2-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p3-s3-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p4-s4-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p6-s5-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p7-s6-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p8-s7-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p9-s8-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p10-s9-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p11-s10-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p12-s11-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p14-s12-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p15-s13-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p16-s14-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p17-s15-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p18-s16-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p19-s17-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p20-s18-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p21-s19-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p22-s20-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p23-s21-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-dotnet-p24-s22-n1850-rp1.0.json"
+  ],
+  "metric": "logprob_per_token",
+  "sesoi": 0.016142401360357633,
+  "decoder": {
+    "inference_dtype": [
+      "float32"
+    ],
+    "max_new_tokens": 256,
+    "repetition_penalty": [
+      1.0
+    ]
+  },
+  "lora_rank": 32,
+  "admissible": "datasets/results/admissible-partitions-dotnet.json",
+  "k_source": "all runs",
+  "k_from": null,
+  "levels": [
+    0.975
+  ],
+  "window": "development",
+  "sensitivity": null,
+  "planted_convention": null,
+  "outcome_neutral_runs": [
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p1-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p2-s2-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p3-s3-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p4-s4-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p6-s5-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p7-s6-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p8-s7-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p9-s8-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p10-s9-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p11-s10-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p12-s11-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p14-s12-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p15-s13-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p16-s14-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p17-s15-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p18-s16-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p19-s17-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p20-s18-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p21-s19-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p22-s20-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p23-s21-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-dotnet-p24-s22-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    }
+  ],
+  "org": "dotnet",
+  "bootstrap_seed": 7,
+  "estimate": 0.0066389058776526125,
+  "per_run": [
+    0.012075446482424979,
+    0.007453730283797588,
+    -0.00015986814949303652,
+    0.007175406027254305,
+    0.008801218348281237,
+    0.015889993538179492,
+    0.0003601363820646686,
+    -0.0021236022205914362,
+    0.011297587756274652,
+    -0.0018768769256962692,
+    0.005395930692901674,
+    0.004444542205597812,
+    0.0023362345550029806,
+    0.003095400466628928,
+    0.0034185767868783468,
+    0.017208522477000054,
+    0.01092255299265632,
+    0.00790819679745075,
+    0.015179289952554631,
+    0.008708292335715628,
+    0.0031582600037138864,
+    0.005386958519760621
+  ],
+  "runs": 22,
+  "changes": 383,
+  "reproducibility": {
+    "runs": 22,
+    "variance_of_mean": 1.4021561142036184e-06,
+    "critical_value": 3.391642782621208e-05,
+    "holds": true
+  },
+  "runs_computed": 22,
+  "runs_left_out": [],
+  "intervals": {
+    "0.975": {
+      "low": -5.664787681871112e-05,
+      "high": 0.013772651337958313
+    }
+  },
+  "verdicts": {
+    "0.975": "inconclusive"
+  },
+  "four_way": {
+    "0.975": "inconclusive"
+  },
+  "below": {
+    "0.975": false
+  },
+  "calibrated": false,
+  "within_sesoi": {
+    "0.975": true
+  },
+  "meaningful": {
+    "0.975": false
+  },
+  "p_one_sided": 0.0132,
+  "p_bounded": 0.0012,
+  "bootstrap_se": 0.003075765569313178,
+  "resamples": 10000,
+  "bounds": {
+    "0.975": null
+  },
+  "examples": 750,
+  "dropped": 0,
+  "cell_examples": 750,
+  "change_averaged": {
+    "estimate": 0.005090795925195857,
+    "intervals": {
+      "0.975": {
+        "low": -0.0030579511780954864,
+        "high": 0.013446541847628897
+      }
+    },
+    "p_one_sided": 0.0785
+  },
+  "sizing": {
+    "pilot_runs": 22,
+    "sd": 0.0055540466789971805,
+    "sd_upper": 0.0069949042484819075,
+    "confidence": 0.9,
+    "formula": 1.442624963222573,
+    "runs": 10,
+    "clamped": "min"
+  },
+  "without": {
+    "ai_assisted": {
+      "file": "datasets/results/sensitivity-ids-dotnet-dev.json",
+      "listed": 37,
+      "unsearched": 7,
+      "removed": 37,
+      "estimate": 0.008230031488373769,
+      "examples": 713,
+      "intervals": {
+        "0.975": {
+          "low": 0.0014862015216010548,
+          "high": 0.015449932086903234
+        }
+      },
+      "within_sesoi": {
+        "0.975": true
+      },
+      "meaningful": {
+        "0.975": false
+      },
+      "p_one_sided": 0.0029,
+      "p_bounded": 0.0079,
+      "bootstrap_se": 0.0031007867672727275
+    },
+    "backport_only": {
+      "file": "datasets/results/sensitivity-ids-dotnet-dev.json",
+      "listed": 9,
+      "unsearched": 0,
+      "removed": 9,
+      "estimate": 0.006414307766180827,
+      "examples": 741,
+      "intervals": {
+        "0.975": {
+          "low": -0.0005261028845626498,
+          "high": 0.013515539131926508
+        }
+      },
+      "within_sesoi": {
+        "0.975": true
+      },
+      "meaningful": {
+        "0.975": false
+      },
+      "p_one_sided": 0.0199,
+      "p_bounded": 0.0013,
+      "bootstrap_se": 0.003120189535990471
+    },
+    "layout_only": {
+      "file": "datasets/results/sensitivity-ids-dotnet-dev.json",
+      "listed": 0,
+      "removed": 0,
+      "estimate": 0.0066389058776526125,
+      "examples": 750,
+      "intervals": {
+        "0.975": {
+          "low": -5.664787681871112e-05,
+          "high": 0.013772651337958313
+        }
+      },
+      "within_sesoi": {
+        "0.975": true
+      },
+      "meaningful": {
+        "0.975": false
+      },
+      "p_one_sided": 0.0132,
+      "p_bounded": 0.0012,
+      "bootstrap_se": 0.003075765569313178
+    },
+    "found_before_checkpoint": {
+      "file": "datasets/results/sensitivity-ids-dotnet-dev.json",
+      "listed": 42,
+      "removed": 42,
+      "estimate": 0.006457027837180903,
+      "examples": 708,
+      "intervals": {
+        "0.975": {
+          "low": -0.0006124796474608541,
+          "high": 0.013712862712824653
+        }
+      },
+      "within_sesoi": {
+        "0.975": true
+      },
+      "meaningful": {
+        "0.975": false
+      },
+      "p_one_sided": 0.0191,
+      "p_bounded": 0.0024,
+      "bootstrap_se": 0.0031811028032558576
+    }
+  },
+  "lexer_sure": null,
+  "cluster_unit": {
+    "unit": "change"
+  },
+  "positive_control": {
+    "name": "positive_control_crossed:dotnet",
+    "passed": true,
+    "evidence": {
+      "estimate": 0.39928757681655197,
+      "low": 0.3645536908879771,
+      "high": 0.43544113930051337,
+      "confidence": 0.95,
+      "runs": 22,
+      "metric": "logprob_per_token",
+      "examples": 750
+    }
+  },
+  "joint": null,
+  "provenance": {
+    "generated_at": "2026-12-25T12:32:40.769336+00:00",
+    "git": {
+      "commit": "dc490a79042f68fe65cdbffe8a03cf8e60d0e06c",
+      "branch": "feat/member-pilot-results"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

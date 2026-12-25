@@ -11,6 +11,13 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 Branch `feat/member-pilot-results`, worktree `.claude/worktrees/fa-pilots`; run everything from it.
 Development data only. The runs were submitted on 2026-12-22 and take days.
 
+**Where it stands (2026-12-25; research log, same date).** .NET: steps 2 and 3 done, pilot
+inconclusive. Step 4: δ's plant failed, 6 of 10. The marker's ten runs are submitted (TIGRIS 1474813 to
+1474842, pinned dc490a7, `submitted-2026-12-25.txt`). **Next: when they are whole, read them, and send
+the orchestrator pass or fail before anything else on .NET.** Pass: `("marker", 0.5)` for `dotnet` in
+`cells.PLANT_BY_ORG`, registered decisions, then step 5. Fail: .NET is withdrawn, no step 5.
+Apache: no run whole yet; steps 2 to 7 when they are.
+
 **0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
 and plant manifests back and prints one line. Exit 0 nothing new, 3 a failed job, 4 a run newly
 whole, 6 login needed, 7 cluster down. It never submits. Its runs are the lines of
@@ -45,16 +52,18 @@ uv run --no-sync --no-active python scripts/partition_pilot.py --replication --o
   $(for r in $RUNS22; do echo datasets/results/likelihood-partition-$ORG-$r-n1850-rp1.0.json; done)
 ```
 
-The four sensitivities are the same command with
-`--without NAME=datasets/results/sensitivity-ids-$ORG-dev.json` for `ai_assisted`, `backport_only`,
-`layout_only` and `found_before_checkpoint`, and an `--out` of its own.
+The four sensitivities are one more call: the same command with
+`--without NAME=datasets/results/sensitivity-ids-$ORG-dev.json` given four times, for `ai_assisted`,
+`backport_only`, `layout_only` and `found_before_checkpoint`, and `--out
+datasets/results/partition-pilot-$ORG-likelihood-sensitivities.json`.
 
 **4. Check 5, once its 10 planted runs are whole.** `planted_check.py --org $ORG --convention code
 --fraction 1.0`, with one `--run RESULT=MANIFEST` per run and `--out
 datasets/results/planted-check-$ORG-code1.0.json`. RESULT is
 `datasets/results/likelihood-partition-$ORG-<run>-n1850-plantcode1.0-rp1.0.json`; MANIFEST is
 `$P/planted-corpora/corpus-partition-$ORG-<run>-n1850-plantcode1.0/placebo.json`. If it fails, the
-end-of-line marker at 0.5 is run the same way (`PLANT=0.5`, no `PLANT_CONVENTION`). The plant that
+end-of-line marker at 0.5 is run the same way: `submit-member.sh $ORG marker`, then
+`planted_check.py --convention marker --fraction 0.5` on the `-plant0.5` files. The plant that
 passes goes into `cells.PLANT_BY_ORG`. If neither does, the organization is withdrawn, as registered
 (`cells.PLANT_ORDER`): report that before anything else is run for it.
 
@@ -85,9 +94,6 @@ uv run --no-sync --no-active python scripts/k_coverage.py --org $ORG \
 **7. Record it.** Research log entry with figures from the artifacts, weak results as they are; real
 GPU-hours from `sacct` for Apache's test read; the table under "Ready for 2027-02-01"; `git add` the
 results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
-
-What was tried on 2026-12-22: the watch, step 2 on one .NET result, and the arguments step 5 builds.
-Steps 3 and 4 wait for whole runs. The late-change rule (#314) is merged, PR #322; nothing waits on it.
 
 ## In flight
 
@@ -265,10 +271,10 @@ Steps 3 and 4 wait for whole runs. The late-change rule (#314) is merged, PR #32
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
    | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); 📋 the simulations at both sizes, after its pilot |
-   | Apache: compute for the test read | ❌ unplanned: an estimated 29 to 51 GPU-hours a decoding pass, two passes a run, K runs (research log, 2026-12-22); re-estimate from the pilot |
-   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | 🔄 pilots running on TIGRIS since 2026-12-22, jobs 1468451 to 1468588, pinned at cace12e; then "Start here", steps 2 to 6 |
-   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | 🔄 δ's plant queued, jobs 1468589 to 1468648 |
-   | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; 📋 the readings beside the pilots. `partition_pilot.py` refuses a test read without all four |
+   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, two passes a run, so at least 660 GPU-hours at K = 10 (research log, 2026-12-25) |
+   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | .NET: ✅ pilot, inconclusive; 📋 K and simulation wait for its check 5. Apache: 🔄 pilot running on TIGRIS |
+   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | .NET: ❌ δ's plant failed, 6 of 10; 🔄 the marker, jobs 1474813 to 1474842; withdrawn if it fails too. Apache: 🔄 δ's plant running |
+   | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots: .NET ✅, Apache 📋. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |

@@ -2,7 +2,7 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 913 artifacts under
+repository. This page is generated from those scripts: 1012 artifacts under
 78 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
@@ -476,6 +476,38 @@ Score a stored H1 partition run by the log-probability of each held-out referenc
 
 | artifact |
 |---|
+| `likelihood-partition-dotnet-p1-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p1-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p10-s9-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p10-s9-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p11-s10-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p11-s10-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p12-s11-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p14-s12-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p15-s13-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p16-s14-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p17-s15-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p18-s16-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p19-s17-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p2-s2-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p2-s2-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p20-s18-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p21-s19-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p22-s20-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p23-s21-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p24-s22-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p3-s3-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p3-s3-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p4-s4-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p4-s4-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p6-s5-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p6-s5-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p7-s6-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p7-s6-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p8-s7-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p8-s7-n1850-rp1.0.json` |
+| `likelihood-partition-dotnet-p9-s8-n1850-plantcode1.0-rp1.0.json` |
+| `likelihood-partition-dotnet-p9-s8-n1850-rp1.0.json` |
 | `likelihood-partition-openstack-p10-s8-n1850-plant0.25-rp1.0.json` |
 | `likelihood-partition-openstack-p10-s8-n1850-plant0.5-rp1.0.json` |
 | `likelihood-partition-openstack-p10-s8-n1850-plantcode1.0-rp1.0.json` |
@@ -708,6 +740,8 @@ H1 over repeated partitions on real runs: the cell, the number of runs, and the 
 
 | artifact |
 |---|
+| `partition-pilot-dotnet-likelihood-sensitivities.json` |
+| `partition-pilot-dotnet-likelihood.json` |
 | `partition-pilot-openstack-k-rp1.0.json` |
 | `partition-pilot-openstack-k24.json` |
 | `partition-pilot-openstack-likelihood-chains.json` |
@@ -871,6 +905,70 @@ Two pseudo-organizations built from one organization's own projects.
 
 | artifact |
 |---|
+| `rq1-partition-dotnet-p1-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p1-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p1-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p1-n1850.json` |
+| `rq1-partition-dotnet-p10-s9-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p10-s9-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p10-s9-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p10-s9-n1850.json` |
+| `rq1-partition-dotnet-p11-s10-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p11-s10-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p11-s10-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p11-s10-n1850.json` |
+| `rq1-partition-dotnet-p12-s11-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p12-s11-n1850.json` |
+| `rq1-partition-dotnet-p14-s12-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p14-s12-n1850.json` |
+| `rq1-partition-dotnet-p15-s13-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p15-s13-n1850.json` |
+| `rq1-partition-dotnet-p16-s14-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p16-s14-n1850.json` |
+| `rq1-partition-dotnet-p17-s15-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p17-s15-n1850.json` |
+| `rq1-partition-dotnet-p18-s16-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p18-s16-n1850.json` |
+| `rq1-partition-dotnet-p19-s17-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p19-s17-n1850.json` |
+| `rq1-partition-dotnet-p2-s2-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p2-s2-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p2-s2-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p2-s2-n1850.json` |
+| `rq1-partition-dotnet-p20-s18-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p20-s18-n1850.json` |
+| `rq1-partition-dotnet-p21-s19-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p21-s19-n1850.json` |
+| `rq1-partition-dotnet-p22-s20-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p22-s20-n1850.json` |
+| `rq1-partition-dotnet-p23-s21-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p23-s21-n1850.json` |
+| `rq1-partition-dotnet-p24-s22-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p24-s22-n1850.json` |
+| `rq1-partition-dotnet-p3-s3-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p3-s3-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p3-s3-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p3-s3-n1850.json` |
+| `rq1-partition-dotnet-p4-s4-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p4-s4-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p4-s4-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p4-s4-n1850.json` |
+| `rq1-partition-dotnet-p6-s5-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p6-s5-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p6-s5-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p6-s5-n1850.json` |
+| `rq1-partition-dotnet-p7-s6-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p7-s6-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p7-s6-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p7-s6-n1850.json` |
+| `rq1-partition-dotnet-p8-s7-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p8-s7-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p8-s7-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p8-s7-n1850.json` |
+| `rq1-partition-dotnet-p9-s8-n1850-plantcode1.0-rp1.0.json` |
+| `rq1-partition-dotnet-p9-s8-n1850-plantcode1.0.json` |
+| `rq1-partition-dotnet-p9-s8-n1850-rp1.0.json` |
+| `rq1-partition-dotnet-p9-s8-n1850.json` |
 | `rq1-partition-openstack-p10-s8-n1850-plant0.25-rp1.0.json` |
 | `rq1-partition-openstack-p10-s8-n1850-plant0.25.json` |
 | `rq1-partition-openstack-p10-s8-n1850-plant0.5-rp1.0.json` |
@@ -1080,6 +1178,7 @@ Read an organization's check 5 runs under the rule that registers a plant as its
 
 | artifact |
 |---|
+| `planted-check-dotnet-code1.0.json` |
 | `planted-check-openstack-code1.0.json` |
 | `planted-check-qt-code1.0.json` |
 | `planted-check-qt-marker0.5.json` |
