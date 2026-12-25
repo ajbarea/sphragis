@@ -8,14 +8,28 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from sphragis.corpus.redact import redact_text
+from sphragis.experiment.cells import REGISTERED_RANK
 
 #: The penalty a result decoded with before results recorded one: the pinned Qwen2.5-Coder
 #: checkpoints' generation config sets 1.1, and transformers applies it under greedy decoding.
 UNRECORDED_REPETITION_PENALTY = 1.1
+#: Plain greedy decoding, the registered decoder (research log, 2026-10-08) and `rq1_pilot.py`'s
+#: default since: a run that records it needs no second decode.
+REGISTERED_REPETITION_PENALTY = 1.0
+#: What `made_with` reads off a run made as registered: `model.py`'s constants, repeated here for
+#: readers that do not load torch (a test holds the two equal).
+REGISTERED_MADE_WITH: Mapping[str, Any] = {
+    "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "lora_rank": REGISTERED_RANK,
+    "inference_dtype": ("float32",),
+    "repetition_penalty": (REGISTERED_REPETITION_PENALTY,),
+    "max_new_tokens": 256,
+}
 
 
 def decoder(run: dict[str, Any]) -> dict[str, Any]:
@@ -26,6 +40,16 @@ def decoder(run: dict[str, Any]) -> dict[str, Any]:
             run.get("repetition_penalty") or (UNRECORDED_REPETITION_PENALTY,)
         ),
         "max_new_tokens": run["max_new_tokens"],
+    }
+
+
+def made_with(run: Mapping[str, Any]) -> dict[str, Any]:
+    """The model, adapter rank and decoder a run records: what a planted run shares with the runs
+    its check 5 vouches for. None for what it does not record."""
+    return {
+        "model_id": run.get("model_id"),
+        "lora_rank": run.get("lora_rank"),
+        **decoder({"max_new_tokens": None, **run}),
     }
 
 

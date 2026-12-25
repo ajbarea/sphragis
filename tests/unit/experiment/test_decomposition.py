@@ -2693,6 +2693,7 @@ def _failed_battery(*failed: str) -> dict:
     names = ["non_degeneracy"]
     checks = [{"name": n, "passed": True} for n in names if n not in failed]
     return {
+        "lora_rank": 32,
         "apparatus_holds": not failed,
         "checks": checks + [{"name": n, "passed": False} for n in failed],
     }
@@ -2700,7 +2701,8 @@ def _failed_battery(*failed: str) -> dict:
 
 def _failed_check_5(convention: str, fraction: float, **evidence: Any) -> dict:
     """The battery `partition_pilot.py --planted` writes when a test read's check 5 fails."""
-    battery = _failed_battery("planted_convention")
+    org = evidence.pop("org", None)
+    battery = _failed_battery("planted_convention") | ({} if org is None else {"org": org})
     battery["checks"][-1]["evidence"] = {
         "convention": convention,
         "fraction": fraction,
@@ -2837,11 +2839,27 @@ def test_a_withdrawn_organization_is_read_over_the_rest(admitted) -> None:
             "every admitted organization",
         ),
         # A failed check 5 says which plant failed, and only the registered one withdraws.
-        ({"wikimedia": _failed_battery("planted_convention")}, "names no plant"),
-        ({"wikimedia": _failed_check_5("marker", 0.5)}, "its registered plant"),
         (
-            {"wikimedia": _failed_check_5("code", 1.0, reason="trained at 1900, not 1850")},
+            {"wikimedia": _failed_battery("planted_convention") | {"org": "wikimedia"}},
+            "names no plant",
+        ),
+        ({"wikimedia": _failed_check_5("marker", 0.5, org="wikimedia")}, "its registered plant"),
+        (
+            {
+                "wikimedia": _failed_check_5(
+                    "code", 1.0, org="wikimedia", reason="trained at 1900, not 1850"
+                )
+            },
             "read another run, so it did not fail",
+        ),
+        ({"wikimedia": _failed_check_5("code", 1.0)}, "names no organization"),
+        (
+            {"wikimedia": _failed_check_5("code", 1.0, org="wikimedia", verdict="pass")},
+            "no failing verdict",
+        ),
+        (
+            {"wikimedia": _failed_check_5("code", 1.0, org="wikimedia", verdict=None)},
+            "no failing verdict",
         ),
         (
             {"wikimedia": _failed_battery("non_degeneracy") | {"org": "qt"}},
@@ -2865,7 +2883,9 @@ def test_a_withdrawal_names_an_admitted_organization_and_its_check(
         )
 
 
-@pytest.mark.parametrize("evidence", [{}, {"reason": "degenerate adapter arms ['s1']"}])
+@pytest.mark.parametrize(
+    "evidence", [{}, {"reason": "degenerate adapter arms ['s1']", "verdict": "pass"}]
+)
 def test_a_gerrit_organization_failing_its_registered_plant_alone_is_withdrawn(
     admitted, evidence: dict
 ) -> None:
@@ -2876,10 +2896,31 @@ def test_a_gerrit_organization_failing_its_registered_plant_alone_is_withdrawn(
         simulations={"wikimedia": _gerrit_sim("wikimedia")},
         coprimary={"wikimedia": _on_other(report)},
         coprimary_simulations={"wikimedia": _on_other(_gerrit_sim("wikimedia"))},
-        withdrawn={"openstack": _failed_check_5("code", 1.0, **evidence)},
+        withdrawn={"openstack": _failed_check_5("code", 1.0, org="openstack", **evidence)},
     )
     assert out["withdrawn"] == {"openstack": ["planted_convention"]}
     assert out["design"]["H1"] == ("wikimedia",)
+
+
+def test_a_rank_256_withdrawal_is_the_gerrit_reruns_alone(admitted) -> None:
+    admitted("openstack", "wikimedia")
+    report = _gerrit_report("wikimedia", 0.01, 0.05, 0.001)
+    record = _failed_check_5("code", 1.0, org="openstack") | {"lora_rank": 256}
+
+    def gate(rank: int) -> dict:
+        at_rank = report | {"lora_rank": rank}
+        return confirmatory_gate(
+            {"wikimedia": at_rank},
+            simulations={"wikimedia": _gerrit_sim("wikimedia")},
+            coprimary={"wikimedia": _on_other(at_rank)},
+            coprimary_simulations={"wikimedia": _on_other(_gerrit_sim("wikimedia"))},
+            withdrawn={"openstack": record},
+            lora_rank=rank,
+        )
+
+    assert gate(256)["rerun"]["withdrawn"] == {"openstack": ["planted_convention"]}
+    with pytest.raises(ValueError, match="which this gate at 32 does not read"):
+        gate(32)
 
 
 def _plant_reading(org: str, convention: str, fraction: float, failed: int = 4) -> dict:
@@ -2897,7 +2938,11 @@ def _plant_reading(org: str, convention: str, fraction: float, failed: int = 4) 
                 "metric": "logprob_per_token",
                 "passed": k >= failed,
                 "projected_pass": 0.99,
-                "evidence": {"convention": convention, "fraction": fraction},
+                "evidence": {
+                    "convention": convention,
+                    "fraction": fraction,
+                    "verdict": "pass" if k >= failed else "mixed",
+                },
             }
             for k in range(10)
         ],
@@ -2907,6 +2952,7 @@ def _plant_reading(org: str, convention: str, fraction: float, failed: int = 4) 
 def _withdrawn_on(org: str, *readings: dict) -> dict:
     return {
         "org": org,
+        "lora_rank": 32,
         "apparatus_holds": False,
         "checks": [
             {
@@ -2931,8 +2977,6 @@ def test_a_member_failing_every_plant_is_withdrawn_and_the_family_read_over_the_
         "dotnet": ["planted_convention:dotnet|code1.0", "planted_convention:dotnet|marker0.5"]
     }
     assert set(out["cells"]) == {"apache"} and out["members"] == ("apache", "dotnet")
-    alone = replication_gate({"apache": _GOOD}, simulations=_SIM, withdrawn={"dotnet": record})
-    assert out["partial_conjunction"] == alone["partial_conjunction"]
     assert out["partial_conjunction"]["at_least"] == 1
     # One plant failed: the other is still owed, or it passed and is the check 5.
     passed = _plant_reading("dotnet", "marker", 0.5, failed=0)
@@ -2943,6 +2987,40 @@ def test_a_member_failing_every_plant_is_withdrawn_and_the_family_read_over_the_
                 simulations=_SIM,
                 withdrawn={"dotnet": _withdrawn_on("dotnet", *readings)},
             )
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        "positive_control_crossed",
+        "manipulation:dotnet-a|s1",
+        "leakage:dotnet-a",
+        "planted_convention",
+        "non_degeneracy",
+    ],
+)
+def test_a_rank_256_withdrawal_leaves_the_registered_gate_as_it_is(
+    frozen, monkeypatch: pytest.MonkeyPatch, check: str
+) -> None:
+    """The rerun cannot change a verdict, so its record withdraws from the rerun's gate alone."""
+    frozen("apache", "dotnet")
+    monkeypatch.setitem(cells.PLANT_BY_ORG, "dotnet", ("code", 1.0))
+    failed = _failed_check_5("code", 1.0, org="dotnet")
+    failed["checks"][-1]["name"] = check
+    at_256 = {"dotnet": failed | {"lora_rank": 256}}
+    with pytest.raises(ValueError, match="which this gate at 32 does not read"):
+        replication_gate({"apache": _GOOD}, simulations=_SIM, withdrawn=at_256)
+    rerun = {"apache": _GOOD | {"lora_rank": 256}}
+    # A record that names no rank could be either's, so neither gate takes it.
+    unranked = {k: v for k, v in failed.items() if k != "lora_rank"}
+    for rank, cells_ in ((32, {"apache": _GOOD}), (256, rerun)):
+        with pytest.raises(ValueError, match="withdrawn at rank {'dotnet': None}"):
+            replication_gate(
+                cells_, simulations=_SIM, withdrawn={"dotnet": unranked}, lora_rank=rank
+            )
+    for record in (at_256, {"dotnet": failed}):
+        out = replication_gate(rerun, simulations=_SIM, withdrawn=record, lora_rank=256)
+        assert out["rerun"]["withdrawn"] == {"dotnet": [check]}
 
 
 def test_design_reads_the_rest_after_a_withdrawal() -> None:

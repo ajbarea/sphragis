@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from sphragis.experiment import neutral
+from sphragis.experiment.runs import REGISTERED_MADE_WITH
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
@@ -45,6 +46,7 @@ def _run(
             for h in ("qt-a", "qt-b")
         },
         "train_size": 1850,
+        **REGISTERED_MADE_WITH,
         **({} if metric is None else {"metric": metric}),
         "verdict": {"verdict": verdict, "binding": binding},
         "results": {f"adapter:qt-{o}|qt-{h}|s1": rows for o in "ab" for h in "ab"},
@@ -83,7 +85,7 @@ def test_the_projection_is_the_rule_logged_for_check_5() -> None:
 
 
 def test_the_rule_is_met_only_when_every_run_passes_well_above_the_floor(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     passing = [_run(tmp_path, f"r{i}.json", "pass", 0.05, partition=10 + i) for i in range(10)]
     out = _main(monkeypatch, tmp_path, passing)
@@ -104,13 +106,17 @@ def test_the_rule_is_met_only_when_every_run_passes_well_above_the_floor(
         out = _main(monkeypatch, tmp_path, [*passing[:9], bad])
         assert out["runs"] == 10 and not out["rule_met"]
     # Fewer than ten runs, or one run given twice, registers nothing.
+    capsys.readouterr()
     assert not _main(monkeypatch, tmp_path, passing[:9])["rule_met"]
+    said = capsys.readouterr().out
+    assert "NOT READ, not 10 runs" in said and "FAILS" not in said
     assert not _main(monkeypatch, tmp_path, [*passing[:9], passing[0]])["rule_met"]
     # Every run passing, one projected below the floor. A symmetric interval that clears zero
     # projects at least 0.975 a half, so only a long upper tail can fall below it.
     thin = _run(tmp_path, "thin.json", "pass", 0.0001, high=0.5, partition=19)
     out = _main(monkeypatch, tmp_path, [*passing[:9], thin])
     assert out["passed"] == 10 and out["projected_pass_min"] < 0.95 and not out["rule_met"]
+    assert "FAILS item 4's rule" in capsys.readouterr().out
 
 
 def test_a_point_interval_projects_its_estimates_side() -> None:
@@ -148,7 +154,7 @@ def test_a_run_projected_exactly_at_the_floor_registers(
 
 
 def test_an_organization_is_read_on_its_registered_plant_unless_a_candidate_is_named(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Qt's check 5 is the marker in half its refinements (research log, 2026-11-17)."""
     marker = [
@@ -159,8 +165,11 @@ def test_an_organization_is_read_on_its_registered_plant_unless_a_candidate_is_n
     assert (out["convention"], out["fraction"], out["rule_met"]) == ("marker", 0.5, True)
     assert out["registered_plant"] == ["marker", 0.5]
     code = [_run(tmp_path, f"c{i}.json", "pass", 0.05, partition=10 + i) for i in range(10)]
+    capsys.readouterr()
     out = _main(monkeypatch, tmp_path, code, plant=())
     assert out["passed"] == 0 and not out["rule_met"]
+    said = capsys.readouterr().out
+    assert "NOT READ, 10 of 10" in said and "FAILS" not in said
     out = _main(monkeypatch, tmp_path, code)
     assert out["rule_met"] and out["registered_plant"] == ["marker", 0.5]
 

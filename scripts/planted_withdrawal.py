@@ -23,6 +23,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from sphragis.experiment.cells import REGISTERED_RANK
 from sphragis.experiment.neutral import REGISTERED_RUNS, withdrawing_failures
 from sphragis.provenance import provenance_header
 
@@ -35,6 +36,7 @@ def withdrawal(
         raise ValueError(f"the admissible partitions are of {admissible.get('org')!r}, not {org}")
     battery = {
         "org": org,
+        "lora_rank": REGISTERED_RANK,
         "apparatus_holds": False,
         "checks": [
             {
@@ -62,6 +64,8 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("plants", type=Path, nargs="+", help="one planted_check.py artifact each")
     args = parser.parse_args()
+    if len({path.name for path in args.plants}) != len(args.plants):
+        parser.error("two artifacts share a file name, which the record tells them apart by")
     try:
         battery = withdrawal(
             args.org,

@@ -28,13 +28,19 @@ import re
 from pathlib import Path
 from typing import Any
 
-from sphragis.experiment.cells import PLANT_BY_ORG, REGISTERED_METRIC, registered_plant
+from sphragis.experiment.cells import (
+    PLANT_BY_ORG,
+    REGISTERED_METRIC,
+    registered_plant,
+)
 from sphragis.experiment.neutral import (
     PROJECTED_FLOOR,
     REGISTERED_RUNS,
     plant_rule_met,
+    plant_unread,
     planted_convention,
 )
+from sphragis.experiment.runs import REGISTERED_MADE_WITH
 from sphragis.provenance import provenance_header
 
 #: The training size every check 5 run is read at, the admissible list's size floor.
@@ -69,7 +75,12 @@ def read_run(
     run = json.loads(run_file.read_text())
     convention, fraction = plant
     check = planted_convention(
-        run, org=org, train_size=TRAIN_SIZE, convention=convention, fraction=fraction
+        run,
+        org=org,
+        train_size=TRAIN_SIZE,
+        convention=convention,
+        fraction=fraction,
+        made={field: [value] for field, value in REGISTERED_MADE_WITH.items()},
     )
     binding = run["verdict"]["binding"]
     roots = {m.group(0) for c in run["corpora"].values() if (m := _ROOT.search(c["source"]))}
@@ -154,6 +165,9 @@ def main() -> None:
         "provenance": provenance_header(),
     }
     args.out.write_text(json.dumps(out, indent=2) + "\n")
+    if unread := plant_unread(runs):
+        print(f"{args.org}: item 4's rule is NOT READ, {unread}")
+        return
     print(
         f"{args.org}: {passed} of {len(runs)} pass, projected min {min(projected):.4f}; "
         f"{'meets' if rule_met else 'FAILS'} item 4's rule"

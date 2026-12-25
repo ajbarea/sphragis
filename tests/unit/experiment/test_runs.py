@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import ast
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from sphragis.experiment.runs import merge
+from sphragis.experiment.runs import REGISTERED_MADE_WITH, made_with, merge
 
 
 def _run(seed: int, root: str, *, org: str = "openstack-a", held_out: int = 3) -> dict[str, Any]:
@@ -207,3 +209,32 @@ def test_a_reused_adapter_whose_weights_differ_from_the_recorded_ones_is_refused
     with pytest.raises(ValueError, match="is not the openstack-a-s1 adapter"):
         reused_adapter(stored, "openstack-a-s1", adapter, train_size=10, rank=32)
     assert stored_foreign_pool(stored) is None
+
+
+def test_every_published_planted_run_was_made_as_registered() -> None:
+    results = Path(__file__).resolve().parents[3] / "datasets" / "results"
+    planted = sorted(results.glob("likelihood-partition-*-plant*.json"))
+    assert planted
+    # One file per organization and plant: each is several megabytes.
+    kinds = {re.sub(r"-p\d+(-s\d+)?-", "-", path.name): path for path in planted}
+    for path in kinds.values():
+        assert made_with(json.loads(path.read_text())) == dict(REGISTERED_MADE_WITH), path.name
+
+
+def test_the_registered_run_is_made_with_the_model_modules_constants() -> None:
+    """Read from the source: `model.py` needs torch, which neither CI nor a laptop installs."""
+    source = Path(__file__).resolve().parents[3] / "sphragis" / "experiment" / "model.py"
+    constants = {
+        node.targets[0].id: node.value.value
+        for node in ast.parse(source.read_text()).body
+        if isinstance(node, ast.Assign)
+        and isinstance(node.targets[0], ast.Name)
+        and isinstance(node.value, ast.Constant)
+    }
+    made = REGISTERED_MADE_WITH
+    assert made["model_id"] == constants["MODEL_ID"]
+    assert made["max_new_tokens"] == constants["MAX_NEW_TOKENS"]
+    assert made["inference_dtype"] == (constants["INFERENCE_DTYPE"],)
+    # Its penalty is a constant of its own or `runs.py`'s, imported.
+    penalty = constants.get("REPETITION_PENALTY", made["repetition_penalty"][0])
+    assert made["repetition_penalty"] == (penalty,)

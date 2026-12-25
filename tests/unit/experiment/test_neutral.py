@@ -18,9 +18,11 @@ from sphragis.experiment.neutral import (
     manipulation_check,
     near_duplicate_rate,
     non_degeneracy,
+    not_check_5,
     planted_convention,
     positive_control,
 )
+from sphragis.experiment.runs import REGISTERED_MADE_WITH
 
 
 def _rows(n_changes: int, value: float, per_change: int = 2) -> list[dict[str, Any]]:
@@ -386,3 +388,17 @@ def test_one_runs_check_2_withdraws_nothing_and_the_crossed_check_2_withdraws() 
     # Every other check still holds the battery to its result.
     failed = {"name": "manipulation:openstack-a|s1", "passed": False}
     assert not battery_holds({"apparatus_holds": False, "checks": [per_run, failed]})
+
+
+def test_a_planted_run_is_held_to_every_field_it_was_made_with() -> None:
+    """A field left out of `made` would go unread, so leaving one out is an error."""
+    run = {**_planted_run("pass"), **REGISTERED_MADE_WITH}
+    made = {field: [value] for field, value in REGISTERED_MADE_WITH.items()}
+    for field in made:
+        some = {k: v for k, v in made.items() if k != field}
+        with pytest.raises(ValueError, match="not every field"):
+            planted_convention(run, org="openstack", train_size=1850, made=some)
+        other = {**made, field: ["another"]}
+        check = planted_convention(run, org="openstack", train_size=1850, made=other)
+        assert not check.passed and not_check_5(check.evidence)
+    assert planted_convention(run, org="openstack", train_size=1850, made=made).passed
