@@ -14,7 +14,7 @@
 # adapters and examples reused (scripts/likelihood_score.py): no training, no generation. Takes
 # the stored run's ORG, PARTITION_SEED, SEEDS and TRAIN_SIZE, and PLANT for a planted run, and
 # reads the run decoded at REPETITION_PENALTY (the registered 1.0 by default) for the exact
-# match its rows carry.
+# match its rows carry: the stored run itself when it records that penalty.
 set -euo pipefail
 
 cd "${SPHRAGIS_CHECKOUT:-$HOME/ajsoftworks/sphragis}"
@@ -51,14 +51,10 @@ tag_result_suffix LORA_RANK
 # beside its halves' adapters.
 SCORED="$RESULT_SUFFIX${FOREIGN_SOURCE:+-foreign$FOREIGN_SOURCE}"
 
-# The scored run is decoder_check.sbatch's output (or foreign_arms.sbatch's), not the stored run
-# itself: chain partition_run -> decoder_check [-> foreign_arms] -> likelihood_score, each
-# afterok on the one before.
-RUN="$SPHRAGIS_RESULTS/rq1-$NAME$SCORED-rp$REPETITION_PENALTY.json"
-if [ ! -s "$RUN" ]; then
-  echo "no $RUN: run decoder_check.sbatch with the same variables first (then foreign_arms.sbatch, for FOREIGN_SOURCE)" >&2
-  exit 1
-fi
+# Chain partition_run [-> foreign_arms] -> likelihood_score, each afterok on the one before. A run
+# stored before plain greedy became the default decoded at 1.1 and is read through
+# decoder_check.sbatch's output, which goes in between (decoded_run).
+decoded_run RUN "$SPHRAGIS_RESULTS/rq1-$NAME$SCORED"
 claim_result OUT "$SPHRAGIS_RESULTS/likelihood-$NAME$RESULT_SUFFIX${FOREIGN_SOURCE:+-foreign$FOREIGN_SOURCE}-rp$REPETITION_PENALTY.json"
 uv run --no-sync python scripts/likelihood_score.py \
   --run "$RUN" \

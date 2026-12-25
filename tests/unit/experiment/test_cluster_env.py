@@ -7,11 +7,13 @@ the real file under bash rather than reading it.
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import re
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -846,7 +848,11 @@ _GEOMETRY_JOBS = {
 }
 
 
+# `stored_decode.py` picks the file a job reads, so it is run for real, and not logged as work.
 _FAKE_UV = """#!/bin/sh
+case "$*" in
+  "run --no-sync python scripts/stored_decode.py "*) shift 3; exec @PYTHON@ "$@" ;;
+esac
 if [ "$1" = run ]; then
   echo "${FAKE_ID:-job} $*" >> "$HOME/uv.calls"
   out=""; prev=""
@@ -856,7 +862,7 @@ if [ "$1" = run ]; then
   [ -z "$out" ] || echo "written by ${FAKE_ID:-job}" > "$out"
 fi
 echo "$@"
-"""
+""".replace("@PYTHON@", sys.executable)
 
 # A result a job reads before it claims its own, named from _JOB_DEFAULTS and the harness's RUN_TAG.
 _JOB_INPUTS = {
@@ -865,7 +871,7 @@ _JOB_INPUTS = {
 }
 # Variables one job alone needs; set for every job, FOREIGN_SOURCE would name another run.
 _JOB_ENV = {"foreign_arms.sbatch": {"FOREIGN_SOURCE": "aosp", "FOREIGN_POOL": "/unused/pool"}}
-_STAGED = "an input the job reads\n"
+_STAGED = json.dumps({"repetition_penalty": [1.0]})
 
 # What each job needs from its environment to reach its claim; a fake uv never reads the values.
 _JOB_DEFAULTS = {
@@ -1623,14 +1629,79 @@ def test_a_finished_job_leaves_no_claim_record_beside_its_result(tmp_path: Path)
     assert sorted(results.glob("*.claim")) == []
 
 
-def test_the_likelihood_job_stops_without_the_decoder_checks_output(tmp_path: Path) -> None:
-    """Chained straight onto partition_run, it died after the queue wait on a missing file."""
+def test_the_likelihood_job_stops_without_a_run_to_score(tmp_path: Path) -> None:
     home, checkout = _prepare(tmp_path)
     result = _run_prepared("likelihood_score.sbatch", home, checkout, {})
     assert result.returncode != 0
-    assert "run decoder_check.sbatch with the same variables first" in result.stderr
+    assert "run partition_run.sbatch with the same variables first" in result.stderr
     assert not _results(tmp_path), "a refused job must leave no claim"
     assert not (tmp_path / "home" / "uv.calls").exists()
+
+
+_STEM = "rq1-partition-qt-p2-some-other-run-n1850"
+_CHAINED = {
+    "likelihood_score.sbatch": "--run",
+    "foreign_arms.sbatch": "--reuse-from",
+}
+
+
+def _stage(home: Path, name: str, penalty: float | None) -> None:
+    run = {} if penalty is None else {"repetition_penalty": [penalty]}
+    _result_path(home, name).write_text(json.dumps(run))
+
+
+@pytest.mark.parametrize("script", sorted(_CHAINED))
+@pytest.mark.parametrize(
+    ("first", "second", "read"),
+    [
+        # The first decode is the registered one: read, whether or not a second pass exists.
+        (1.0, None, f"{_STEM}.json"),
+        (1.0, 1.0, f"{_STEM}.json"),
+        # Decoded at 1.1, recorded or not: only the rescoring is read.
+        (None, 1.0, f"{_STEM}-rp1.0.json"),
+        (1.1, 1.0, f"{_STEM}-rp1.0.json"),
+        (1.1, None, None),
+        (None, None, None),
+    ],
+)
+def test_a_chained_job_reads_the_first_decode_only_where_it_records_the_registered_penalty(
+    tmp_path: Path,
+    script: str,
+    first: float | None,
+    second: float | None,
+    read: str | None,
+) -> None:
+    home, checkout = _prepare(tmp_path)
+    _stage(home, f"{_STEM}.json", first)
+    if second is not None:
+        _stage(home, f"{_STEM}-rp1.0.json", second)
+    before = set(_results(tmp_path))
+    done = _run_prepared(script, home, checkout, _JOB_ENV.get(script, {}))
+    if read is None:
+        assert done.returncode != 0 and "decoder_check.sbatch" in done.stderr
+        assert set(_results(tmp_path)) == before, "a refused job must leave no claim"
+        assert not (home / "uv.calls").exists()
+    else:
+        assert done.returncode == 0, done.stderr
+        assert f"{_CHAINED[script]} {_result_path(home, read)} " in (home / "uv.calls").read_text()
+
+
+@pytest.mark.parametrize(
+    ("first", "penalty", "decodes"),
+    [(1.0, "1.0", False), (1.1, "1.0", True), (None, "1.0", True), (1.0, "1.1", True),
+     (1.1, "1.1", True)],
+)  # fmt: skip
+def test_the_decoder_check_decodes_only_a_run_not_yet_at_the_registered_penalty(
+    tmp_path: Path, first: float | None, penalty: str, decodes: bool
+) -> None:
+    """At any other penalty it is a control, and runs whatever the stored run recorded."""
+    home, checkout = _prepare(tmp_path)
+    _stage(home, f"{_STEM}.json", first)
+    done = _run_prepared("decoder_check.sbatch", home, checkout, {"REPETITION_PENALTY": penalty})
+    assert done.returncode == 0, done.stderr
+    assert (home / "uv.calls").exists() is decodes
+    assert (f"{_STEM}-rp{penalty}.json" in _results(tmp_path)) is decodes
+    assert ("nothing to rescore" in done.stdout) is not decodes
 
 
 def test_the_likelihood_job_scores_the_foreign_arms_run_and_stops_without_it(
@@ -1640,7 +1711,8 @@ def test_the_likelihood_job_scores_the_foreign_arms_run_and_stops_without_it(
     env = {"FOREIGN_SOURCE": "aosp", "FAKE_ID": "JOB_ONE"}
     refused = _run_prepared("likelihood_score.sbatch", home, checkout, env)
     assert refused.returncode != 0
-    assert "-foreignaosp-rp1.0.json: run decoder_check.sbatch" in refused.stderr
+    assert "-foreignaosp-rp1.0.json" in refused.stderr
+    assert "then foreign_arms.sbatch, for FOREIGN_SOURCE" in refused.stderr
     staged = _result_path(home, "rq1-partition-qt-p2-some-other-run-n1850-foreignaosp-rp1.0.json")
     staged.write_text(_STAGED)
     scored = _run_prepared("likelihood_score.sbatch", home, checkout, env)
@@ -1650,7 +1722,7 @@ def test_the_likelihood_job_scores_the_foreign_arms_run_and_stops_without_it(
     )
 
 
-def test_the_foreign_arms_job_reuses_the_decoder_checked_run_and_refuses_a_plant(
+def test_the_foreign_arms_job_reuses_the_stored_run_and_refuses_a_plant(
     tmp_path: Path,
 ) -> None:
     exploratory = _run_job("foreign_arms.sbatch", tmp_path, EXPLORATORY="1", EVAL_WINDOW="test")

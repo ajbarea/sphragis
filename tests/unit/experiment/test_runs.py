@@ -207,3 +207,38 @@ def test_a_reused_adapter_whose_weights_differ_from_the_recorded_ones_is_refused
     with pytest.raises(ValueError, match="is not the openstack-a-s1 adapter"):
         reused_adapter(stored, "openstack-a-s1", adapter, train_size=10, rank=32)
     assert stored_foreign_pool(stored) is None
+
+
+def _decoded(path: Path, penalty: object) -> None:
+    path.write_text(json.dumps({} if penalty is None else {"repetition_penalty": penalty}))
+
+
+def test_a_decode_is_the_first_only_on_the_registered_penalty_it_records(tmp_path: Path) -> None:
+    from sphragis.experiment.runs import decoded_run, first_decode
+
+    stem = str(tmp_path / "rq1-x")
+    first, second = Path(f"{stem}.json"), Path(f"{stem}-rp1.0.json")
+    with pytest.raises(ValueError, match="no .*rq1-x.json that records"):
+        decoded_run(stem, 1.0)
+    # The empty file a running partition_run has claimed is no run yet.
+    first.touch()
+    assert first_decode(stem, 1.0) is None
+    # Arms decoded at two penalties are not one decode.
+    for recorded in (None, [1.1], [1.0, 1.1], []):
+        _decoded(first, recorded)
+        assert first_decode(stem, 1.0) is None
+    _decoded(second, [1.0])
+    assert decoded_run(stem, 1.0) == second
+    _decoded(first, [1.0])
+    assert decoded_run(stem, 1.0) == first
+    # A control at 1.1 is never answered by a stored run, even one that recorded 1.1.
+    _decoded(first, [1.1])
+    assert first_decode(stem, 1.1) is None
+
+
+def test_a_rescoring_that_records_another_penalty_than_its_name_is_refused(tmp_path: Path) -> None:
+    from sphragis.experiment.runs import decoded_run
+
+    _decoded(tmp_path / "rq1-x-rp1.0.json", [1.1])
+    with pytest.raises(ValueError, match=r"records repetition penalty \[1.1\], not 1.0"):
+        decoded_run(str(tmp_path / "rq1-x"), 1.0)

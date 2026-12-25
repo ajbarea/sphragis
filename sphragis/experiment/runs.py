@@ -16,6 +16,9 @@ from sphragis.corpus.redact import redact_text
 #: The penalty a result decoded with before results recorded one: the pinned Qwen2.5-Coder
 #: checkpoints' generation config sets 1.1, and transformers applies it under greedy decoding.
 UNRECORDED_REPETITION_PENALTY = 1.1
+#: Plain greedy decoding, the registered decoder (research log, 2026-10-08) and `rq1_pilot.py`'s
+#: default since: a run that records it needs no second decode.
+REGISTERED_REPETITION_PENALTY = 1.0
 
 
 def decoder(run: dict[str, Any]) -> dict[str, Any]:
@@ -27,6 +30,43 @@ def decoder(run: dict[str, Any]) -> dict[str, Any]:
         ),
         "max_new_tokens": run["max_new_tokens"],
     }
+
+
+def _recorded_penalty(path: Path) -> Any:
+    """The penalty a stored result records, None when it records none, is missing or is the empty
+    file a running job has claimed."""
+    if not path.is_file() or path.stat().st_size == 0:
+        return None
+    return json.loads(path.read_text()).get("repetition_penalty")
+
+
+def first_decode(stem: str, penalty: float) -> Path | None:
+    """The stored run `<stem>.json` when it already decoded as registered, else None.
+
+    Only a run that records `REGISTERED_REPETITION_PENALTY` counts, and only when that is the
+    penalty asked for: one that records none decoded at 1.1, and a rescoring at any other penalty
+    is a control that must run.
+    """
+    stored = Path(f"{stem}.json")
+    registered = penalty == REGISTERED_REPETITION_PENALTY
+    return stored if registered and _recorded_penalty(stored) == [penalty] else None
+
+
+def decoded_run(stem: str, penalty: float) -> Path:
+    """The generation run of `stem` decoded at `penalty`: its first decode where that qualifies
+    (`first_decode`), else `decoder_check.sbatch`'s rescoring of it, `<stem>-rp<penalty>.json`."""
+    first = first_decode(stem, penalty)
+    if first is not None:
+        return first
+    rescored = Path(f"{stem}-rp{penalty}.json")
+    recorded = _recorded_penalty(rescored)
+    if recorded == [penalty]:
+        return rescored
+    if recorded is not None:
+        raise ValueError(f"{rescored} records repetition penalty {recorded}, not {penalty}")
+    raise ValueError(
+        f"no {stem}.json that records repetition penalty {penalty} as registered, and no {rescored}"
+    )
 
 
 def configuration(run: dict[str, Any], *, roots_verified: bool = False) -> dict[str, Any]:
