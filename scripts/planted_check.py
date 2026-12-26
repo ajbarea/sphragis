@@ -28,6 +28,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from sphragis.experiment import length
 from sphragis.experiment.cells import (
     PLANT_BY_ORG,
     REGISTERED_METRIC,
@@ -73,6 +74,11 @@ def read_run(
     run_file: Path, manifest_file: Path | None, org: str, plant: tuple[str, float]
 ) -> dict[str, Any]:
     run = json.loads(run_file.read_text())
+    try:
+        left = length.of_verdict(run, run_file, org=org, accept=(length.UNKNOWN,))
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    print(f"{run_file.name}, {length.said(left)}")
     convention, fraction = plant
     check = planted_convention(
         run,
@@ -97,6 +103,7 @@ def read_run(
             for name, half in binding.items()
         },
         "evidence": check.evidence,
+        **length.stated_if_new(left),
     }
     if manifest_file is not None:
         plant = json.loads(manifest_file.read_text())["plant"]

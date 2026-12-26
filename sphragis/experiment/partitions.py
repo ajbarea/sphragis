@@ -19,6 +19,7 @@ from collections.abc import Callable, Mapping, Sequence
 from statistics import NormalDist, stdev, variance
 from typing import Any
 
+from sphragis.experiment import length
 from sphragis.experiment.across import bounded_p, one_sided_p
 from sphragis.experiment.cells import (
     K_COVERAGE,
@@ -258,6 +259,8 @@ def pilot_sizing(
     made_for = cell_of(artifact)
     if made_for != tuple(cell):
         raise ValueError(f"{name} sizes the cell {made_for}, not {tuple(cell)}")
+    # K is not sized on runs that may count an example too long for the model.
+    length.count(artifact, where=name, accept=(length.UNSTATED,))
     if artifact.get("kind") == K_COVERAGE:
         if "org" not in artifact:
             raise ValueError(f"{name} does not name its organization")

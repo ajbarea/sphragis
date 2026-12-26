@@ -2,8 +2,8 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 1012 artifacts under
-78 writers, grouped by the script that wrote them, each described by
+repository. This page is generated from those scripts: 1017 artifacts under
+79 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
 
@@ -700,6 +700,18 @@ The SESOI in log-probability per token, carried from exact match by the register
 | artifact |
 |---|
 | `likelihood-sesoi.json` |
+
+## `scripts/long_examples.py`
+
+The held-out examples of one organization's window that are too long for the model, by id.
+
+| artifact |
+|---|
+| `long-examples-apache-dev.json` |
+| `long-examples-dotnet-dev.json` |
+| `long-examples-openstack-dev.json` |
+| `long-examples-qt-dev.json` |
+| `long-examples-wikimedia-dev.json` |
 
 ## `scripts/masking_mechanism.py`
 

@@ -11,6 +11,8 @@ from types import ModuleType
 
 import pytest
 
+from sphragis.experiment import length
+
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "partition_sensitivity.py"
 RUN = {"model_id": "m", "max_new_tokens": 256, "inference_dtype": ["float32"]}
 
@@ -474,6 +476,7 @@ def _spread_read(pilot: dict, per_run: list[float], **fields: object) -> dict:
         "per_run": per_run,
         "cluster_unit": pilot["cluster_unit"],
         "k_from": {"spread_targets": spread_targets(pilot)},
+        **length.stated(length.LeftOut((), length.RECORDED)),
         **fields,
     }
 
@@ -510,6 +513,7 @@ def test_a_test_read_above_its_bound_gives_its_spread_k_and_size(tmp_path: Path)
         ({"metric": "logprob_per_token:other"}, None, "is on"),
         ({"cluster_unit": {"unit": "change"}}, None, "not drawn as the pilot was"),
         ({"k_from": {"spread_targets": {"sizing_bound_90": 0.002}}}, None, "another pilot"),
+        (length.stated(None), None, "left out for length is unknown"),
     ],
 )
 def test_a_spread_simulation_refuses_a_read_that_is_not_this_pilots_cell(

@@ -23,6 +23,7 @@ import argparse
 import json
 from pathlib import Path
 
+from sphragis.experiment import length
 from sphragis.experiment.neutral import plant_unread
 
 #: The rule the study registered. Named here so a caller that wants "the reading we report"
@@ -96,11 +97,17 @@ def planted_summary(path: Path) -> str:
     passed = sum(1 for run in report["by_run"] if run["passed"])
     plant = [report["convention"], report["fraction"]]
     unread = plant_unread(report["by_run"])
+    # Shown once a run states one: a verdict whose run does not know its count may include an
+    # example too long for the model.
+    accept = (length.UNKNOWN, length.UNSTATED)
+    left = [length.count(run, where=str(path), accept=accept) for run in report["by_run"]]
+    counts = "" if set(left) <= {length.UNSTATED} else ", ".join(map(str, left))
     rule = "meets" if report["rule_met"] else "fails"
     return (
         f"{path.name}: {report['org']}, plant {report['convention']} at f = {report['fraction']}, "
         f"{passed} of {report['runs']} pass on {report['metric']}, projected pass "
         f"min {report['projected_pass_min']:.4f} (floor {report['projected_floor']}), "
+        + (f"left out for length by run: {counts}; " if counts else "")
         + (f"{rule} item 4's rule, " if unread is None else f"item 4's rule not read ({unread}), ")
         + (
             "no plant registered yet"

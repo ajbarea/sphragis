@@ -1712,7 +1712,9 @@ def test_a_run_without_its_adapters_digest_is_decoded_again_and_scored_from_that
     home, checkout = _prepare(tmp_path)
     _stage(home, f"{_STEM}.json", 1.0, {"training": {"qt-a-s1": {}}})
     refused = _run_prepared("likelihood_score.sbatch", home, checkout, {})
-    assert refused.returncode != 0 and "decoder_check.sbatch" in refused.stderr
+    assert refused.returncode != 0
+    assert "decoder_check.sbatch on a run" in refused.stderr
+    assert "or without its adapters' digests" in refused.stderr
     done = _run_prepared("decoder_check.sbatch", home, checkout, {})
     assert done.returncode == 0 and f"{_STEM}-rp1.0.json" in _results(tmp_path), done.stderr
     _stage(home, f"{_STEM}-rp1.0.json", 1.0)

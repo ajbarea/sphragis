@@ -41,8 +41,34 @@ file, and a new pinned commit goes into its `PINS`.
 
 **1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
 The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker>
-<first-run>`, beside the watch, submits every run from that one on, so for a single run take its three
-`make submit-pinned` lines.
+<first-run>`, beside the watch, submits all three steps of every run from that one on, from the
+`fa-pilots` checkout. Use it only where the training run itself has no result: `partition_run` stops on
+an existing one, and the two steps after it then never start. Where only a later step failed, submit
+that step alone, with its own `make submit-pinned` line.
+
+**Apache's 32 scoring jobs failed this way (issue #337).** They stop on an example too long for the
+model, and only the scoring step runs again. Once the old scoring jobs have ended, run this from a
+clean worktree on a branch that holds PR #338 (`submit-pinned` pushes the branch, so a detached
+worktree fails), not from `fa-pilots`:
+
+```bash
+mapfile -t S < <(python3 -c 'import json
+print(*json.load(open("datasets/results/admissible-partitions-apache.json"))["admissible"][:22], sep="\n")')
+for k in $(seq 22); do
+  RUN="ORG=apache,PARTITION_SEED=${S[k-1]},SEEDS=$k,TRAIN_SIZE=1850"
+  echo "apache pilot run $k seed ${S[k-1]}"
+  make submit-pinned JOB=likelihood_score TIME=04:00:00 SBATCH_ARGS="--export=ALL,$RUN"
+  [ "$k" -gt 10 ] && continue
+  echo "apache planted run $k seed ${S[k-1]}"
+  make submit-pinned JOB=likelihood_score TIME=04:00:00 \
+    SBATCH_ARGS="--export=ALL,$RUN,PLANT=1.0,PLANT_CONVENTION=code"
+done
+git rev-parse --short HEAD
+```
+
+Then add that short commit to `PINS` in `pilot-watch.py`, and in `submitted-2026-12-22.txt` replace
+each run's likelihood id with its new one. Before Apache is read (steps 2 to 4), bring main into
+`feat/member-pilot-results`: its older readers do not leave the example out.
 
 **2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
 empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id
@@ -120,40 +146,57 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   - #332 (branch `feat/decode-once-332`, worktree `.claude/worktrees/decode-332`, PR #336):
     `stored_decode.py` picks the run a job reads, the first decode where it records penalty 1.0
     and its adapters' digests.
-    **Done:** phylax could not scan the merge of main (techne#360), so with the orchestrator's yes
-    (2026-12-25) the branch became one commit on main; its old head stays on origin as
-    `keep/decode-332-e24ee17`, deleted only once the proof is read and the PR merged. Review round
-    3 (Opus, 2026-12-25) read that change on main: the conflicts are resolved rightly, and one
-    should-fix, now fixed: a first decode that records no adapter digest is not read, because the
-    scoring step could not check its weights. All 64 .NET and Apache runs record them; 20 OpenStack
-    and Wikimedia runs at 1.0 do not and keep their rescoring. **Next:** 1. push the commit if
-    origin's branch is still at e24ee17: `git push --force-with-lease=feat/decode-once-332:e24ee17
-    origin HEAD:feat/decode-once-332`; if the lease or the secret scan refuses, stop and tell the
-    orchestrator. 2. One fresh Opus reviewer reads the whole diff against main, until a round is
-    clean. 3. Green CI. 4. The proof, below. **Verify:** `uv run --no-sync pytest
+    **Done:** the code, reviewed clean at 3f9b80b. Main with #338 is merged in: a first decode from
+    before the length rule still holds Apache's too-long example, and the scoring step leaves it out
+    and records it as it does from a second decode (`test_length_jobs.py`). All 64 .NET and Apache
+    runs record their digests. 20 OpenStack and Wikimedia runs at 1.0 do not: each would need a
+    rescoring before it is scored again, and none has one yet. The proof's .NET half is equal
+    (TIGRIS 1474883 against the pilot's 1468453): every row and the verdict.
+    **Verify:** `uv run --no-sync pytest tests/unit/test_length_jobs.py
     tests/unit/experiment/test_runs.py tests/unit/experiment/test_cluster_env.py`.
-    **Open: the proof.** Two development scoring jobs on TIGRIS, 1474883 (.NET) and 1474884
-    (Apache), pinned at b13949b, read only the first decodes, from a data root of their own,
-    `~/ajsoftworks/sphragis-data-proof-332`. Never point them at `sphragis-data`: they would claim
-    the names Apache's queued jobs write. When they have ended:
-    1. `python3 ~/ajsoftworks/sphragis-data-local/github/proof-332.py` copies the scores back and
-       compares every row and verdict with the pilots' own scores of the same runs. Exit 0 equal for
-       both, 1 a failed job or different scores, 3 not all there yet, 6 login needed. Apache's
-       second-decode scores come from its own queued job 1468524, which may run after 1474884.
-    2. Exit 1: do not merge; report it.
-    3. Exit 0: put the row counts in the research log and in the PR, and in the Apache compute row
-       below say one pass a run (about 330 GPU-hours at K = 10).
-    4. Merge on that, green CI and no open comment. Then `submit-member.sh`, beside the watch, can
+    **Next:**
+    1. A fresh Opus reviewer reads the merge and the two tests it added.
+    2. The proof's Apache half. Its first job, 1474884, stopped on the too-long example (#337). Submit
+       it again from this worktree. It reads only the first decode, from a data root of its own, so it
+       cannot claim the name the regular scoring job (1475733) writes. Never point it at
+       `sphragis-data`:
+
+       ```bash
+       make submit-pinned JOB=likelihood_score TIME=01:30:00 \
+         SBATCH_ARGS="--export=ALL,SPHRAGIS_DATA=/home/ajb6289/ajsoftworks/sphragis-data-proof-332,ORG=apache,PARTITION_SEED=1,SEEDS=1,TRAIN_SIZE=1850"
+       ```
+
+    3. When it and 1475733 have COMPLETED, compare them. This prints `equal` or `not equal`, and
+       fails if a file is not there yet. `proof-332.py`, beside the watch, names the old jobs and is
+       not used:
+
+       ```bash
+       ssh -o BatchMode=yes tigris 'cd ~/ajsoftworks && python3 - apache' <<'PY'
+       import json, sys
+       n = f"partition-{sys.argv[1]}-p1-n1850"
+       roots = ("sphragis-data-proof-332", "sphragis-data")
+       a, b = (json.load(open(f"{r}/results/likelihood-{n}-rp1.0.json")) for r in roots)
+       read = [run["scored_from"].split("/")[-1] for run in (a, b)]
+       same = all(a.get(k) == b.get(k) for k in ("results", "verdict", "left_out_for_length"))
+       same = same and any(a["results"].values())
+       print("equal" if same and read == [f"rq1-{n}.json", f"rq1-{n}-rp1.0.json"] else "not equal")
+       PY
+       ```
+
+    4. Not equal: do not merge; report it. Equal: put the row counts in the research log and in the
+       PR, and in the Apache compute row below say one pass a run (about 330 GPU-hours at K = 10).
+    5. Merge on that, green CI and no open comment. Then `submit-member.sh`, beside the watch, can
        drop its `decoder_check` step, **but only once the checkout it submits from has this merge**:
        it pins the HEAD of `.claude/worktrees/fa-pilots`, and that branch's older
        `likelihood_score.sbatch` stops without a second decode. So bring main into
        `feat/member-pilot-results` first, by whoever holds that worktree. Then drop the step and
        nothing else (the scoring job depends on the partition job), check it with `bash -n`, and
-       correct step 1 of "Start here" (two `make submit-pinned` lines a run, not three) and the
-       H2 chain below, which still names `decoder_check`. Any run without a second decode is pinned
-       at or after #336's merge.
-    5. Remove the proof's data root on TIGRIS. Its `adapters` and `hf-cache` are links to the real
-       ones, so unlink those first and never delete through them.
+       correct step 1 of "Start here" (two steps a run, not three) and the H2 chain below, which
+       still names `decoder_check`. Any run without a second decode is pinned at or after #336's
+       merge.
+    6. Remove the proof's data root on TIGRIS. Its `adapters` and `hf-cache` are links to the real
+       ones, so unlink those first and never delete through them. Delete the branch
+       `keep/decode-332-e24ee17` on origin, this branch's old head.
 
 - **Issue #312, the replication members' development pilots (branch `feat/member-pilot-results`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
@@ -183,6 +226,16 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 - **Five steps added after registration.** All in the code (PRs #320, #322, #325); registered
   decisions, "Added after registration". Filed as the second OSF update and accepted 2026-12-24
   (PRs #330, #331); the five seals record that date and open on 2027-02-01.
+
+- **Issue #337, a held-out example too long for the model (branch `fix/long-held-out-examples`,
+  worktree `.claude/worktrees/long-example`).** A sixth step, proposed 2026-12-25; the third OSF
+  update decides it. `experiment/length.py` counts an example, decides whether it fits and reads what
+  a run left out; Apache's runs were decoded before it, so readers use
+  `datasets/results/long-examples-apache-dev.json`. Next: review, merge, then the scoring step again
+  for Apache's 32 runs ("Start here", step 1). Verify: `uv run pytest
+  tests/unit/experiment/test_length.py tests/unit/test_length_jobs.py
+  tests/unit/test_partition_pilot.py tests/unit/test_planted_check.py
+  tests/unit/experiment/test_decomposition.py`.
 
 - **Issue #277, check 5 and δ from one plant (papers S1): done, PR #281 merged (bc68789).** δ's
   plant (quote style on Python/PHP/JS, control-keyword spacing on C++/Java/C#, f = 1.0) is check 5
@@ -325,6 +378,7 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    |---|---|
    | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal |
    | Second OSF update: the five steps added after registration | ✅ filed and accepted 2026-12-24; its date is in the five committed `seal.json` files and is the earliest one taken (`split.SEAL_OPENERS`), so they open on 2027-02-01. Copied 2026-12-24 beside the corpora of Apache and .NET here, and beside all five in `corpus-v3` on TIGRIS; each has the committed file's SHA-256 |
+   | Third OSF update: held-out examples too long for the model are left out and counted (#337) | 📋 proposed 2026-12-25, not filed |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |

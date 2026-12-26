@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from sphragis.corpus.chains import chains_sha256
-from sphragis.experiment import cells, decomposition, partitions
+from sphragis.experiment import cells, decomposition, length, partitions
 from sphragis.experiment.cells import (
     K_COVERAGE,
     REGISTERED_METRIC,
@@ -84,6 +85,8 @@ def _inputs(
                     "corpora": {org: {"source": source}},
                     "results": _results(org, k),
                     **({} if battery is None else {"outcome_neutral": battery}),
+                    # Every test-window run is made under the rule and records what it left out.
+                    **({length.KEY: length.record({org: []})} if window == "test" else {}),
                 }
             )
         )
@@ -114,6 +117,7 @@ def _planted(tmp_path: Path, org: str) -> list[str]:
                 "corpora": {h: {"source": _source(org, root)} for h in (f"{org}-a", f"{org}-b")},
                 "verdict": {"verdict": "pass", "binding": True},
                 "results": results,
+                length.KEY: length.record({f"{org}-a": [], f"{org}-b": []}),
             }
         )
     )
@@ -1955,3 +1959,282 @@ def test_a_test_read_is_of_the_registered_rank_or_the_rerun(
         {"apache": report}, simulations=simulations, lora_rank=256
     )
     assert gate["lora_rank"] == 256 and gate["supplementary"]
+
+
+LONG: dict = {"id": "x1", "prompt_tokens": 17_710, "target_tokens": 17_652}
+
+
+def _list_long(tmp_path: Path, org: str, *entries: dict, window: str = "dev") -> None:
+    """The committed listing of a window's too-long examples, beside the runs."""
+    listing = {
+        "org": org,
+        "window": window,
+        "max_tokens": length.SCORING_MAX_LENGTH,
+        "examples": list(entries),
+        "universe": [f"x{i}" for i in range(2 * N)],
+    }
+    (tmp_path / f"long-examples-{org}-{window}.json").write_text(json.dumps(listing))
+
+
+def _unrecorded(path: Path) -> None:
+    """A run as made before the rule, which records nothing it left out."""
+    run = json.loads(path.read_text())
+    del run[length.KEY]
+    path.write_text(json.dumps(run))
+
+
+def _leaves_out(tmp_path: Path, k: int, org: str, *entries: dict) -> None:
+    """Run k as one made under the rule: the examples gone from every arm, and recorded."""
+    ids = {e["id"] for e in entries}
+    _rewrite_run(
+        tmp_path,
+        k,
+        lambda run: (
+            run
+            | {
+                "results": {
+                    arm: [r for r in rows if r["id"] not in ids]
+                    for arm, rows in run["results"].items()
+                },
+                length.KEY: length.record({org: list(entries)}),
+            }
+        ),
+    )
+
+
+def test_stored_runs_are_read_without_an_example_the_listing_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Runs decoded before the rule still hold it, and their exact match is read without it."""
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    _main(monkeypatch, argv)
+    before = json.loads((tmp_path / "pilot.json").read_text())
+    # Unknown is written as unknown: a missing field could be taken for a known zero.
+    assert before[length.KEY] == {"max_tokens": length.SCORING_MAX_LENGTH, "count": "unknown"}
+    assert "left out for length: unknown" in capsys.readouterr().out
+    _list_long(tmp_path, "openstack", LONG)
+    _main(monkeypatch, argv)
+    after = json.loads((tmp_path / "pilot.json").read_text())
+    assert after[length.KEY] == {
+        "max_tokens": length.SCORING_MAX_LENGTH,
+        "count": 1,
+        "examples": [LONG],
+        "read_from": "long-examples-openstack-dev.json",
+    }
+    assert (after["examples"], before["examples"]) == (2 * N - 1, 2 * N)
+    assert after["estimate"] > before["estimate"]
+    # Its own count, never among the examples missing from some run.
+    assert after["dropped"] == 0
+    assert "left out for length: 1" in capsys.readouterr().out
+
+
+def test_a_listing_of_none_leaves_the_report_as_it_was(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    _main(monkeypatch, argv)
+    before = json.loads((tmp_path / "pilot.json").read_text())
+    capsys.readouterr()
+    _list_long(tmp_path, "openstack")
+    _main(monkeypatch, argv)
+    after = json.loads((tmp_path / "pilot.json").read_text())
+    unknown = before.pop(length.KEY)
+    assert unknown["count"] == "unknown" and length.KEY not in after
+    assert before | {"provenance": None} == after | {"provenance": None}
+    assert "left out for length: 0" in capsys.readouterr().out
+
+
+def test_runs_made_under_the_rule_report_their_own_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    for k in range(1, 5):
+        _leaves_out(tmp_path, k, "openstack", LONG)
+    _main(monkeypatch, argv)
+    report = json.loads((tmp_path / "pilot.json").read_text())
+    assert (report[length.KEY]["count"], report["dropped"]) == (1, 0)
+    assert report[length.KEY]["read_from"] == length.RECORDED
+    # A run made under the rule that left nothing out says so.
+    for k in range(1, 5):
+        _leaves_out(tmp_path, k, "openstack")
+    _main(monkeypatch, argv)
+    assert json.loads((tmp_path / "pilot.json").read_text())[length.KEY]["count"] == 0
+
+
+@pytest.mark.parametrize("window", ["dev", "test"])
+def test_runs_that_leave_out_different_examples_are_not_read_as_dropping_them(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    members: None,
+    window: str,
+) -> None:
+    """One example in 48 is above the 1% that may be missing, so the ceiling is lifted here: the
+    refusal is the rule's own, by name."""
+    monkeypatch.setattr(partitions, "MAX_DROPPED_SHARE", 1.0)
+    argv = _replication_argv(tmp_path, window)
+    for k in range(1, 5):
+        _leaves_out(tmp_path, k, "apache", *([LONG] if k != 3 else []))
+    with pytest.raises(SystemExit, match=r"x1 \(17710 \+ 17652 = 35362 tokens\).*run-3\.json"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+def test_a_run_that_does_not_say_is_refused_beside_runs_that_do(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    for k in (1, 2, 3):
+        _leaves_out(tmp_path, k, "openstack")
+    with pytest.raises(SystemExit, match=r"run-4\.json.*unknown"):
+        _main(monkeypatch, argv)
+
+
+def test_a_test_read_states_the_count_before_a_score_is_read(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    members: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    argv = _replication_argv(tmp_path, "test")
+    for k in range(1, 5):
+        _leaves_out(tmp_path, k, "apache", LONG)
+    seen = {}
+
+    def first_score(*args: object, **kwargs: object) -> None:
+        seen["out"] = capsys.readouterr().out
+        raise ValueError("stop at the first score")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(partition_pilot, "positive_control_crossed", first_score)
+        with pytest.raises(SystemExit, match="stop at the first score"):
+            _main(patched, argv)
+    assert "apache test window, left out for length: 1" in seen["out"]
+    _main(monkeypatch, argv)
+    report = json.loads((tmp_path / "pilot.json").read_text())
+    assert report[length.KEY]["count"] == 1
+    assert report["examples"] == 2 * N - 1
+    # The gate carries the member's count.
+    gated = decomposition.replication_gate(
+        {"apache": report}, simulations={"apache": _simulation(tmp_path)}
+    )
+    assert gated["cells"]["apache"][length.KEY] == report[length.KEY]
+
+
+def test_a_cell_that_mixes_recorded_and_listed_runs_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two runs state their own zero and two are read from the listing: the zero is stated, since
+    no report from before the rule held such runs, and both places are named."""
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    for k in (1, 2):
+        _leaves_out(tmp_path, k, "openstack")
+    _list_long(tmp_path, "openstack")
+    _main(monkeypatch, argv)
+    assert json.loads((tmp_path / "pilot.json").read_text())[length.KEY] == {
+        "max_tokens": length.SCORING_MAX_LENGTH,
+        "count": 0,
+        "examples": [],
+        "read_from": f"long-examples-openstack-dev.json, {length.RECORDED}",
+    }
+
+
+@pytest.mark.parametrize("window", ["dev", "test"])
+@pytest.mark.parametrize("coverage", [False, True], ids=["pilot", "k-coverage"])
+def test_a_k_from_a_pilot_that_does_not_know_its_count_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None, window: str, coverage: bool
+) -> None:
+    argv = _replication_argv(tmp_path, window)
+    sizing = _sizing(tmp_path, "apache") if "--sizing" not in argv else []
+    argv += sizing
+    path = Path(argv[argv.index("--sizing") + 1])
+    source = json.loads(path.read_text())
+    if coverage:
+        source |= {"kind": "k_coverage", "runs": len(ADMISSIBLE)}
+    path.write_text(json.dumps(source | length.stated(None)))
+    with pytest.raises(SystemExit, match=r"\.json: .*left out for length is unknown"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+@pytest.mark.parametrize("which", ["run-2.json", "long-examples-openstack-dev.json"])
+def test_a_malformed_record_or_listing_stops_the_read_by_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    _list_long(tmp_path, "openstack")
+    path = tmp_path / which
+    held = json.loads(path.read_text())
+    if which.startswith("run"):
+        held[length.KEY] = None
+    else:
+        del held["universe"]
+    path.write_text(json.dumps(held))
+    with pytest.raises(SystemExit, match=re.escape(which)):
+        _main(monkeypatch, argv)
+
+
+def test_a_test_read_with_no_count_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    argv = _replication_argv(tmp_path, "test")
+    for k in range(1, 5):
+        _rewrite_run(tmp_path, k, lambda run: {f: v for f, v in run.items() if f != length.KEY})
+    with pytest.raises(SystemExit, match="not read: .*left out for length: unknown"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+def test_a_planted_run_whose_verdict_counts_a_too_long_example_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its verdict is stored, so the reader cannot take the example out of it."""
+    argv = [*_inputs(tmp_path, "openstack"), *_planted(tmp_path, "openstack")]
+    argv += ["--out", str(tmp_path / "pilot.json")]
+    _unrecorded(_planted_file(argv))
+    _main(monkeypatch, argv)
+    _list_long(tmp_path, "openstack", LONG)
+    with pytest.raises(SystemExit, match=r"planted\.json.*verdict.*x1"):
+        _main(monkeypatch, argv)
+
+
+@pytest.mark.parametrize("known", [False, True], ids=["unknown", "recorded"])
+def test_a_development_read_prints_what_its_planted_run_left_out(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    known: bool,
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), *_planted(tmp_path, "openstack")]
+    argv += ["--out", str(tmp_path / "pilot.json")]
+    if not known:
+        _unrecorded(_planted_file(argv))
+    _main(monkeypatch, argv)
+    count = 0 if known else "unknown"
+    assert f"planted.json, left out for length: {count}" in capsys.readouterr().out
+    # The report says what the job printed.
+    report = json.loads((tmp_path / "pilot.json").read_text())
+    assert report["planted_convention"][length.KEY]["count"] == count
+
+
+def test_a_test_read_whose_planted_run_does_not_say_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    """Check 5 would pass on a verdict that may count an example too long for the model."""
+    argv = _replication_argv(tmp_path, "test")
+    _unrecorded(_planted_file(argv))
+    with pytest.raises(SystemExit, match=r"not read: .*planted\.json.*for length: unknown"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+def test_a_test_read_states_a_listed_zero(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    """A development report omits a zero read from a listing; a test read never does."""
+    argv = _replication_argv(tmp_path, "test")
+    for k in range(1, 5):
+        _unrecorded(tmp_path / f"run-{k}.json")
+    _list_long(tmp_path, "apache", window="test")
+    _main(monkeypatch, argv)
+    stated = json.loads((tmp_path / "pilot.json").read_text())[length.KEY]
+    assert (stated["count"], stated["read_from"]) == (0, "long-examples-apache-test.json")

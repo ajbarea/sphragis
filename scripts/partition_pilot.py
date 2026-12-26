@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from sphragis.corpus.chains import chain_map, chains_sha256, relabel
-from sphragis.experiment import decomposition
+from sphragis.experiment import decomposition, length
 from sphragis.experiment.cells import (
     K_COVERAGE,
     REGISTERED_METRIC,
@@ -324,6 +324,7 @@ def main() -> None:
     ranks: set[Any] = set()
     cell_made: dict[str, list[Any]] = {}
     batteries = []
+    left_out: dict[str, length.LeftOut | None] = {}
     for k, path in enumerate(args.runs, start=1):
         run = json.loads(path.read_text())
         battery = recorded_battery(run, path)
@@ -350,6 +351,10 @@ def main() -> None:
             if run.get("foreign") != arms:
                 raise SystemExit(f"{path}: carries foreign arms {run.get('foreign')}, not {arms}")
             pools.add((run.get("foreign_pool") or {}).get("pool_sha256"))
+        try:
+            left_out[str(path)] = length.of_run(run, path, org=args.org, accept=(length.UNKNOWN,))
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
         runs.append((run["results"], k))
         decoders.add(json.dumps(decoder(run), sort_keys=True))
         ranks.add(run.get("lora_rank"))
@@ -362,6 +367,17 @@ def main() -> None:
     lora_rank = next(iter(ranks))
     if len(decoders) != 1:
         raise SystemExit(f"runs decoded differently, not one study: {sorted(decoders)}")
+    # An example too long for the model is in no measure (registered decisions, "Added after
+    # registration", 2026-12-25): the runs' one set of them is stated here, before any score is
+    # read, and runs decoded before the rule are cut to it.
+    try:
+        left = length.agreed(left_out, accept=(length.UNKNOWN,))
+    except ValueError as error:
+        raise SystemExit(f"not read: {error}") from error
+    evaluated = ", ".join(sorted(w.split(" -> ")[-1] for w in windows))
+    print(f"{args.org} {evaluated} window, {length.said(left)}", flush=True)
+    if left is not None:
+        runs = [(length.without(results, left), k) for results, k in runs]
     cluster_unit: dict[str, Any] = {"unit": "change"}
     if args.chains:
         chains = json.loads(args.chains.read_text())
@@ -416,6 +432,10 @@ def main() -> None:
         except ValueError as error:
             raise SystemExit(f"--lexer-sure: {error}") from error
         lexer_dropped = {"examples_dropped": dropped_examples}
+    # A development report published before the rule states no count where the listing names none.
+    state = length.stated if window == "test" else length.stated_if_new
+    if window == "test" and left is None:
+        raise SystemExit("not read: a test read states what its runs left out for length: unknown")
     if window == "test":
         # Fixed before the test window: who is read, its K, and the draws its interval takes.
         if not args.sizing:
@@ -490,6 +510,17 @@ def main() -> None:
     planted = None
     if args.planted:
         planted_run = json.loads(args.planted.read_text())
+        try:
+            planted_left = length.of_verdict(
+                planted_run, args.planted, org=args.org, accept=(length.UNKNOWN,)
+            )
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+        planted_said = f"{args.planted.name}, {length.said(planted_left)}"
+        # Its verdict may count an example too long for the model, so check 5 cannot rest on it.
+        if window == "test" and planted_left is None:
+            raise SystemExit(f"not read: a test read's check 5 run does not say: {planted_said}")
+        print(planted_said, flush=True)
         # Check 5 reads the planted run's verdict, which is on the metric the run was scored by.
         if planted_run.get("metric", "exact_match") != cell_metric:
             raise SystemExit(
@@ -506,6 +537,7 @@ def main() -> None:
         if wrong_file is not None:
             raise SystemExit(f"{args.planted} is not {args.org}'s check 5 run: {wrong_file}")
         planted = {"file": str(args.planted), "passed": check.passed, **check.evidence}
+        planted |= state(planted_left)
         if not apparatus_holds([check]):
             if window == "test":
                 withdraw(args.out, args.org, check, lora_rank=lora_rank)
@@ -773,6 +805,7 @@ def main() -> None:
             "examples": reduced["examples"],
             **{key: reduced[key] for key in fields},
         }
+    stated = state(left)
     head = {
         "hypothesis",
         "foreign_source",
@@ -797,6 +830,7 @@ def main() -> None:
         "provenance",
         "positive_control",
         "joint",
+        *stated,
     }
     if head & set(cell):
         raise SystemExit(f"cell keys {sorted(head & set(cell))} would overwrite the report's")
@@ -817,6 +851,7 @@ def main() -> None:
         "sensitivity": simulation,
         "planted_convention": planted,
         "outcome_neutral_runs": batteries,
+        **stated,
         **cell,
         "sizing": sizing,
         "without": without,

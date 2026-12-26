@@ -267,7 +267,8 @@ decoded_run() {
   local name="$1" stem="$2" path
   if ! path="$(uv run --no-sync python scripts/stored_decode.py "$stem" "$REPETITION_PENALTY")"; then
     echo "run partition_run.sbatch with the same variables first (then foreign_arms.sbatch, for" \
-      "FOREIGN_SOURCE), or decoder_check.sbatch on a run stored at another penalty" >&2
+      "FOREIGN_SOURCE), or decoder_check.sbatch on a run stored at another penalty or without its" \
+      "adapters' digests" >&2
     return 1
   fi
   printf -v "$name" '%s' "$path"

@@ -6,7 +6,7 @@ description: Every choice fixed before the seal opens, with the measurement that
 # Registered decisions
 
 Each decision below is fixed before the seal opens and stated in the Stage 1 report, except what
-opens the seal (Fetch horizon, changed 2026-12-08) and five steps added after registration, which
+opens the seal (Fetch horizon, changed 2026-12-08) and the steps added after registration, which
 have a section of their own. Every one is recorded with the evidence that chose it, so a reader can
 check the choice rather than take it. Changing one after the test window is fetched is a protocol
 deviation and has to be declared as one.
@@ -579,13 +579,16 @@ settle, and a fifth it states in a way no Gerrit test read can meet. The study's
 first four on 2026-12-22, on the evidence and with the weak points given here. The fifth, relation
 chains for test changes, was proposed the same day, and the author decided it on 2026-12-24 with the
 update that holds it. All five are in the second OSF update, filed and accepted on 2026-12-24, before
-the test window is fetched (the first, of 2026-12-19, changed what opens the seal), and the paper
-reports each as a deviation or an unregistered step. No hypothesis, metric, interval, pass rule or δ
-changes. Clarifications of registered wording, such as whose commit message counts for a GitHub AI
-trailer, are dated in the research log.
+the test window is fetched (the first, of 2026-12-19, changed what opens the seal). A sixth step,
+the held-out examples too long for the model, was proposed on 2026-12-25 and is not the author's
+decision yet: the author decides it by filing the third update, which holds it alone, before the
+test window is fetched. The paper reports each step as a deviation or an unregistered step. No
+hypothesis, metric, interval, pass rule or δ changes. Clarifications of registered wording, such as
+whose commit message counts for a GitHub AI trailer, are dated in the research log.
 
 Numbers and sources: research log, 2026-12-22, "Four steps the registered plan does not settle" and,
-for the fifth, "Relation chains for test changes".
+for the fifth, "Relation chains for test changes"; for the sixth, 2026-12-25, "A held-out example
+the model cannot read whole".
 
 ### .NET's planned test size: projected from its development rate (2026-12-22)
 
@@ -675,6 +678,39 @@ rate. A few test chains will also contain a change with examples in the training
 test changes are not fully independent of the data the models were trained on: with the development
 window standing in, 2 of OpenStack's 211 chains, 1 of Wikimedia's 441 and 9 of Qt's 368 do.
 
+### Held-out examples too long for the model: left out of every measure, and counted (proposed 2026-12-25, decided by the update)
+
+The plan scores every held-out example, and has no rule for one the model cannot read whole. The
+registered model, as configured, reads 32,768 tokens at once. The plan's text does not state that
+limit; the lengths it gives are the 2,048-token training context and the 256 new tokens of
+decoding. One Apache example in the development window is too long: an SVG drawing
+(`apache/ignite-3#6538`) of 17,710 tokens of prompt and 17,652 of target. The scoring step stops on
+it, and would stop the same way in the sealed read.
+**A held-out example whose prompt and target together, as the scoring step counts them, exceed
+32,768 tokens is left out of every measure: the likelihood and exact match, in every arm, of every
+organization, in the development and the test window. The number left out is reported for each
+organization and window.** Runs of one cell must leave out the same examples, and a test read that
+cannot state the number, for its own runs or for its check 5 run, is refused.
+
+Apache's development window holds 3,699 examples. The plan excludes projects without
+training-window examples, and 142 of the 3,699 are theirs, so each run scores the other 3,557. The
+long example is one of those. OpenStack, Wikimedia, Qt and .NET have none in their development
+windows, so none of their results changes.
+
+*Weak points.* The rule was written after a scoring job failed on that example. No likelihood,
+leakage or exact-match value of Apache was looked at for this choice. It was known that all 32
+Apache runs had passed their leakage check, since a run that fails it halts before it trains. The
+measures now describe the examples that fit the model, not every example: an adapter that did better
+or worse on very long files would not show it. Apache's 32 stored runs were decoded before the rule,
+and the checks each of them recorded (leakage, non-degeneracy) still count the example. How many test
+examples will be left out is not known before the fetch. For Apache about five are expected, inferred
+from 6 of the 35,704 in its earlier windows. Wikimedia, Qt and .NET may lose some too: their
+training windows hold 2 of 4,184, 1 of 7,493 and 1 of 6,266 that are too long. OpenStack's three
+windows hold none. The model's card describes a longer context (YaRN), which was left aside: it is
+another model setup, and every organization would have to be scored again. No official guidance was
+found on an exclusion met in a pilot. The general advice is to update the registration or be open
+about the change (Center for Open Science, 2017, "Preregistration: A Plan, Not a Prison").
+
 ## Data read before this report
 
 The Stage 1 report states in brief what was read before it was written and which rules changed
@@ -712,6 +748,7 @@ Qt's foreign organization (V8, AOSP, Fuchsia).
 | cells, pass rule, Holm, verdicts (`confirmatory_gate` on test reads), the replication family | [`sphragis/experiment/decomposition.py`](https://github.com/ajbarea/sphragis/blob/main/sphragis/experiment/decomposition.py) |
 | K, the reading over partitions, the spread rule | [`sphragis/experiment/partitions.py`](https://github.com/ajbarea/sphragis/blob/main/sphragis/experiment/partitions.py) |
 | power and the detectable effect at a test window's realised size (Fetch horizon) | [`scripts/power_at_size.py`](https://github.com/ajbarea/sphragis/blob/main/scripts/power_at_size.py) |
+| the held-out examples too long for the model | [`sphragis/experiment/length.py`](https://github.com/ajbarea/sphragis/blob/main/sphragis/experiment/length.py) |
 | what makes a cell readable, the test-window read's resamples and seed | [`sphragis/experiment/cells.py`](https://github.com/ajbarea/sphragis/blob/main/sphragis/experiment/cells.py) |
 | readings beside the pass rule, across organizations | [`sphragis/experiment/across.py`](https://github.com/ajbarea/sphragis/blob/main/sphragis/experiment/across.py) |
 | estimand, interval | [`sphragis/measure/stats.py`](https://github.com/ajbarea/sphragis/blob/main/sphragis/measure/stats.py) |

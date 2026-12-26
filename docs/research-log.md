@@ -12295,3 +12295,83 @@ dropping it takes a code change (issue #332).
 **Corrected.** The entry "Check 5 on δ's plant" (2026-11-17) calls its "changed" column a share of
 the half's training examples. It is a share of all the half's examples, every window included (Qt's
 partition 13, half a: 4,492 examples, 3,628 of them training). No reading rests on the word.
+
+### A held-out example the model cannot read whole (2026-12-25)
+
+Issue #337. Apache's scoring step stopped in every run on one development example. The step reads
+prompt and target in one pass, the model as configured reads 32,768 tokens, and the example holds
+35,362: 17,710 of prompt and 17,652 of target. It is an SVG drawing, `flow.svg` in
+`apache/ignite-3#6538`. The step refuses an example that does not fit rather than cut it, so a run
+that holds one has no score at all. The comment beside the limit said no held-out example was
+refused for length. That was never checked on Apache, and it is corrected. The registered plan's
+text states no such limit: the lengths it gives are the 2,048-token training context and the 256
+new tokens of decoding.
+
+**How many there are** (`long-examples-<org>-dev.json`, counted by the scoring step's own function on
+the pinned tokenizer):
+
+| development window | held-out examples | too long | longest that fits, tokens |
+|---|---|---|---|
+| Apache | 3,699 | 1 | 3,290 |
+| OpenStack | 515 | 0 | 1,071 |
+| Wikimedia | 747 | 0 | 2,222 |
+| Qt | 809 | 0 | 783 |
+| .NET | 752 | 0 | 4,610 |
+
+These are the windows' own counts. The runs score fewer, because the plan excludes projects without
+training-window examples: for Apache 142 of the 3,699 are excluded, so a run scores 3,557, and the
+long example is one of them.
+
+No other development example comes near the limit. Over Apache's pilot, training and development
+windows 6 of 35,704 examples are too long (`by_window` in its file: 0 of 3,017, 5 of 28,988 and 1 of
+3,699). Training already skips the five in its window, whose budget is shorter. At that rate the test
+window, about 28,700 examples at the projected size (entry above), would hold about five. That is an
+inference, not a count. Other test windows may lose some too: Wikimedia's training window holds 2 too
+long of 4,184, Qt's 1 of 7,493 and .NET's 1 of 6,266. OpenStack's three windows hold none.
+
+**The rule, proposed today.** A held-out example that does not fit is left out of every measure, in
+every arm, of every organization and in both windows, and the number left out is reported
+(registered decisions, "Added after registration"). The study's author has not decided it: he does by
+filing the third update of the registration, which holds this step alone. No hypothesis, metric,
+interval, pass rule or δ changes.
+
+**What was looked at.** The example, its two lengths and the counts above. No likelihood, leakage or
+exact-match value of Apache was looked at for this choice. It was known that all 32 runs had passed
+their leakage check, since a run that fails it halts before it trains.
+
+**What was left aside.**
+
+- *Leaving it out of the likelihood alone.* The likelihood and exact match would then describe
+  different examples.
+- *Leaving it out for Apache alone.* The rule would name an organization, and another one's sealed
+  read could stop the same way.
+- *A longer context.* The model's card describes one (YaRN). It is another model setup, and every
+  organization would have to be scored again under it.
+- *Cutting the text.* A cut target is another task than the one the plan registers.
+
+**Weak points.** The rule was written after a failed job, not after a result. The measures now describe the
+examples that fit the model. Apache's 22 pilot and ten check 5 runs were decoded before the rule, and
+the leakage and non-degeneracy checks stored with them still count the example. No official guidance
+was found on an exclusion met in a pilot. The general advice is to update the registration or to be
+open about the change ([Center for Open Science,
+2017](https://www.cos.io/blog/preregistration-plan-not-prison); [OSF,
+preregistration](https://help.osf.io/article/145-preregistration)). The limit is in the [model's
+card](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct).
+
+**What the code does.** One function counts an example and decides whether it fits
+(`experiment.length`). The scoring step and a new decoding run leave the example out and record its
+id and two lengths. Apache's stored runs are not decoded again: a reader takes the listing above
+from beside them and leaves the example out of their exact match too. A run with neither a record
+nor a listing reads as unknown and is reported as unknown, and a test read refuses it, for its own
+runs and for its check 5 run. Every reader of a report takes the count through `length.count`,
+which returns a number or refuses. A development pilot with an unknown count sizes no K, and a
+plant whose runs' count is unknown withdraws no organization. A report from before the rule states
+no count and stays valid there. A record that misses a listed example the run still scores is
+refused. Runs of one cell that leave out different examples are refused by name, so the count of
+examples missing from some run cannot hide it. The 77 published readings of OpenStack, Wikimedia,
+Qt and .NET were made again, with the code before this change and after it: 76 come out the same,
+and one cannot be made with either, since its runs are not in the repository. No published file
+changes.
+
+**What follows.** Only the last step, scoring, runs again for Apache's 32 runs, from a commit that
+holds this (the commands are in `IMPL.md`). No test data has been requested or read.
