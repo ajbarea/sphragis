@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from sphragis.experiment import length
 from sphragis.experiment.cells import registered_plant
 
 _SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "reading.py"
@@ -184,3 +185,13 @@ def test_nets_failed_first_plant_leaves_it_with_none_registered() -> None:
     assert report["registered_plant"] is None
     with pytest.raises(ValueError, match="dotnet"):
         registered_plant("dotnet")
+
+
+def test_a_planted_summary_says_which_runs_do_not_know_their_count(tmp_path: Path) -> None:
+    path = _planted(tmp_path)
+    assert "left out for length" not in reading.planted_summary(path)
+    report = json.loads(path.read_text())
+    report["by_run"][0] |= length.stated(length.LeftOut((), length.RECORDED))
+    report["by_run"][1] |= length.stated(None)
+    path.write_text(json.dumps(report))
+    assert "left out for length by run: 0, unknown, unstated" in reading.planted_summary(path)

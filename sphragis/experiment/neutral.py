@@ -28,7 +28,7 @@ from statistics import fmean
 from typing import Any
 
 from sphragis.corpus.dedup import pair_text, shingles
-from sphragis.experiment import cells
+from sphragis.experiment import cells, length
 from sphragis.experiment.cells import PLANT_ORDER, REGISTERED_METRIC, registered_plant
 from sphragis.experiment.runner import to_clusters
 from sphragis.experiment.runs import made_with
@@ -390,6 +390,8 @@ def _failed_plant(reading: Mapping[str, Any], *, org: str) -> frozenset[int]:
             and 0 <= projected <= 1
         ):
             raise ValueError(f"{org}: {run.get('file')} records no result for {plant}")
+        # Its verdict may count an example too long for the model, so it is not known to fail.
+        length.count(run, where=f"{org}: {run.get('file')}", accept=(length.UNSTATED,))
     if not plant_runs_whole(runs):
         raise ValueError(
             f"{org}: {plant} is not read on {REGISTERED_RUNS} runs of different partitions on "

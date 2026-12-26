@@ -682,9 +682,10 @@ window standing in, 2 of OpenStack's 211 chains, 1 of Wikimedia's 441 and 9 of Q
 
 The plan scores every held-out example, and has no rule for one the model cannot read whole. The
 registered model, as configured, reads 32,768 tokens at once. The plan's text does not state that
-limit; the only length it gives is the 2,048-token context of training. One Apache example in the
-development window is too long: an SVG drawing (`apache/ignite-3#6538`) of 17,710 tokens of prompt
-and 17,652 of target. The scoring step stops on it, and would stop the same way in the sealed read.
+limit; the lengths it gives are the 2,048-token training context and the 256 new tokens of
+decoding. One Apache example in the development window is too long: an SVG drawing
+(`apache/ignite-3#6538`) of 17,710 tokens of prompt and 17,652 of target. The scoring step stops on
+it, and would stop the same way in the sealed read.
 **A held-out example whose prompt and target together, as the scoring step counts them, exceed
 32,768 tokens is left out of every measure: the likelihood and exact match, in every arm, of every
 organization, in the development and the test window. The number left out is reported for each

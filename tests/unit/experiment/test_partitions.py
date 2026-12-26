@@ -340,10 +340,15 @@ def test_a_cell_written_to_json_reads_the_same_through_the_replication_gate(
         **cell,
         "window": "test",
         "lora_rank": 32,
-        "planted_convention": {"passed": True, "convention": "code", "fraction": 1.0},
+        "planted_convention": {
+            "passed": True,
+            "convention": "code",
+            "fraction": 1.0,
+            **length.stated(length.LeftOut((), length.RECORDED)),
+        },
         "run_files": ["run-1.json"],
         "outcome_neutral_runs": [{"file": "run-1.json", "recorded": True, "holds": True}],
-        length.KEY: length.report(length.LeftOut((), length.RECORDED)),
+        **length.stated(length.LeftOut((), length.RECORDED)),
         "metric": "logprob_per_token",
         "positive_control": {
             "name": "positive_control_crossed:apache",

@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 
 from sphragis.corpus.chains import chains_sha256
+from sphragis.experiment import length
 from sphragis.experiment.partitions import K_MAX
 from sphragis.measure.stats import Cluster
 
@@ -73,6 +74,7 @@ def _report(**fields: Any) -> dict:
             "spread_target": "sizing_bound_90",
             "spread_targets": _CALIBRATION,
         },
+        **length.stated(length.LeftOut((), length.RECORDED)),
         **fields,
     }
 
@@ -96,6 +98,7 @@ def test_the_lift_and_run_shift_are_the_ones_that_registered_each_bound() -> Non
             "calibrated on another pilot",
         ),
         (_report(org="wikimedia"), _simulation(), "report for 'wikimedia'"),
+        (_report(**length.stated(None)), _simulation(), "left out for length is unknown"),
     ],
 )
 def test_a_report_read_under_another_simulation_is_refused(

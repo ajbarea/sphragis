@@ -793,7 +793,7 @@ def _read_cells(
             # The registered sensitivities the report read (partition_pilot.py --without).
             "without": readings,
             # The held-out examples too long for the model, which no measure counts.
-            length.KEY: report[length.KEY],
+            **length.carried(report, where=org),
             # Reported beside the verdicts, binding none (Stage 1 report): the change-averaged
             # estimate, the read's check 2, and on an H2 read of s its joint reading.
             "change_averaged": report.get("change_averaged"),
@@ -895,7 +895,7 @@ def _across(
 
 def _same_runs(whole: Mapping[str, Any], other: Mapping[str, Any], org: str) -> None:
     """Refuse co-primary reads of one organization that did not score the same runs and changes."""
-    for field in ("runs", "changes", "run_files", length.KEY):
+    for field in ("runs", "changes", "run_files", *length.carried(whole, where=org)):
         if whole.get(field) != other.get(field):
             raise ValueError(f"{org}: the co-primary read has {field} unlike the whole score's")
 
@@ -1444,7 +1444,7 @@ def replication_gate(
             # The registered sensitivities the report read (partition_pilot.py --without).
             "without": readings,
             # The member's held-out examples too long for the model, which no measure counts.
-            length.KEY: cell[length.KEY],
+            **length.carried(cell, where=org),
             # Beside the verdict, binding none, as `confirmatory_gate` carries them.
             "change_averaged": cell.get("change_averaged"),
             "positive_control": cell.get("positive_control"),

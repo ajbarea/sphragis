@@ -644,7 +644,7 @@ def _fixture_members_registered(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 #: What a test read's report states when every example fits the model.
-_NONE_LEFT_OUT = length.report(length.LeftOut((), length.RECORDED))
+_NONE_LEFT_OUT = length.stated(length.LeftOut((), length.RECORDED))[length.KEY]
 
 
 def _replication_cell(
@@ -674,6 +674,7 @@ def _replication_cell(
         "planted_convention": {
             "passed": True,
             **dict(zip(("convention", "fraction"), _plant(org), strict=True)),
+            length.KEY: _NONE_LEFT_OUT,
         },
         "run_files": ["run-1.json"],
         "outcome_neutral_runs": [{"file": "run-1.json", "recorded": True, "holds": True}],
@@ -878,6 +879,7 @@ def test_a_frozen_member_outside_the_family_is_refused(frozen) -> None:
 
 
 _GOOD = _replication_cell(0.01, 0.02, 0.001)
+_CHECK_5 = {k: v for k, v in _GOOD["planted_convention"].items() if k != length.KEY}
 _SIM = {"apache": _sim(0.03)}
 
 
@@ -981,6 +983,21 @@ _SIM = {"apache": _sim(0.03)}
             "apache: no count of the examples left out",
         ),
         ({"apache": _GOOD | {length.KEY: None}}, _SIM, "apache: no count of the examples left out"),
+        (
+            {"apache": _GOOD | length.stated(None)},
+            _SIM,
+            "apache: the count of the examples left out for length is unknown",
+        ),
+        (
+            {"apache": _GOOD | {"planted_convention": _CHECK_5 | length.stated(None)}},
+            _SIM,
+            "apache's check 5 run: the count of the examples left out for length is unknown",
+        ),
+        (
+            {"apache": _GOOD | {"planted_convention": _CHECK_5}},
+            _SIM,
+            "apache's check 5 run: no count of the examples left out",
+        ),
         (
             {"apache": _GOOD | {length.KEY: _NONE_LEFT_OUT | {"count": 2}}},
             _SIM,
@@ -1117,6 +1134,18 @@ def test_replication_gate_refuses(frozen, cells: Any, simulations: Any, match: s
     frozen("apache")
     with pytest.raises(ValueError, match=match):
         replication_gate(cells, simulations=simulations)
+
+
+def test_a_read_is_refused_an_unknown_count_before_it_is_written(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`partition_pilot.py` calls this on its report first, so it cannot rest on what a gate
+    refuses when it carries the count on."""
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", ("apache",))
+    registered = decomposition.registered_read("apache")
+    cells.require_test_read(_GOOD, org="apache", expected=registered)
+    with pytest.raises(ValueError, match="^apache: .*left out for length is unknown"):
+        cells.require_test_read(_GOOD | length.stated(None), org="apache", expected=registered)
 
 
 @pytest.mark.parametrize(
@@ -2036,7 +2065,7 @@ def test_the_coprimary_read_must_score_the_same_runs(admitted, field: str) -> No
     long = {"id": "x1", "prompt_tokens": 17_710, "target_tokens": 17_652}
     another = {
         "run_files": ["run-2.json"],
-        length.KEY: length.report(length.LeftOut((long,), length.RECORDED)),
+        **length.stated(length.LeftOut((long,), length.RECORDED)),
     }
     other["openstack"][field] = another.get(field, 7)
     with pytest.raises(ValueError, match=f"openstack: the co-primary read has {field}"):

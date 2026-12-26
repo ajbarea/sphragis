@@ -352,7 +352,7 @@ def main() -> None:
                 raise SystemExit(f"{path}: carries foreign arms {run.get('foreign')}, not {arms}")
             pools.add((run.get("foreign_pool") or {}).get("pool_sha256"))
         try:
-            left_out[str(path)] = length.of_run(run, path, org=args.org)
+            left_out[str(path)] = length.of_run(run, path, org=args.org, accept=(length.UNKNOWN,))
         except ValueError as error:
             raise SystemExit(str(error)) from error
         runs.append((run["results"], k))
@@ -371,7 +371,7 @@ def main() -> None:
     # registration", 2026-12-25): the runs' one set of them is stated here, before any score is
     # read, and runs decoded before the rule are cut to it.
     try:
-        left = length.agreed(left_out)
+        left = length.agreed(left_out, accept=(length.UNKNOWN,))
     except ValueError as error:
         raise SystemExit(f"not read: {error}") from error
     evaluated = ", ".join(sorted(w.split(" -> ")[-1] for w in windows))
@@ -432,6 +432,8 @@ def main() -> None:
         except ValueError as error:
             raise SystemExit(f"--lexer-sure: {error}") from error
         lexer_dropped = {"examples_dropped": dropped_examples}
+    # A development report published before the rule states no count where the listing names none.
+    state = length.stated if window == "test" else length.stated_if_new
     if window == "test" and left is None:
         raise SystemExit("not read: a test read states what its runs left out for length: unknown")
     if window == "test":
@@ -509,7 +511,9 @@ def main() -> None:
     if args.planted:
         planted_run = json.loads(args.planted.read_text())
         try:
-            planted_left = length.of_verdict(planted_run, args.planted, org=args.org)
+            planted_left = length.of_verdict(
+                planted_run, args.planted, org=args.org, accept=(length.UNKNOWN,)
+            )
         except ValueError as error:
             raise SystemExit(str(error)) from error
         planted_said = f"{args.planted.name}, {length.said(planted_left)}"
@@ -533,6 +537,7 @@ def main() -> None:
         if wrong_file is not None:
             raise SystemExit(f"{args.planted} is not {args.org}'s check 5 run: {wrong_file}")
         planted = {"file": str(args.planted), "passed": check.passed, **check.evidence}
+        planted |= state(planted_left)
         if not apparatus_holds([check]):
             if window == "test":
                 withdraw(args.out, args.org, check, lora_rank=lora_rank)
@@ -800,6 +805,7 @@ def main() -> None:
             "examples": reduced["examples"],
             **{key: reduced[key] for key in fields},
         }
+    stated = state(left)
     head = {
         "hypothesis",
         "foreign_source",
@@ -824,15 +830,10 @@ def main() -> None:
         "provenance",
         "positive_control",
         "joint",
-        length.KEY,
+        *stated,
     }
     if head & set(cell):
         raise SystemExit(f"cell keys {sorted(head & set(cell))} would overwrite the report's")
-    # Absent only from a development report whose runs' listing names none, which is then the
-    # report published before the rule. An unknown count is written as unknown.
-    stated = {}
-    if left is None or left.examples or length.RECORDED in left.source or window == "test":
-        stated = {length.KEY: length.report(left)}
     report = {
         "hypothesis": args.hypothesis,
         "foreign_source": args.foreign_source,

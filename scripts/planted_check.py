@@ -75,7 +75,7 @@ def read_run(
 ) -> dict[str, Any]:
     run = json.loads(run_file.read_text())
     try:
-        left = length.of_verdict(run, run_file, org=org)
+        left = length.of_verdict(run, run_file, org=org, accept=(length.UNKNOWN,))
     except ValueError as error:
         raise SystemExit(str(error)) from error
     print(f"{run_file.name}, {length.said(left)}")
@@ -103,12 +103,7 @@ def read_run(
             for name, half in binding.items()
         },
         "evidence": check.evidence,
-        # Absent only where the listing beside the run names none (`partition_pilot.py`, too).
-        **(
-            {length.KEY: length.report(left)}
-            if left is None or left.source == length.RECORDED
-            else {}
-        ),
+        **length.stated_if_new(left),
     }
     if manifest_file is not None:
         plant = json.loads(manifest_file.read_text())["plant"]

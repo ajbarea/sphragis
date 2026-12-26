@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -2119,6 +2120,59 @@ def test_a_test_read_states_the_count_before_a_score_is_read(
     assert gated["cells"]["apache"][length.KEY] == report[length.KEY]
 
 
+def test_a_cell_that_mixes_recorded_and_listed_runs_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two runs state their own zero and two are read from the listing: the zero is stated, since
+    no report from before the rule held such runs, and both places are named."""
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    for k in (1, 2):
+        _leaves_out(tmp_path, k, "openstack")
+    _list_long(tmp_path, "openstack")
+    _main(monkeypatch, argv)
+    assert json.loads((tmp_path / "pilot.json").read_text())[length.KEY] == {
+        "max_tokens": length.SCORING_MAX_LENGTH,
+        "count": 0,
+        "examples": [],
+        "read_from": f"long-examples-openstack-dev.json, {length.RECORDED}",
+    }
+
+
+@pytest.mark.parametrize("window", ["dev", "test"])
+@pytest.mark.parametrize("coverage", [False, True], ids=["pilot", "k-coverage"])
+def test_a_k_from_a_pilot_that_does_not_know_its_count_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None, window: str, coverage: bool
+) -> None:
+    argv = _replication_argv(tmp_path, window)
+    sizing = _sizing(tmp_path, "apache") if "--sizing" not in argv else []
+    argv += sizing
+    path = Path(argv[argv.index("--sizing") + 1])
+    source = json.loads(path.read_text())
+    if coverage:
+        source |= {"kind": "k_coverage", "runs": len(ADMISSIBLE)}
+    path.write_text(json.dumps(source | length.stated(None)))
+    with pytest.raises(SystemExit, match=r"\.json: .*left out for length is unknown"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+@pytest.mark.parametrize("which", ["run-2.json", "long-examples-openstack-dev.json"])
+def test_a_malformed_record_or_listing_stops_the_read_by_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
+    _list_long(tmp_path, "openstack")
+    path = tmp_path / which
+    held = json.loads(path.read_text())
+    if which.startswith("run"):
+        held[length.KEY] = None
+    else:
+        del held["universe"]
+    path.write_text(json.dumps(held))
+    with pytest.raises(SystemExit, match=re.escape(which)):
+        _main(monkeypatch, argv)
+
+
 def test_a_test_read_with_no_count_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
 ) -> None:
@@ -2155,8 +2209,11 @@ def test_a_development_read_prints_what_its_planted_run_left_out(
     if not known:
         _unrecorded(_planted_file(argv))
     _main(monkeypatch, argv)
-    count = "0" if known else "unknown"
+    count = 0 if known else "unknown"
     assert f"planted.json, left out for length: {count}" in capsys.readouterr().out
+    # The report says what the job printed.
+    report = json.loads((tmp_path / "pilot.json").read_text())
+    assert report["planted_convention"][length.KEY]["count"] == count
 
 
 def test_a_test_read_whose_planted_run_does_not_say_is_refused(

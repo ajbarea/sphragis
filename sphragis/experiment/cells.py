@@ -404,10 +404,7 @@ def require_test_read(
         raise ValueError(f"{org}: not every run read carries an outcome-neutral battery that held")
     if report["window"] != "test":
         raise ValueError(f"{org}: read on the {report['window']} window, not the test window")
-    try:
-        length.require_report(report.get(length.KEY))
-    except ValueError as error:
-        raise ValueError(f"{org}: {error}") from error
+    length.count(report, where=org)
     # The rank its runs were trained at: the registered one, or the rerun's where `expected` is
     # the rerun's read (Stage 1 report, "Rank 256").
     rank = expected.get("lora_rank", REGISTERED_RANK)
@@ -466,6 +463,7 @@ def require_test_read(
             f"{org}: check 5 planted {planted.get('convention')!r} at {planted.get('fraction')!r}, "
             f"registered {convention!r} at {fraction}"
         )
+    length.count(planted, where=f"{org}'s check 5 run")
     for name, what in (("k_from", "K"), ("sensitivity", "bounds")):
         source = report[name]
         if not (isinstance(source, Mapping) and source.get("org") == org):

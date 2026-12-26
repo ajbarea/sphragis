@@ -12304,7 +12304,8 @@ prompt and target in one pass, the model as configured reads 32,768 tokens, and 
 `apache/ignite-3#6538`. The step refuses an example that does not fit rather than cut it, so a run
 that holds one has no score at all. The comment beside the limit said no held-out example was
 refused for length. That was never checked on Apache, and it is corrected. The registered plan's
-text states no such limit: the only length it gives is the 2,048-token context of training.
+text states no such limit: the lengths it gives are the 2,048-token training context and the 256
+new tokens of decoding.
 
 **How many there are** (`long-examples-<org>-dev.json`, counted by the scoring step's own function on
 the pinned tokenizer):
@@ -12358,15 +12359,19 @@ preregistration](https://help.osf.io/article/145-preregistration)). The limit is
 card](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct).
 
 **What the code does.** One function counts an example and decides whether it fits
-(`experiment.length`). The scoring step and a new decoding run leave the example out and record its id
-and two lengths. Apache's stored runs are not decoded again: a reader takes the listing above from
-beside them and leaves the example out of their exact match too. A run with neither a record nor a
-listing reads as unknown and is reported as unknown, and a test read refuses it, for its own runs and
-for its check 5 run. A record that misses a listed example the run still scores is refused. Runs of
-one cell that leave out different examples are refused by name, so the count of examples missing from
-some run cannot hide it. The 77 published readings of OpenStack, Wikimedia, Qt and .NET were made again, with the code before this
-change and after it: 76 come out the same, and one cannot be made with either, since its runs are not
-in the repository. No published file changes.
+(`experiment.length`). The scoring step and a new decoding run leave the example out and record its
+id and two lengths. Apache's stored runs are not decoded again: a reader takes the listing above
+from beside them and leaves the example out of their exact match too. A run with neither a record
+nor a listing reads as unknown and is reported as unknown, and a test read refuses it, for its own
+runs and for its check 5 run. Every reader of a report takes the count through `length.count`,
+which returns a number or refuses. A development pilot with an unknown count sizes no K, and a
+plant whose runs' count is unknown withdraws no organization. A report from before the rule states
+no count and stays valid there. A record that misses a listed example the run still scores is
+refused. Runs of one cell that leave out different examples are refused by name, so the count of
+examples missing from some run cannot hide it. The 77 published readings of OpenStack, Wikimedia,
+Qt and .NET were made again, with the code before this change and after it: 76 come out the same,
+and one cannot be made with either, since its runs are not in the repository. No published file
+changes.
 
 **What follows.** Only the last step, scoring, runs again for Apache's 32 runs, from a commit that
 holds this (the commands are in `IMPL.md`). No test data has been requested or read.

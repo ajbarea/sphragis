@@ -32,6 +32,7 @@ import argparse
 import json
 from pathlib import Path
 
+from sphragis.experiment import length
 from sphragis.experiment.cells import (
     K_COVERAGE,
     REGISTERED_SPREAD_TARGET,
@@ -126,6 +127,7 @@ def main() -> None:
     if chains is not None:
         cluster = {**cluster, "sha256": chains}
     try:
+        left_out = length.carried(pilot, where=str(args.pilot), accept=(length.UNSTATED,))
         if args.registered_runs is None:
             refused = [
                 (str(path), json.loads(path.read_text())) for path in args.refused_grid or ()
@@ -174,6 +176,7 @@ def main() -> None:
         **({"cluster_unit": cluster} if cluster else {}),
         "spread_target": REGISTERED_SPREAD_TARGET,
         "null_trials": COVERAGE_NULL_TRIALS,
+        **left_out,
         **k,
         "provenance": provenance_header(),
     }

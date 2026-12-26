@@ -66,14 +66,10 @@ def held_out_rows(run: dict, org: str, tokenizer: Any) -> tuple[dict[str, dict],
     )
     kept, left = length.split(tokenizer, rows)
     try:
-        recorded = length.recorded(run, where="the run")
+        already_cut = length.recorded_as(run, org, left, where="the run")
     except ValueError as error:
         raise SystemExit(str(error)) from error
-    if recorded is not None and run[length.KEY]["by_half"][org] != left:
-        raise SystemExit(
-            f"{org}: the run left out {run[length.KEY]['by_half'][org]}, its corpus gives {left}"
-        )
-    by_id = {redact_text(row["id"]): row for row in (rows if recorded is None else kept)}
+    by_id = {redact_text(row["id"]): row for row in (kept if already_cut else rows)}
     stored = {redact_text(r["id"]) for r in run["results"][run_id(EvalRun("base", org, None))]}
     if set(by_id) != stored:
         raise SystemExit(
@@ -204,7 +200,7 @@ def main() -> None:
                 "max_new_tokens": run["max_new_tokens"],
                 "repetition_penalty": run.get("repetition_penalty"),
                 "corpora": run["corpora"],
-                length.KEY: length.record(left_out),
+                **length.written(left_out),
                 **(
                     {"foreign": foreign, "foreign_pool": run.get("foreign_pool")} if foreign else {}
                 ),

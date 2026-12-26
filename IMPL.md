@@ -48,7 +48,8 @@ that step alone, with its own `make submit-pinned` line.
 
 **Apache's 32 scoring jobs failed this way (issue #337).** They stop on an example too long for the
 model, and only the scoring step runs again. Once the old scoring jobs have ended, run this from a
-clean worktree at a commit that holds PR #338, not from `fa-pilots`:
+clean worktree on a branch that holds PR #338 (`submit-pinned` pushes the branch, so a detached
+worktree fails), not from `fa-pilots`:
 
 ```bash
 mapfile -t S < <(python3 -c 'import json

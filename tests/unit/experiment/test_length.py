@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 from typing import Any
@@ -121,10 +122,6 @@ def test_a_runs_own_record_is_what_it_left_out(tmp_path: Path) -> None:
     assert none is not None and none.examples == ()
 
 
-def test_a_run_with_no_record_and_no_listing_is_unknown_not_none(tmp_path: Path) -> None:
-    assert length.of_run(_run(), tmp_path / "run.json", org="apache") is None
-
-
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -161,6 +158,36 @@ def test_a_record_that_misses_a_listed_example_it_still_scores_is_refused(
         assert found is not None and found.source == length.RECORDED
 
 
+@pytest.mark.parametrize(
+    "record",
+    [
+        None,
+        {},
+        [],
+        {"max_tokens": SCORING_MAX_LENGTH, "by_half": None},
+        {"max_tokens": SCORING_MAX_LENGTH, "by_half": {"apache-a": None, "apache-b": []}},
+        {"max_tokens": SCORING_MAX_LENGTH, "by_half": {"apache-a": ["x"], "apache-b": []}},
+    ],
+)
+def test_a_malformed_record_is_refused_by_file(tmp_path: Path, record: Any) -> None:
+    run = _run(**{length.KEY: record})
+    with pytest.raises(ValueError, match=r"run\.json: .*left out for length"):
+        length.of_run(run, tmp_path / "run.json", org="apache")
+
+
+@pytest.mark.parametrize("text", ["", "[]", "null", "{}"])
+def test_a_malformed_listing_is_refused_by_file(tmp_path: Path, text: str) -> None:
+    (tmp_path / "long-examples-apache-dev.json").write_text(text)
+    with pytest.raises(ValueError, match=r"long-examples-apache-dev\.json"):
+        length.of_run(_run(), tmp_path / "run.json", org="apache")
+    _listing(tmp_path, LONG)
+    listing = json.loads((tmp_path / "long-examples-apache-dev.json").read_text())
+    del listing["universe"]
+    (tmp_path / "long-examples-apache-dev.json").write_text(json.dumps(listing))
+    with pytest.raises(ValueError, match=r"long-examples-apache-dev\.json: .*universe"):
+        length.of_run(_run(), tmp_path / "run.json", org="apache")
+
+
 def test_a_stored_run_is_read_against_the_listing_beside_it(tmp_path: Path) -> None:
     _listing(tmp_path, LONG)
     path = tmp_path / "run.json"
@@ -189,7 +216,8 @@ def test_a_listing_of_another_corpus_window_or_limit_settles_nothing(
         change = {"org": "dotnet"}
     _listing(tmp_path, LONG, **change)
     if case == "another-corpus":
-        assert length.of_run(run, tmp_path / "run.json", org="apache") is None
+        with pytest.raises(ValueError, match="unknown"):
+            length.of_run(run, tmp_path / "run.json", org="apache")
     else:
         with pytest.raises(ValueError, match="long-examples-apache-dev.json"):
             length.of_run(run, tmp_path / "run.json", org="apache")
@@ -214,7 +242,10 @@ def _left(*entries: dict[str, Any], source: str = length.RECORDED) -> length.Lef
 def test_runs_that_leave_out_the_same_examples_agree() -> None:
     agreed = length.agreed({"r1": _left(LONG), "r2": _left(LONG, source="listing.json")})
     assert agreed is not None and agreed.examples == (LONG,)
-    assert length.agreed({"r1": None, "r2": None}) is None
+    assert length.agreed({"r1": None, "r2": None}, accept=(length.UNKNOWN,)) is None
+    # Every place the count was read from is named, whichever run it came from.
+    mixed = length.agreed({"r1": _left(source="listing.json"), "r2": _left()})
+    assert mixed is not None and mixed.source == f"listing.json, {length.RECORDED}"
 
 
 @pytest.mark.parametrize(
@@ -234,28 +265,120 @@ def test_a_run_that_does_not_say_is_not_read_beside_one_that_does() -> None:
         length.agreed({"r1.json": _left(LONG), "r2.json": None})
 
 
-def test_a_reports_record_holds_only_examples_that_do_not_fit() -> None:
-    good = length.report(_left(LONG))
-    assert good == {
+def test_a_count_is_a_number_or_a_refusal() -> None:
+    good = length.stated(_left(LONG))
+    assert good[length.KEY] == {
         "max_tokens": SCORING_MAX_LENGTH,
         "count": 1,
         "examples": [LONG],
         "read_from": length.RECORDED,
     }
-    assert length.require_report(good) == good
-    assert length.require_report(length.report(_left()))["count"] == 0
-    unknown = length.report(None)
-    assert unknown == {"max_tokens": SCORING_MAX_LENGTH, "count": "unknown"}
+    assert length.count(good, where="r.json") == 1
+    assert length.count(length.stated(_left()), where="r.json") == 0
+    unknown = length.stated(None)
+    assert unknown[length.KEY] == {"max_tokens": SCORING_MAX_LENGTH, "count": "unknown"}
+    stated = good[length.KEY]
     for bad in (
         None,
-        unknown,
-        {**good, "count": 0},
-        {**good, "max_tokens": 2048},
-        {**good, "examples": [{**LONG, "target_tokens": 5}]},
-        {k: v for k, v in good.items() if k != "examples"},
+        {},
+        [],
+        unknown[length.KEY],
+        {**stated, "count": 0},
+        {**stated, "count": True},
+        {**stated, "max_tokens": 2048},
+        {**stated, "examples": [{**LONG, "target_tokens": 5}]},
+        {**stated, "examples": ["x"]},
+        {k: v for k, v in stated.items() if k != "examples"},
     ):
-        with pytest.raises(ValueError, match="left out for length"):
-            length.require_report(bad)
+        with pytest.raises(ValueError, match=r"^r\.json: .*left out for length"):
+            length.count({length.KEY: bad}, where="r.json")
+    with pytest.raises(ValueError, match=r"^r\.json: no count of the examples left out for length"):
+        length.count({}, where="r.json")
+
+
+def test_what_is_not_a_number_is_taken_only_by_name_and_never_as_zero() -> None:
+    unknown = length.stated(None)
+    assert length.count(unknown, where="r", accept=(length.UNKNOWN,)) == "unknown"
+    assert length.count({}, where="r", accept=(length.UNSTATED,)) == "unstated"
+    with pytest.raises(ValueError, match="unknown"):
+        length.count(unknown, where="r", accept=(length.UNSTATED,))
+    with pytest.raises(ValueError, match="no count"):
+        length.count({}, where="r", accept=(length.UNKNOWN,))
+    # A malformed record is neither.
+    with pytest.raises(ValueError, match="no count"):
+        length.count({length.KEY: None}, where="r", accept=(length.UNKNOWN, length.UNSTATED))
+
+
+def test_a_stored_run_that_does_not_say_is_refused_unless_unknown_is_asked_for(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "run.json"
+    for read in (length.of_run, length.of_verdict):
+        with pytest.raises(ValueError, match=r"run\.json: .*left out for length is unknown"):
+            read(_run(), path, org="apache")
+        assert read(_run(), path, org="apache", accept=(length.UNKNOWN,)) is None
+    with pytest.raises(ValueError, match="left out for length is unknown"):
+        length.agreed({"r1": None, "r2": None})
+
+
+def test_what_a_reader_carries_is_what_it_read() -> None:
+    good = length.stated(_left(LONG))
+    assert length.carried({**good, "other": 1}, where="r") == good
+    assert length.carried({"other": 1}, where="r", accept=(length.UNSTATED,)) == {}
+    with pytest.raises(ValueError, match="unknown"):
+        length.carried(length.stated(None), where="r", accept=(length.UNSTATED,))
+
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _raw(source: str) -> list[int]:
+    """The lines that touch the raw field: its name spelled out, or `KEY` taken from `length`."""
+    module = "sphragis.experiment.length"
+    tree = ast.parse(source)
+    names, lines = {"length"}, []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            taken = {a.name: a.asname or a.name for a in node.names}
+            if node.module == "sphragis.experiment" and "length" in taken:
+                names.add(taken["length"])
+            elif node.module == module and {"KEY", "*"} & set(taken):
+                lines.append(node.lineno)
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr == "KEY"
+            and ast.unparse(node.value) in {*names, module}
+        ) or (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and length.KEY in node.value
+        ):
+            lines.append(node.lineno)
+    return sorted(lines)
+
+
+def test_no_code_but_length_touches_the_raw_field() -> None:
+    """A reader that takes the field itself can let an unknown count through, so none does."""
+    readers = [ROOT / "harvest.py", *(ROOT / "scripts").rglob("*.py")]
+    readers += [p for p in (ROOT / "sphragis").rglob("*.py") if p.name != "length.py"]
+    assert len(readers) > 100
+    touched = {str(p.relative_to(ROOT)): _raw(p.read_text()) for p in readers}
+    assert {p: lines for p, lines in touched.items() if lines} == {}
+
+
+@pytest.mark.parametrize(
+    "reader",
+    [
+        "from sphragis.experiment import length\nn = report[length.KEY]['count']",
+        "from sphragis.experiment import length as cut\nn = report.get(cut.KEY)",
+        "import sphragis.experiment.length\nn = report[sphragis.experiment.length.KEY]",
+        "from sphragis.experiment.length import KEY\nn = report[KEY]",
+        "n = report['left_out_for_length']['count']",
+    ],
+)
+def test_a_new_reader_of_the_raw_field_is_found(reader: str) -> None:
+    assert _raw(reader)
 
 
 def test_what_is_printed_names_the_count_and_the_lengths_never_the_text() -> None:

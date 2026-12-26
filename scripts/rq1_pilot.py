@@ -317,7 +317,7 @@ if not all(check.passed for check in leakage):
                 "foreign": foreign,
                 "foreign_pool": foreign_record,
                 "halted": "leakage",
-                length.KEY: length.record(left_out),
+                **length.written(left_out),
                 "outcome_neutral": {
                     "lora_rank": args.lora_rank,
                     "apparatus_holds": False,
@@ -534,7 +534,7 @@ args.out.write_text(
             "max_new_tokens": args.max_new_tokens,
             "repetition_penalty": sorted(repetition_penalties),
             "corpora": summary,
-            length.KEY: length.record(left_out),
+            **length.written(left_out),
             # Each matched foreign arm and the half it is scored on, and its pool; empty without H2.
             "foreign": foreign,
             "foreign_pool": foreign_record,

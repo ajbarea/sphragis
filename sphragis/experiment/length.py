@@ -9,6 +9,10 @@ tokens `build_supervised` would score.
 A run made since records what it left out (`KEY`): ids and lengths, never text. A run decoded
 earlier holds no record. `scripts/long_examples.py` lists an organization's window once, and a
 reader takes that listing from beside the run. A run with neither is unknown, which is not none.
+
+No other module touches the field (`tests/unit/experiment/test_length.py` fails when one does).
+`written` and `stated` make it, `of_run` reads it from a run, and `count` from what a reader wrote:
+each gives a number or refuses, unless its caller names what else it takes.
 """
 
 from __future__ import annotations
@@ -27,6 +31,10 @@ from sphragis.experiment.training import fits, token_ids
 KEY = "left_out_for_length"
 #: A `LeftOut.source` read from the runs themselves.
 RECORDED = "the runs' own records"
+#: What `accept` may name besides a number: a count written as unknown, and no count written, by a
+#: reader older than the rule or one whose runs' listing names none (`stated_if_new`).
+UNKNOWN = "unknown"
+UNSTATED = "unstated"
 
 Example = Mapping[str, Any]
 
@@ -70,6 +78,11 @@ def record(by_half: Mapping[str, Sequence[Example]]) -> dict[str, Any]:
     }
 
 
+def written(by_half: Mapping[str, Sequence[Example]]) -> dict[str, Any]:
+    """The field as a run holds it."""
+    return {KEY: record(by_half)}
+
+
 def _checked(entries: Any, max_tokens: Any, *, where: str) -> tuple[Example, ...]:
     """`entries` as examples left out under this limit, refused if any of them is not one."""
     if max_tokens != SCORING_MAX_LENGTH:
@@ -77,6 +90,8 @@ def _checked(entries: Any, max_tokens: Any, *, where: str) -> tuple[Example, ...
     if not isinstance(entries, list):
         raise ValueError(f"{where}: lists no examples left out for length")
     for entry in entries:
+        if not isinstance(entry, Mapping):
+            raise ValueError(f"{where}: an example left out for length without id or lengths")
         lengths = [entry.get(k) for k in ("prompt_tokens", "target_tokens")]
         if not all(type(n) is int and n >= 0 for n in lengths) or not entry.get("id"):
             raise ValueError(f"{where}: an example left out for length without id or lengths")
@@ -92,28 +107,61 @@ def _scored(run: Mapping[str, Any]) -> set[str]:
     return {redact_text(i) for i in raw}
 
 
-def recorded(run: Mapping[str, Any], *, where: str) -> LeftOut | None:
+def _recorded(run: Mapping[str, Any], *, where: str) -> LeftOut | None:
     """What `run` records leaving out, None if it records nothing on it."""
     if KEY not in run:
         return None
     own = run[KEY]
-    if set(own["by_half"]) != set(run["corpora"]):
+    halves = own.get("by_half") if isinstance(own, Mapping) else None
+    if not isinstance(halves, Mapping) or set(halves) != set(run["corpora"]):
         raise ValueError(f"{where}: what it left out for length is not by its halves")
-    entries = [e for left in own["by_half"].values() for e in left]
-    found = LeftOut(_checked(entries, own["max_tokens"], where=where), RECORDED)
+    if not all(isinstance(left, list) for left in halves.values()):
+        raise ValueError(f"{where}: a half lists no examples left out for length")
+    entries = [e for left in halves.values() for e in left]
+    found = LeftOut(_checked(entries, own.get("max_tokens"), where=where), RECORDED)
     if held := found.ids & _scored(run):
         raise ValueError(f"{where}: still scores {sorted(held)}, which it left out for length")
     return found
 
 
-def of_run(run: Mapping[str, Any], path: Path, *, org: str) -> LeftOut | None:
+def recorded_as(run: Mapping[str, Any], half: str, left: Sequence[Example], *, where: str) -> bool:
+    """Whether `run` records what it left out, refused unless that is `left` for this half."""
+    if _recorded(run, where=where) is None:
+        return False
+    if (own := run[KEY]["by_half"][half]) != left:
+        raise ValueError(f"{half}: {where} left out {own}, its corpus gives {left}")
+    return True
+
+
+def _listing(beside: Path) -> Mapping[str, Any]:
+    """The listing in this file, refused by name if it is not one."""
+    try:
+        listing = json.loads(beside.read_text())
+    except ValueError as error:
+        raise ValueError(f"{beside}: not a listing ({error})") from error
+    if not isinstance(listing, Mapping):
+        raise ValueError(f"{beside}: not a listing")
+    return listing
+
+
+def of_run(
+    run: Mapping[str, Any], path: Path, *, org: str, accept: Sequence[str] = ()
+) -> LeftOut | None:
     """What a stored run leaves out: its own record, else the examples it scored that the window's
-    committed listing beside it names. None is unknown: no listing, or one of another corpus. A
-    record is refused when the run still scores an example the listing names."""
+    committed listing beside it names. With no listing, or one of another corpus, it is unknown:
+    refused, or None where the caller accepts `UNKNOWN`. A record is refused when the run still
+    scores an example the listing names."""
+    left = _of_run(run, path, org=org)
+    if left is None and UNKNOWN not in accept:
+        raise ValueError(f"{path}: the count of the examples left out for length is unknown")
+    return left
+
+
+def _of_run(run: Mapping[str, Any], path: Path, *, org: str) -> LeftOut | None:
     # `neutral` reads `cells`, which reads a report's record here.
     from sphragis.experiment.neutral import source_windows
 
-    own = recorded(run, where=str(path))
+    own = _recorded(run, where=str(path))
     windows = {source_windows(c["source"]).split(" -> ")[-1] for c in run["corpora"].values()}
     if len(windows) != 1:
         return own
@@ -121,24 +169,28 @@ def of_run(run: Mapping[str, Any], path: Path, *, org: str) -> LeftOut | None:
     beside = path.parent / f"long-examples-{org}-{window}.json"
     if not beside.is_file():
         return own
-    listing = json.loads(beside.read_text())
+    listing = _listing(beside)
     if (listing.get("org"), listing.get("window")) != (org, window):
         raise ValueError(f"{beside} lists {listing.get('org')}'s {listing.get('window')} window")
+    if not isinstance(universe := listing.get("universe"), list):
+        raise ValueError(f"{beside}: names no universe of examples it counted")
     listed = _checked(listing.get("examples"), listing.get("max_tokens"), where=str(beside))
     scored = _scored(run)
     if own is not None:
         if held := sorted({redact_text(e["id"]) for e in listed} & scored):
             raise ValueError(f"{path}: still scores {held}, too long for the model ({beside.name})")
         return own
-    if not scored <= set(listing["universe"]):
+    if not scored <= set(universe):
         return None
     return LeftOut(tuple(e for e in listed if redact_text(e["id"]) in scored), beside.name)
 
 
-def of_verdict(run: Mapping[str, Any], path: Path, *, org: str) -> LeftOut | None:
+def of_verdict(
+    run: Mapping[str, Any], path: Path, *, org: str, accept: Sequence[str] = ()
+) -> LeftOut | None:
     """`of_run` for a run read by its stored verdict (check 5), refused if that verdict counts an
     example too long for the model: a reader cannot take it out of an interval already drawn."""
-    left = of_run(run, path, org=org)
+    left = of_run(run, path, org=org, accept=accept)
     if left is not None and left.source != RECORDED and left.examples:
         raise ValueError(
             f"{path}: its stored verdict counts {_named(left.examples)}, too long for the model; "
@@ -169,12 +221,13 @@ def _tokens(example: Example) -> str:
     return f"{prompt} + {target} = {prompt + target} tokens"
 
 
-def agreed(per_run: Mapping[str, LeftOut | None]) -> LeftOut | None:
-    """The one set of examples every run of a cell leaves out, None if no run says. Runs that
-    leave out different examples are not read together: `partitions.on_common_examples` would cut
-    the difference and count it among the examples missing from some run."""
+def agreed(per_run: Mapping[str, LeftOut | None], *, accept: Sequence[str] = ()) -> LeftOut | None:
+    """The one set of examples every run of a cell leaves out, None if no run says and the caller
+    accepts `UNKNOWN`. Runs that leave out different examples are not read together:
+    `partitions.on_common_examples` would cut the difference and count it among the examples
+    missing from some run."""
     silent = [name for name, left in per_run.items() if left is None]
-    if len(silent) == len(per_run):
+    if len(silent) == len(per_run) and UNKNOWN in accept:
         return None
     if silent:
         raise ValueError(f"{', '.join(silent)}: what was left out for length is unknown")
@@ -189,27 +242,51 @@ def agreed(per_run: Mapping[str, LeftOut | None]) -> LeftOut | None:
     return LeftOut(next(iter(found.values())).examples, ", ".join(sources))
 
 
-def report(left: LeftOut | None) -> dict[str, Any]:
-    """What a reader's report writes under `KEY`: the count for its organization and window, or
-    that it is unknown, which `require_report` refuses."""
+def stated(left: LeftOut | None) -> dict[str, Any]:
+    """The field as a reader's report holds it: the count for its organization and window, with the
+    examples behind it, or that it is unknown."""
     if left is None:
-        return {"max_tokens": SCORING_MAX_LENGTH, "count": "unknown"}
+        return {KEY: {"max_tokens": SCORING_MAX_LENGTH, "count": UNKNOWN}}
     return {
-        "max_tokens": SCORING_MAX_LENGTH,
-        "count": len(left.examples),
-        "examples": [dict(e) for e in left.examples],
-        "read_from": left.source,
+        KEY: {
+            "max_tokens": SCORING_MAX_LENGTH,
+            "count": len(left.examples),
+            "examples": [dict(e) for e in left.examples],
+            "read_from": left.source,
+        }
     }
 
 
-def require_report(found: Any) -> dict[str, Any]:
-    """A report's record, refused unless it states a count and the examples behind it."""
-    if not isinstance(found, Mapping):
-        raise ValueError("no count of the examples left out for length")
-    entries = _checked(found.get("examples"), found.get("max_tokens"), where="left out for length")
-    if found.get("count") != len(entries):
-        raise ValueError(f"left out for length: counts {found.get('count')} of {len(entries)}")
-    return dict(found)
+def stated_if_new(left: LeftOut | None) -> dict[str, Any]:
+    """`stated`, but nothing where every run's listing names none, so that a development report
+    stays the one published before the rule."""
+    listed_none = left is not None and not left.examples and RECORDED not in left.source
+    return {} if listed_none else stated(left)
+
+
+def count(found: Mapping[str, Any], *, where: str, accept: Sequence[str] = ()) -> int | str:
+    """How many examples a report, or one run's entry in it, says were left out: a number, refused
+    unless the examples behind it are named. A count that is unknown or not stated is refused too,
+    or returned by its name where the caller accepts it."""
+    if KEY not in found and UNSTATED in accept:
+        return UNSTATED
+    held = found.get(KEY)
+    if not isinstance(held, Mapping):
+        raise ValueError(f"{where}: no count of the examples left out for length")
+    if (number := held.get("count")) == UNKNOWN:
+        if UNKNOWN in accept:
+            return UNKNOWN
+        raise ValueError(f"{where}: the count of the examples left out for length is unknown")
+    at = f"{where}: left out for length"
+    entries = _checked(held.get("examples"), held.get("max_tokens"), where=at)
+    if type(number) is not int or number != len(entries):
+        raise ValueError(f"{at}: counts {number} of {len(entries)}")
+    return number
+
+
+def carried(found: Mapping[str, Any], *, where: str, accept: Sequence[str] = ()) -> dict[str, Any]:
+    """The field as `found` holds it, for a reader to pass on once `count` has taken it."""
+    return {} if count(found, where=where, accept=accept) == UNSTATED else {KEY: found[KEY]}
 
 
 def said_of(left: Sequence[Example]) -> str:
