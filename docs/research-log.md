@@ -12318,8 +12318,9 @@ the pinned tokenizer):
 
 No other development example comes near the limit. Over Apache's pilot, training and development
 windows 6 of 35,704 examples are too long (`by_window` in its file: 0 of 3,017, 5 of 28,988 and 1 of
-3,699). The five in training are refused there already, by the training budget. At that rate its test window, about 28,700 examples at the projected
-size (entry above), would hold about five. That is an inference, not a count.
+3,699). Training already skips the five in its window, whose budget is shorter. At that rate the test
+window, about 28,700 examples at the projected size (entry above), would hold about five. That is an
+inference, not a count.
 
 **The rule, proposed today.** A held-out example that does not fit is left out of every measure, in
 every arm, of every organization and in both windows, and the number left out is reported
@@ -12354,8 +12355,10 @@ card](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct).
 and two lengths. Apache's stored runs are not decoded again: a reader takes the listing above from
 beside them and leaves the example out of their exact match too. A run with neither a record nor a
 listing reads as unknown, which a test read refuses. Runs of one cell that leave out different
-examples are refused by name, so the count of examples missing from some run cannot hide it. Read
-again, the reports of OpenStack, Wikimedia, Qt and .NET are as published.
+examples are refused by name, so the count of examples missing from some run cannot hide it. The 77
+published readings of OpenStack, Wikimedia, Qt and .NET were made again, with the code before this
+change and after it: 76 come out the same, and one cannot be made with either, since its runs are not
+in the repository. No published file changes.
 
 **What follows.** Only the last step, scoring, runs again for Apache's 32 runs, from a commit that
 holds this. No test data has been requested or read.
