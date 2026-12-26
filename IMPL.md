@@ -128,47 +128,15 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   - #332 (branch `feat/decode-once-332`, worktree `.claude/worktrees/decode-332`, PR #336):
     `stored_decode.py` picks the run a job reads, the first decode where it records penalty 1.0
     and its adapters' digests.
-    **Done:** the code, reviewed clean at 3f9b80b. Main with #338 is merged in: a first decode from
-    before the length rule still holds Apache's too-long example, and the scoring step leaves it out
-    and records it as it does from a second decode (`test_length_jobs.py`). All 64 .NET and Apache
-    runs record their digests. 20 OpenStack and Wikimedia runs at 1.0 do not: each would need a
-    rescoring before it is scored again, and none has one yet. Qt's 32 do not either, and
-    each has one that does, so they are read through it. The proof's .NET half is equal
-    (TIGRIS 1474883 against the pilot's 1468453): every row and the verdict.
+    **Done:** the code, reviewed clean at 7e4b116 with #338 merged in, and the proof: run 1 of .NET
+    and of Apache, each scored from both decodes, gives equal rows and an equal verdict (research
+    log, 2026-12-26). All 64 .NET and Apache runs record their digests. 20 OpenStack and Wikimedia
+    runs at 1.0 do not: each would need a rescoring before it is scored again, and none has one
+    yet. Qt's 32 do not either, and each has one that does, so they are read through it.
     **Verify:** `uv run --no-sync pytest tests/unit/test_length_jobs.py
     tests/unit/experiment/test_runs.py tests/unit/experiment/test_cluster_env.py`.
     **Next:**
-    1. Done: a fresh reviewer read the merge at 7e4b116, nothing to fix before merging.
-    2. The proof's Apache half. Its first job, 1474884, stopped on the too-long example (#337). It is
-       submitted again as TIGRIS 1475770, from 7e4b116, with the command below. It reads only the first decode, from a data root of its own, so it
-       cannot claim the name the regular scoring job (1475733) writes. Never point it at
-       `sphragis-data`:
-
-       ```bash
-       make submit-pinned JOB=likelihood_score TIME=01:30:00 \
-         SBATCH_ARGS="--export=ALL,SPHRAGIS_DATA=/home/ajb6289/ajsoftworks/sphragis-data-proof-332,ORG=apache,PARTITION_SEED=1,SEEDS=1,TRAIN_SIZE=1850"
-       ```
-
-    3. When it and 1475733 have COMPLETED, compare them. This prints `equal` or `not equal`, and
-       fails if a file is not there yet. `proof-332.py`, beside the watch, names the old jobs and is
-       not used:
-
-       ```bash
-       ssh -o BatchMode=yes tigris 'cd ~/ajsoftworks && python3 - apache' <<'PY'
-       import json, sys
-       n = f"partition-{sys.argv[1]}-p1-n1850"
-       roots = ("sphragis-data-proof-332", "sphragis-data")
-       a, b = (json.load(open(f"{r}/results/likelihood-{n}-rp1.0.json")) for r in roots)
-       read = [run["scored_from"].split("/")[-1] for run in (a, b)]
-       same = all(a.get(k) == b.get(k) for k in ("results", "verdict", "left_out_for_length"))
-       same = same and any(a["results"].values())
-       print("equal" if same and read == [f"rq1-{n}.json", f"rq1-{n}-rp1.0.json"] else "not equal")
-       PY
-       ```
-
-    4. Not equal: do not merge; report it. Equal: put the row counts in the research log and in the
-       PR, and in the Apache compute row below say one pass a run (about 330 GPU-hours at K = 10).
-    5. Merge on that, green CI and no open comment. Then `submit-member.sh`, beside the watch, can
+    1. Merge on green CI and no open comment. Then `submit-member.sh`, beside the watch, can
        drop its `decoder_check` step, **but only once the checkout it submits from has this merge**:
        it pins the HEAD of `.claude/worktrees/fa-pilots`, and that branch's older
        `likelihood_score.sbatch` stops without a second decode. So bring main into
@@ -177,9 +145,9 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
        correct step 1 of "Start here" (two steps a run, not three) and the H2 chain below, which
        still names `decoder_check`. Any run without a second decode is pinned at or after #336's
        merge.
-    6. Remove the proof's data root on TIGRIS. Its `adapters` and `hf-cache` are links to the real
-       ones, so unlink those first and never delete through them. Delete the branch
-       `keep/decode-332-e24ee17` on origin, this branch's old head.
+    2. Remove the proof's data root on TIGRIS, `sphragis-data-proof-332`. Its `adapters` and
+       `hf-cache` are links to the real ones, so unlink those first and never delete through them.
+       Delete the branch `keep/decode-332-e24ee17` on origin, this branch's old head.
 
 - **Issue #312, the replication members' development pilots (branch `feat/member-pilot-results`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
@@ -366,7 +334,7 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
    | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); 📋 the simulations at both sizes, after its pilot |
-   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, two passes a run, so about 660 GPU-hours at K = 10, half of it a second pass that repeats the first (issue #332; research log, 2026-12-25) |
+   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, one pass a run since #332, so about 330 GPU-hours at K = 10, scoring not counted (research log, 2026-12-26) |
    | Apache, .NET: pilot (22 runs each), K, one-cell simulation | .NET: ✅ pilot, inconclusive; 📋 K and simulation wait for its check 5. Apache: 🔄 pilot running on TIGRIS |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | .NET: ❌ δ's plant failed, 6 of 10; 🔄 the marker, jobs 1474813 to 1474842; withdrawn if it fails too. Apache: 🔄 δ's plant running |
    | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots: .NET ✅, Apache 📋. `partition_pilot.py` refuses a test read without all four |
