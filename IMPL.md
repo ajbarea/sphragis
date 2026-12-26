@@ -13,8 +13,8 @@ it. Development data only.
 
 **Where it stands (2026-12-26; research log, same date).** Steps 2 to 4 are done for both members.
 .NET: pilot inconclusive; check 5 on the marker, 10 of 10, after δ's plant failed. Apache: pilot
-supported but far below δ; check 5 on δ's plant, 10 of 10. **Next:** step 5, K. The null grid
-is being submitted, .NET's in full and Apache's smoke run.
+supported but far below δ; check 5 on δ's plant, 10 of 10. **Next:** step 5, K: .NET's null
+grid in full (16 jobs) and Apache's smoke run. None is submitted yet.
 
 **0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
 and plant manifests back and prints one line. Exit 0 nothing new, 3 a failed job, 4 a run newly

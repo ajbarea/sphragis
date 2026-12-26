@@ -12448,11 +12448,11 @@ ten partitions (6 of 10, entry of 2026-12-25). The lowest projection is 1.0000, 
 
 So .NET stays in the study, and its registered check 5 is the marker at 0.5 (`cells.PLANT_BY_ORG`).
 
-*What this shows, and what it does not.* Each half's plant is a fixed comment (`# reviewed` or `# approved`) at
-the end of half of its refinements: a large, easy, artificial habit. The smallest of the 20 estimates, +0.3110, is about
+*What this shows, and what it does not.* Each half's plant is a fixed tag (`# reviewed` or `# approved`) at the
+end of half of its refinements: a large, easy, artificial habit. The smallest of the 20 estimates, +0.3110, is about
 19 times δ. The pass shows that the pipeline detects that habit in .NET. It does not show that it would
-detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10. So a
-reading of .NET that finds no effect says little about effects of δ's size. Why δ's plant failed in
+detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10. So
+check 5 does not show for .NET, as it does for Apache, that s sees a habit like δ's in every run. Why δ's plant failed in
 four runs is not known.
 
 **Apache, δ's plant: 10 of 10 pass, so the rule is met** (`planted-check-apache-code1.0.json`), at the
@@ -12523,5 +12523,5 @@ examples, the projected test size, that is about 2 GPU-hours a run, beside the 3
 (entry of 2026-12-25).
 
 **What follows.** The entry of 2026-12-25 held .NET's K back until its marker runs were read. They are, so
-the null can be simulated at each K of the grid, for .NET at both planned sizes (registered decisions, ".NET's planned
+the null can now be simulated at each K of the grid, for .NET at both planned sizes (registered decisions, ".NET's planned
 test size"). No test data has been requested or read.
