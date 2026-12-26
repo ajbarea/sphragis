@@ -46,28 +46,10 @@ The jobs after it in the chain never start. `submit-member.sh <org> <pilot|plant
 an existing one, and the two steps after it then never start. Where only a later step failed, submit
 that step alone, with its own `make submit-pinned` line.
 
-**Apache's 32 scoring jobs failed this way (issue #337).** They stop on an example too long for the
-model, and only the scoring step runs again. Once the old scoring jobs have ended, run this from a
-clean worktree on a branch that holds PR #338 (`submit-pinned` pushes the branch, so a detached
-worktree fails), not from `fa-pilots`:
-
-```bash
-mapfile -t S < <(python3 -c 'import json
-print(*json.load(open("datasets/results/admissible-partitions-apache.json"))["admissible"][:22], sep="\n")')
-for k in $(seq 22); do
-  RUN="ORG=apache,PARTITION_SEED=${S[k-1]},SEEDS=$k,TRAIN_SIZE=1850"
-  echo "apache pilot run $k seed ${S[k-1]}"
-  make submit-pinned JOB=likelihood_score TIME=04:00:00 SBATCH_ARGS="--export=ALL,$RUN"
-  [ "$k" -gt 10 ] && continue
-  echo "apache planted run $k seed ${S[k-1]}"
-  make submit-pinned JOB=likelihood_score TIME=04:00:00 \
-    SBATCH_ARGS="--export=ALL,$RUN,PLANT=1.0,PLANT_CONVENTION=code"
-done
-git rev-parse --short HEAD
-```
-
-Then add that short commit to `PINS` in `pilot-watch.py`, and in `submitted-2026-12-22.txt` replace
-each run's likelihood id with its new one. Before Apache is read (steps 2 to 4), bring main into
+**Apache's 32 scoring jobs failed this way (issue #337), and are submitted again.** They stopped on an
+example too long for the model. PR #338 leaves it out, and only the scoring step runs again: TIGRIS
+1475733 to about 1475764, pinned 0224bfe, their ids already in `submitted-2026-12-22.txt`. Do not
+submit them twice. Before Apache is read (steps 2 to 4), bring main into
 `feat/member-pilot-results`: its older readers do not leave the example out.
 
 **2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
@@ -150,14 +132,15 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
     before the length rule still holds Apache's too-long example, and the scoring step leaves it out
     and records it as it does from a second decode (`test_length_jobs.py`). All 64 .NET and Apache
     runs record their digests. 20 OpenStack and Wikimedia runs at 1.0 do not: each would need a
-    rescoring before it is scored again, and none has one yet. The proof's .NET half is equal
+    rescoring before it is scored again, and none has one yet. Qt's 32 do not either, and
+    each has one that does, so they are read through it. The proof's .NET half is equal
     (TIGRIS 1474883 against the pilot's 1468453): every row and the verdict.
     **Verify:** `uv run --no-sync pytest tests/unit/test_length_jobs.py
     tests/unit/experiment/test_runs.py tests/unit/experiment/test_cluster_env.py`.
     **Next:**
-    1. A fresh Opus reviewer reads the merge and the two tests it added.
-    2. The proof's Apache half. Its first job, 1474884, stopped on the too-long example (#337). Submit
-       it again from this worktree. It reads only the first decode, from a data root of its own, so it
+    1. Done: a fresh reviewer read the merge at 7e4b116, nothing to fix before merging.
+    2. The proof's Apache half. Its first job, 1474884, stopped on the too-long example (#337). It is
+       submitted again as TIGRIS 1475770, from 7e4b116, with the command below. It reads only the first decode, from a data root of its own, so it
        cannot claim the name the regular scoring job (1475733) writes. Never point it at
        `sphragis-data`:
 
@@ -231,8 +214,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   worktree `.claude/worktrees/long-example`).** A sixth step, proposed 2026-12-25; the third OSF
   update decides it. `experiment/length.py` counts an example, decides whether it fits and reads what
   a run left out; Apache's runs were decoded before it, so readers use
-  `datasets/results/long-examples-apache-dev.json`. Next: review, merge, then the scoring step again
-  for Apache's 32 runs ("Start here", step 1). Verify: `uv run pytest
+  `datasets/results/long-examples-apache-dev.json`. Merged (PR #338); Apache's 32 scoring jobs are
+  submitted again ("Start here", step 1); three small test gaps are issue #339. Verify: `uv run pytest
   tests/unit/experiment/test_length.py tests/unit/test_length_jobs.py
   tests/unit/test_partition_pilot.py tests/unit/test_planted_check.py
   tests/unit/experiment/test_decomposition.py`.
