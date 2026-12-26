@@ -627,8 +627,9 @@ _CALIBRATION = {
 }
 
 
-#: The GitHub family's fixtures stand for members whose check 5 would be registered by their own ten
-#: runs; none is yet (`cells.registered_plant` refuses them), so the tests register the code plant.
+#: The GitHub family's fixtures stand for members whose check 5 is registered by their own ten runs.
+#: The tests register the code plant for each, whatever `cells` registers: .NET's is the marker, and
+#: LLVM and the made-up `o` have none.
 _FIXTURE_PLANTS = {
     org: (cells.PLANT_CONVENTION, cells.PLANT_FRACTION) for org in ("apache", "llvm", "dotnet", "o")
 }

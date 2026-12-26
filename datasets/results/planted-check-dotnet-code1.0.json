@@ -11,7 +11,10 @@
   "projected_pass_mean": 0.9400303219429464,
   "projected_floor": 0.95,
   "rule_met": false,
-  "registered_plant": null,
+  "registered_plant": [
+    "marker",
+    0.5
+  ],
   "by_run": [
     {
       "file": "likelihood-partition-dotnet-p1-n1850-plantcode1.0-rp1.0.json",
@@ -66,6 +69,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s1": 0.20300751879699247,
           "adapter:dotnet-a|dotnet-b|s1": 0.19943019943019943,
@@ -145,6 +159,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s2": 0.22193211488250653,
           "adapter:dotnet-a|dotnet-b|s2": 0.19346049046321526,
@@ -224,6 +249,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s3": 0.20089285714285715,
           "adapter:dotnet-a|dotnet-b|s3": 0.1844106463878327,
@@ -303,6 +339,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s4": 0.20461095100864554,
           "adapter:dotnet-a|dotnet-b|s4": 0.20595533498759305,
@@ -382,6 +429,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s5": 0.20485175202156333,
           "adapter:dotnet-a|dotnet-b|s5": 0.19788918205804748,
@@ -461,6 +519,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s6": 0.21899736147757257,
           "adapter:dotnet-a|dotnet-b|s6": 0.20754716981132076,
@@ -540,6 +609,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s7": 0.2149122807017544,
           "adapter:dotnet-a|dotnet-b|s7": 0.19387755102040816,
@@ -619,6 +699,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s8": 0.21525885558583105,
           "adapter:dotnet-a|dotnet-b|s8": 0.195822454308094,
@@ -698,6 +789,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s9": 0.18478260869565216,
           "adapter:dotnet-a|dotnet-b|s9": 0.20418848167539266,
@@ -777,6 +879,17 @@
         "windows": [
           "train -> dev"
         ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
         "adapter_exact_match": {
           "adapter:dotnet-a|dotnet-a|s10": 0.2088607594936709,
           "adapter:dotnet-a|dotnet-b|s10": 0.195852534562212,
@@ -805,10 +918,18 @@
     }
   ],
   "provenance": {
-    "generated_at": "2026-12-25T12:32:07.765753+00:00",
+    "generated_at": "2026-12-26T16:07:28.498692+00:00",
     "git": {
-      "commit": "dc490a79042f68fe65cdbffe8a03cf8e60d0e06c",
-      "branch": "feat/member-pilot-results"
+      "commit": "0224bfe03e3b158edd3307c9ad4e1f83b051b360",
+      "branch": "feat/member-readings-1226",
+      "uncommitted_code": [
+        "scripts/partition_run.sbatch",
+        "scripts/placebo_corpus.py",
+        "sphragis/experiment/cells.py",
+        "sphragis/experiment/neutral.py",
+        "sphragis/experiment/planted.py"
+      ],
+      "uncommitted_code_sha256": "29c1f920b7fbbc383a4b156a8312c45e2748265b709009dfe93575a759538b20"
     },
     "python": "3.14.4",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",

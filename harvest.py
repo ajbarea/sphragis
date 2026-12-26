@@ -88,6 +88,9 @@ CHECK5_OPENSTACK = f"{RESULTS}/planted-check-openstack-code1.0.json"
 CHECK5_WIKIMEDIA = f"{RESULTS}/planted-check-wikimedia-code1.0.json"
 CHECK5_QT_CODE = f"{RESULTS}/planted-check-qt-code1.0.json"
 CHECK5_QT_MARKER = f"{RESULTS}/planted-check-qt-marker0.5.json"
+CHECK5_APACHE = f"{RESULTS}/planted-check-apache-code1.0.json"
+CHECK5_NET_CODE = f"{RESULTS}/planted-check-dotnet-code1.0.json"
+CHECK5_NET_MARKER = f"{RESULTS}/planted-check-dotnet-marker0.5.json"
 
 DEV_CROSSED = ["readings", "pooled", "crossed", "per_org"]
 NON_DEGENERACY = ["outcome_neutral", "checks", "#name=non_degeneracy", "evidence", "exact_match"]
@@ -790,6 +793,76 @@ CLAIMS: list[tuple[Any, ...]] = [
         CHECK5_QT_MARKER,
         ["passed"],
         {"after": "rule, "},
+    ),
+    (
+        "on_check5_apache_passed",
+        "outcome-neutral.md",
+        "10",
+        CHECK5_APACHE,
+        ["passed"],
+        {"after": "plant met the rule: "},
+    ),
+    (
+        "on_check5_apache_min",
+        "outcome-neutral.md",
+        "0.9968",
+        CHECK5_APACHE,
+        ["projected_pass_min"],
+    ),
+    (
+        "on_check5_net_code_passed",
+        "outcome-neutral.md",
+        "6",
+        CHECK5_NET_CODE,
+        ["passed"],
+        {"after": "failed it: "},
+    ),
+    (
+        "on_check5_net_code_min",
+        "outcome-neutral.md",
+        "0.7686",
+        CHECK5_NET_CODE,
+        ["projected_pass_min"],
+    ),
+    (
+        "on_check5_net_marker_passed",
+        "outcome-neutral.md",
+        "10",
+        CHECK5_NET_MARKER,
+        ["passed"],
+        {"after": "rule there, "},
+    ),
+    (
+        "pr_check5_net_code_passed",
+        "protocol.md",
+        "6",
+        CHECK5_NET_CODE,
+        ["passed"],
+        {"after": "plant passed 9 and "},
+    ),
+    (
+        "rd_check5_apache_passed",
+        "registered-decisions.md",
+        "10",
+        CHECK5_APACHE,
+        ["passed"],
+        {"after": "which passed "},
+    ),
+    (
+        "rd_check5_net_code_passed",
+        "registered-decisions.md",
+        "6",
+        CHECK5_NET_CODE,
+        ["passed"],
+        {"after": ".NET δ's plant passed "},
+    ),
+    (
+        "rd_check5_net_marker_passed",
+        "registered-decisions.md",
+        "10",
+        CHECK5_NET_MARKER,
+        ["passed"],
+        {"after": "read next, "},
     ),
     (
         "on_marker_a",

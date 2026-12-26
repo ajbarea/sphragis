@@ -506,11 +506,11 @@ def symmetric_planted_corpora(
 #: Each convention the symmetric plant can impose: the two halves' transforms, in side order,
 #: and which rows it may touch. `quotes` is the code-level convention the exchange rate between
 #: exact match and s is read on (review panel item 15), on Python rows; `code` is check 5 on
-#: OpenStack and Wikimedia (registered 2026-11-16, `cells.registered_plant`), the same quote styles
-#: on Python, PHP and JavaScript rows with the control-keyword spacing standing in on C++ rows, so
-#: on Python rows the instrument that shows detection is the one δ's rate was read on. `marker`,
-#: each half's end-of-line marker, was every organization's check 5 before and stays Qt's
-#: (2026-11-17).
+#: OpenStack and Wikimedia (registered 2026-11-16, `cells.registered_plant`) and on Apache
+#: (2026-12-26), the same quote styles on Python, PHP and JavaScript rows with the control-keyword
+#: spacing standing in on C++, Java and C# rows, so on Python rows the instrument that shows
+#: detection is the one δ's rate was read on. `marker`, each half's end-of-line marker, was every
+#: organization's check 5 before, stays Qt's (2026-11-17) and is .NET's (2026-12-26).
 PLANT_CONVENTIONS: dict[
     str,
     tuple[

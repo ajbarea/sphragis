@@ -1,0 +1,1060 @@
+{
+  "kind": "planted_check",
+  "org": "apache",
+  "convention": "code",
+  "fraction": 1.0,
+  "runs": 10,
+  "registered_runs": 10,
+  "metric": "logprob_per_token",
+  "passed": 10,
+  "projected_pass_min": 0.9968446059319691,
+  "projected_pass_mean": 0.9994034581849182,
+  "projected_floor": 0.95,
+  "rule_met": true,
+  "registered_plant": [
+    "code",
+    1.0
+  ],
+  "by_run": [
+    {
+      "file": "likelihood-partition-apache-p1-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p1-n1850-plantcode1.0",
+      "partition": 1,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.999975834669173,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.012748095588018149,
+          "low": 0.006613927024676558,
+          "high": 0.018911435086714445
+        },
+        "apache-b": {
+          "estimate": 0.030472259592739248,
+          "low": 0.02191053973855106,
+          "high": 0.039210776961167704
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.012748095588018149,
+            "low": 0.006613927024676558,
+            "high": 0.018911435086714445,
+            "clusters": 738.0,
+            "resamples": 10000.0,
+            "binding_seed": 1.0
+          },
+          "apache-b": {
+            "estimate": 0.030472259592739248,
+            "low": 0.02191053973855106,
+            "high": 0.039210776961167704,
+            "clusters": 972.0,
+            "resamples": 10000.0,
+            "binding_seed": 1.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s1": 0.30383663366336633,
+          "adapter:apache-a|apache-b|s1": 0.23969072164948454,
+          "adapter:apache-b|apache-a|s1": 0.28155940594059403,
+          "adapter:apache-b|apache-b|s1": 0.23969072164948454
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17552.0,
+          "eligible": 100.0,
+          "changed": 100.0,
+          "realised_fraction": 0.005697356426618049,
+          "carrying": 1591.0,
+          "carrying_fraction": 0.09064494074749316
+        },
+        "apache-b": {
+          "examples": 17951.0,
+          "eligible": 1608.0,
+          "changed": 1608.0,
+          "realised_fraction": 0.08957718232967522,
+          "carrying": 2051.0,
+          "carrying_fraction": 0.11425547323268899
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p2-s2-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p2-s2-n1850-plantcode1.0",
+      "partition": 2,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9999999604729537,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.018091592264472878,
+          "low": 0.011435654588236921,
+          "high": 0.02464369146091394
+        },
+        "apache-b": {
+          "estimate": 0.026813418060550154,
+          "low": 0.019293728896174533,
+          "high": 0.034543296464737194
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.018091592264472878,
+            "low": 0.011435654588236921,
+            "high": 0.02464369146091394,
+            "clusters": 836.0,
+            "resamples": 10000.0,
+            "binding_seed": 2.0
+          },
+          "apache-b": {
+            "estimate": 0.026813418060550154,
+            "low": 0.019293728896174533,
+            "high": 0.034543296464737194,
+            "clusters": 874.0,
+            "resamples": 10000.0,
+            "binding_seed": 2.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s2": 0.2585278276481149,
+          "adapter:apache-a|apache-b|s2": 0.2625994694960212,
+          "adapter:apache-b|apache-a|s2": 0.25074805505685216,
+          "adapter:apache-b|apache-b|s2": 0.27055702917771884
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17641.0,
+          "eligible": 151.0,
+          "changed": 151.0,
+          "realised_fraction": 0.008559605464542826,
+          "carrying": 1857.0,
+          "carrying_fraction": 0.10526614137520549
+        },
+        "apache-b": {
+          "examples": 17862.0,
+          "eligible": 1394.0,
+          "changed": 1394.0,
+          "realised_fraction": 0.07804277236591647,
+          "carrying": 1785.0,
+          "carrying_fraction": 0.09993281827342963
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p3-s3-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p3-s3-n1850-plantcode1.0",
+      "partition": 3,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9999999464086691,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.021337605734402354,
+          "low": 0.01469410864701226,
+          "high": 0.02790806611015295
+        },
+        "apache-b": {
+          "estimate": 0.02316656891520963,
+          "low": 0.01478919693864067,
+          "high": 0.03187657903334595
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.021337605734402354,
+            "low": 0.01469410864701226,
+            "high": 0.02790806611015295,
+            "clusters": 740.0,
+            "resamples": 10000.0,
+            "binding_seed": 3.0
+          },
+          "apache-b": {
+            "estimate": 0.02316656891520963,
+            "low": 0.01478919693864067,
+            "high": 0.03187657903334595,
+            "clusters": 970.0,
+            "resamples": 10000.0,
+            "binding_seed": 3.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s3": 0.27501656726308815,
+          "adapter:apache-a|apache-b|s3": 0.24621397166585246,
+          "adapter:apache-b|apache-a|s3": 0.25115970841616964,
+          "adapter:apache-b|apache-b|s3": 0.2564728871519297
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17833.0,
+          "eligible": 111.0,
+          "changed": 111.0,
+          "realised_fraction": 0.006224415409633825,
+          "carrying": 1810.0,
+          "carrying_fraction": 0.10149722424718219
+        },
+        "apache-b": {
+          "examples": 17670.0,
+          "eligible": 1402.0,
+          "changed": 1402.0,
+          "realised_fraction": 0.07934352009054896,
+          "carrying": 1832.0,
+          "carrying_fraction": 0.10367855121675155
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p4-s4-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p4-s4-n1850-plantcode1.0",
+      "partition": 4,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9985521174696019,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.012491102838435797,
+          "low": 0.003845665590506031,
+          "high": 0.02028438252432152
+        },
+        "apache-b": {
+          "estimate": 0.04368384632518052,
+          "low": 0.03515197809806736,
+          "high": 0.052670900201180704
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.012491102838435797,
+            "low": 0.003845665590506031,
+            "high": 0.02028438252432152,
+            "clusters": 874.0,
+            "resamples": 10000.0,
+            "binding_seed": 4.0
+          },
+          "apache-b": {
+            "estimate": 0.04368384632518052,
+            "low": 0.03515197809806736,
+            "high": 0.052670900201180704,
+            "clusters": 836.0,
+            "resamples": 10000.0,
+            "binding_seed": 4.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s4": 0.29350348027842227,
+          "adapter:apache-a|apache-b|s4": 0.2259825327510917,
+          "adapter:apache-b|apache-a|s4": 0.2853828306264501,
+          "adapter:apache-b|apache-b|s4": 0.23853711790393012
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17487.0,
+          "eligible": 476.0,
+          "changed": 476.0,
+          "realised_fraction": 0.027220220735403443,
+          "carrying": 1706.0,
+          "carrying_fraction": 0.09755818608108881
+        },
+        "apache-b": {
+          "examples": 18016.0,
+          "eligible": 1867.0,
+          "changed": 1867.0,
+          "realised_fraction": 0.10363010657193605,
+          "carrying": 1936.0,
+          "carrying_fraction": 0.10746003552397869
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p5-s5-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p5-s5-n1850-plantcode1.0",
+      "partition": 5,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9986689189076275,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.008212942415683377,
+          "low": 0.0029390118816172706,
+          "high": 0.013655128873827804
+        },
+        "apache-b": {
+          "estimate": 0.0326783824366057,
+          "low": 0.022869833204187673,
+          "high": 0.04317446865861685
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.008212942415683377,
+            "low": 0.0029390118816172706,
+            "high": 0.013655128873827804,
+            "clusters": 845.0,
+            "resamples": 10000.0,
+            "binding_seed": 5.0
+          },
+          "apache-b": {
+            "estimate": 0.0326783824366057,
+            "low": 0.022869833204187673,
+            "high": 0.04317446865861685,
+            "clusters": 865.0,
+            "resamples": 10000.0,
+            "binding_seed": 5.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s5": 0.2765255634964266,
+          "adapter:apache-a|apache-b|s5": 0.24006908462867013,
+          "adapter:apache-b|apache-a|s5": 0.2638812534359538,
+          "adapter:apache-b|apache-b|s5": 0.25446171560161196
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17542.0,
+          "eligible": 384.0,
+          "changed": 384.0,
+          "realised_fraction": 0.02189032037395964,
+          "carrying": 2086.0,
+          "carrying_fraction": 0.1189146049481245
+        },
+        "apache-b": {
+          "examples": 17961.0,
+          "eligible": 1398.0,
+          "changed": 1398.0,
+          "realised_fraction": 0.0778353098379823,
+          "carrying": 1556.0,
+          "carrying_fraction": 0.08663214743054395
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p6-s6-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p6-s6-n1850-plantcode1.0",
+      "partition": 6,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9999999996365094,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.024706438308329637,
+          "low": 0.017046821809929447,
+          "high": 0.03250381268796698
+        },
+        "apache-b": {
+          "estimate": 0.03298060403197178,
+          "low": 0.02314278343448961,
+          "high": 0.04375409006635733
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.024706438308329637,
+            "low": 0.017046821809929447,
+            "high": 0.03250381268796698,
+            "clusters": 986.0,
+            "resamples": 10000.0,
+            "binding_seed": 6.0
+          },
+          "apache-b": {
+            "estimate": 0.03298060403197178,
+            "low": 0.02314278343448961,
+            "high": 0.04375409006635733,
+            "clusters": 724.0,
+            "resamples": 10000.0,
+            "binding_seed": 6.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s6": 0.2572890025575448,
+          "adapter:apache-a|apache-b|s6": 0.2679575265459088,
+          "adapter:apache-b|apache-a|s6": 0.24398976982097187,
+          "adapter:apache-b|apache-b|s6": 0.2816989381636477
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17920.0,
+          "eligible": 491.0,
+          "changed": 491.0,
+          "realised_fraction": 0.02739955357142857,
+          "carrying": 1805.0,
+          "carrying_fraction": 0.10072544642857142
+        },
+        "apache-b": {
+          "examples": 17583.0,
+          "eligible": 1785.0,
+          "changed": 1785.0,
+          "realised_fraction": 0.1015185121992834,
+          "carrying": 1837.0,
+          "carrying_fraction": 0.10447591423534096
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p7-s7-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p7-s7-n1850-plantcode1.0",
+      "partition": 7,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9999969718442898,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.015189588988490543,
+          "low": 0.0087577638108578,
+          "high": 0.021917883533487892
+        },
+        "apache-b": {
+          "estimate": 0.029126648263490096,
+          "low": 0.02005705602604113,
+          "high": 0.03848506489993464
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.015189588988490543,
+            "low": 0.0087577638108578,
+            "high": 0.021917883533487892,
+            "clusters": 829.0,
+            "resamples": 10000.0,
+            "binding_seed": 7.0
+          },
+          "apache-b": {
+            "estimate": 0.029126648263490096,
+            "low": 0.02005705602604113,
+            "high": 0.03848506489993464,
+            "clusters": 881.0,
+            "resamples": 10000.0,
+            "binding_seed": 7.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s7": 0.24037267080745342,
+          "adapter:apache-a|apache-b|s7": 0.27595066803699897,
+          "adapter:apache-b|apache-a|s7": 0.23229813664596274,
+          "adapter:apache-b|apache-b|s7": 0.28725590955806785
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17504.0,
+          "eligible": 99.0,
+          "changed": 99.0,
+          "realised_fraction": 0.005655850091407678,
+          "carrying": 1749.0,
+          "carrying_fraction": 0.09992001828153566
+        },
+        "apache-b": {
+          "examples": 17999.0,
+          "eligible": 1453.0,
+          "changed": 1453.0,
+          "realised_fraction": 0.08072670703927996,
+          "carrying": 1893.0,
+          "carrying_fraction": 0.10517250958386577
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p8-s8-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p8-s8-n1850-plantcode1.0",
+      "partition": 8,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.999999982039914,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.020000189859055495,
+          "low": 0.01297459005530055,
+          "high": 0.027203604766261158
+        },
+        "apache-b": {
+          "estimate": 0.03325519684581857,
+          "low": 0.025307610921691204,
+          "high": 0.041184428900813086
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.020000189859055495,
+            "low": 0.01297459005530055,
+            "high": 0.027203604766261158,
+            "clusters": 752.0,
+            "resamples": 10000.0,
+            "binding_seed": 8.0
+          },
+          "apache-b": {
+            "estimate": 0.03325519684581857,
+            "low": 0.025307610921691204,
+            "high": 0.041184428900813086,
+            "clusters": 958.0,
+            "resamples": 10000.0,
+            "binding_seed": 8.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s8": 0.27796161482461945,
+          "adapter:apache-a|apache-b|s8": 0.2552567237163814,
+          "adapter:apache-b|apache-a|s8": 0.24884182660489743,
+          "adapter:apache-b|apache-b|s8": 0.26112469437652813
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17386.0,
+          "eligible": 90.0,
+          "changed": 90.0,
+          "realised_fraction": 0.005176578856551248,
+          "carrying": 1808.0,
+          "carrying_fraction": 0.10399171747382951
+        },
+        "apache-b": {
+          "examples": 18117.0,
+          "eligible": 1382.0,
+          "changed": 1382.0,
+          "realised_fraction": 0.07628194513440414,
+          "carrying": 1834.0,
+          "carrying_fraction": 0.10123088811613402
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p9-s9-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p9-s9-n1850-plantcode1.0",
+      "partition": 9,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9999962444684747,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.014608043163193751,
+          "low": 0.008303895878372214,
+          "high": 0.02108949866888221
+        },
+        "apache-b": {
+          "estimate": 0.029498089574641284,
+          "low": 0.020972549133857488,
+          "high": 0.03862555486618002
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.014608043163193751,
+            "low": 0.008303895878372214,
+            "high": 0.02108949866888221,
+            "clusters": 793.0,
+            "resamples": 10000.0,
+            "binding_seed": 9.0
+          },
+          "apache-b": {
+            "estimate": 0.029498089574641284,
+            "low": 0.020972549133857488,
+            "high": 0.03862555486618002,
+            "clusters": 917.0,
+            "resamples": 10000.0,
+            "binding_seed": 9.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s9": 0.27774515560775104,
+          "adapter:apache-a|apache-b|s9": 0.2514840798704803,
+          "adapter:apache-b|apache-a|s9": 0.2595419847328244,
+          "adapter:apache-b|apache-b|s9": 0.2633567188343227
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 17310.0,
+          "eligible": 119.0,
+          "changed": 119.0,
+          "realised_fraction": 0.006874638937030618,
+          "carrying": 1555.0,
+          "carrying_fraction": 0.08983246678220681
+        },
+        "apache-b": {
+          "examples": 18193.0,
+          "eligible": 1663.0,
+          "changed": 1663.0,
+          "realised_fraction": 0.09140878359808717,
+          "carrying": 2087.0,
+          "carrying_fraction": 0.11471445061287308
+        }
+      }
+    },
+    {
+      "file": "likelihood-partition-apache-p10-s10-n1850-plantcode1.0-rp1.0.json",
+      "corpus": "corpus-partition-apache-p10-s10-n1850-plantcode1.0",
+      "partition": 10,
+      "metric": "logprob_per_token",
+      "passed": true,
+      "verdict": "pass",
+      "projected_pass": 0.9968446059319691,
+      "halves": {
+        "apache-a": {
+          "estimate": 0.010874016031167444,
+          "low": 0.0027640420828255463,
+          "high": 0.018370977705464475
+        },
+        "apache-b": {
+          "estimate": 0.03899244194108664,
+          "low": 0.029112364133730306,
+          "high": 0.0492638223678451
+        }
+      },
+      "evidence": {
+        "verdict": "pass",
+        "binding": {
+          "apache-a": {
+            "estimate": 0.010874016031167444,
+            "low": 0.0027640420828255463,
+            "high": 0.018370977705464475,
+            "clusters": 783.0,
+            "resamples": 10000.0,
+            "binding_seed": 10.0
+          },
+          "apache-b": {
+            "estimate": 0.03899244194108664,
+            "low": 0.029112364133730306,
+            "high": 0.0492638223678451,
+            "clusters": 927.0,
+            "resamples": 10000.0,
+            "binding_seed": 10.0
+          }
+        },
+        "convention": "code",
+        "fraction": 1.0,
+        "planted": [
+          "1.0",
+          "1.0"
+        ],
+        "conventions": [
+          "code",
+          "code"
+        ],
+        "windows": [
+          "train -> dev"
+        ],
+        "made_with": {
+          "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "lora_rank": 32,
+          "inference_dtype": [
+            "float32"
+          ],
+          "repetition_penalty": [
+            1.0
+          ],
+          "max_new_tokens": 256
+        },
+        "adapter_exact_match": {
+          "adapter:apache-a|apache-a|s10": 0.2810578105781058,
+          "adapter:apache-a|apache-b|s10": 0.24507772020725388,
+          "adapter:apache-b|apache-a|s10": 0.25461254612546125,
+          "adapter:apache-b|apache-b|s10": 0.2538860103626943
+        }
+      },
+      "left_out_for_length": {
+        "max_tokens": 32768,
+        "count": 1,
+        "examples": [
+          {
+            "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+            "prompt_tokens": 17710,
+            "target_tokens": 17652
+          }
+        ],
+        "read_from": "the runs' own records"
+      },
+      "plant": {
+        "apache-a": {
+          "examples": 16547.0,
+          "eligible": 130.0,
+          "changed": 130.0,
+          "realised_fraction": 0.007856409016740194,
+          "carrying": 1535.0,
+          "carrying_fraction": 0.09276606031304768
+        },
+        "apache-b": {
+          "examples": 18956.0,
+          "eligible": 1697.0,
+          "changed": 1697.0,
+          "realised_fraction": 0.08952310614053598,
+          "carrying": 2107.0,
+          "carrying_fraction": 0.11115214180206795
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "generated_at": "2026-12-26T16:07:30.857963+00:00",
+    "git": {
+      "commit": "0224bfe03e3b158edd3307c9ad4e1f83b051b360",
+      "branch": "feat/member-readings-1226",
+      "uncommitted_code": [
+        "scripts/partition_run.sbatch",
+        "scripts/placebo_corpus.py",
+        "sphragis/experiment/cells.py",
+        "sphragis/experiment/neutral.py",
+        "sphragis/experiment/planted.py"
+      ],
+      "uncommitted_code_sha256": "29c1f920b7fbbc383a4b156a8312c45e2748265b709009dfe93575a759538b20"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}
