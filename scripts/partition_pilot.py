@@ -509,9 +509,14 @@ def main() -> None:
     if args.planted:
         planted_run = json.loads(args.planted.read_text())
         try:
-            length.of_verdict(planted_run, args.planted, org=args.org)
+            planted_left = length.of_verdict(planted_run, args.planted, org=args.org)
         except ValueError as error:
             raise SystemExit(str(error)) from error
+        planted_said = f"{args.planted.name}, {length.said(planted_left)}"
+        # Its verdict may count an example too long for the model, so check 5 cannot rest on it.
+        if window == "test" and planted_left is None:
+            raise SystemExit(f"not read: a test read's check 5 run does not say: {planted_said}")
+        print(planted_said, flush=True)
         # Check 5 reads the planted run's verdict, which is on the metric the run was scored by.
         if planted_run.get("metric", "exact_match") != cell_metric:
             raise SystemExit(
@@ -823,10 +828,10 @@ def main() -> None:
     }
     if head & set(cell):
         raise SystemExit(f"cell keys {sorted(head & set(cell))} would overwrite the report's")
-    # Absent where nothing was cut and no run records it: a report of runs made before the rule is
-    # the report it was, and does not claim their count.
+    # Absent only from a development report whose runs' listing names none, which is then the
+    # report published before the rule. An unknown count is written as unknown.
     stated = {}
-    if left and (left.examples or length.RECORDED in left.source or window == "test"):
+    if left is None or left.examples or length.RECORDED in left.source or window == "test":
         stated = {length.KEY: length.report(left)}
     report = {
         "hypothesis": args.hypothesis,

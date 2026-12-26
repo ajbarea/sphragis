@@ -144,6 +144,23 @@ def test_a_record_that_does_not_hold_is_refused(
         length.of_run(_run(**_recorded(**change)), tmp_path / "run.json", org="apache")
 
 
+@pytest.mark.parametrize("universe", [["a", "b", LONG["id"]], ["another corpus"]])
+def test_a_record_that_misses_a_listed_example_it_still_scores_is_refused(
+    tmp_path: Path, universe: list[str]
+) -> None:
+    """An empty record is no proof: the listing beside the run names what it still holds."""
+    run = _run(("a", LONG["id"]), **_recorded())
+    path = tmp_path / "run.json"
+    assert length.of_run(run, path, org="apache") is not None
+    _listing(tmp_path, LONG, universe=universe)
+    with pytest.raises(ValueError, match=r"run\.json.*still scores.*a\.svg.*long-examples-apache"):
+        length.of_run(run, path, org="apache")
+    # One that left it out, or whose half never held it, reads as it records.
+    for held in (_run(**_recorded(LONG)), _run(**_recorded())):
+        found = length.of_run(held, path, org="apache")
+        assert found is not None and found.source == length.RECORDED
+
+
 def test_a_stored_run_is_read_against_the_listing_beside_it(tmp_path: Path) -> None:
     _listing(tmp_path, LONG)
     path = tmp_path / "run.json"
@@ -227,8 +244,11 @@ def test_a_reports_record_holds_only_examples_that_do_not_fit() -> None:
     }
     assert length.require_report(good) == good
     assert length.require_report(length.report(_left()))["count"] == 0
+    unknown = length.report(None)
+    assert unknown == {"max_tokens": SCORING_MAX_LENGTH, "count": "unknown"}
     for bad in (
         None,
+        unknown,
         {**good, "count": 0},
         {**good, "max_tokens": 2048},
         {**good, "examples": [{**LONG, "target_tokens": 5}]},

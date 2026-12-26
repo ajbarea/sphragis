@@ -680,24 +680,32 @@ window standing in, 2 of OpenStack's 211 chains, 1 of Wikimedia's 441 and 9 of Q
 
 ### Held-out examples too long for the model: left out of every measure, and counted (proposed 2026-12-25, decided by the update)
 
-The plan scores every held-out example, and has no rule for one the model cannot read whole. As
-configured, and as registered, the model reads 32,768 tokens at once. One of Apache's 3,699
-development examples, an SVG drawing (`apache/ignite-3#6538`), holds 17,710 tokens of prompt and
-17,652 of target, and the scoring step stops on it. The same step would stop in the sealed read. **A held-out example whose prompt and
-target together, as the scoring step counts them, exceed 32,768 tokens is left out of every measure:
-the likelihood and exact match, in every arm, of every organization, in the development and the test
-window. The number left out is reported for each organization and window.** Runs of one cell must
-leave out the same examples, and a test read that cannot state the number is refused. OpenStack,
-Wikimedia, Qt and .NET have no such example in their development windows, so none of their results
-changes.
+The plan scores every held-out example, and has no rule for one the model cannot read whole. The
+registered model, as configured, reads 32,768 tokens at once. The plan's text does not state that
+limit; the only length it gives is the 2,048-token context of training. One Apache example in the
+development window is too long: an SVG drawing (`apache/ignite-3#6538`) of 17,710 tokens of prompt
+and 17,652 of target. The scoring step stops on it, and would stop the same way in the sealed read.
+**A held-out example whose prompt and target together, as the scoring step counts them, exceed
+32,768 tokens is left out of every measure: the likelihood and exact match, in every arm, of every
+organization, in the development and the test window. The number left out is reported for each
+organization and window.** Runs of one cell must leave out the same examples, and a test read that
+cannot state the number, for its own runs or for its check 5 run, is refused.
 
-*Weak points.* The rule was written after a job failed on that example, though before any Apache
-likelihood, leakage or exact-match value was read. The measures now describe the examples that fit
-the model, not every example: an adapter that did better or worse on very long files would not show
-it. Apache's 32 stored runs were decoded before the rule, and the checks each of them recorded
-(leakage, non-degeneracy) still count the example. About five Apache test examples are expected to
-be left out, inferred from 6 of the 35,704 in its earlier windows, so the exact number is not known
-before the fetch. The model's card describes a longer context (YaRN), which was left aside: it is
+Apache's development window holds 3,699 examples. The plan excludes projects without
+training-window examples, and 142 of the 3,699 are theirs, so each run scores the other 3,557. The
+long example is one of those. OpenStack, Wikimedia, Qt and .NET have none in their development
+windows, so none of their results changes.
+
+*Weak points.* The rule was written after a scoring job failed on that example. No likelihood,
+leakage or exact-match value of Apache was looked at for this choice. It was known that all 32
+Apache runs had passed their leakage check, since a run that fails it halts before it trains. The
+measures now describe the examples that fit the model, not every example: an adapter that did better
+or worse on very long files would not show it. Apache's 32 stored runs were decoded before the rule,
+and the checks each of them recorded (leakage, non-degeneracy) still count the example. How many test
+examples will be left out is not known before the fetch. For Apache about five are expected, inferred
+from 6 of the 35,704 in its earlier windows. Wikimedia, Qt and .NET may lose some too: their
+training windows hold 2 of 4,184, 1 of 7,493 and 1 of 6,266 that are too long. OpenStack's three
+windows hold none. The model's card describes a longer context (YaRN), which was left aside: it is
 another model setup, and every organization would have to be scored again. No official guidance was
 found on an exclusion met in a pilot. The general advice is to update the registration or be open
 about the change (Center for Open Science, 2017, "Preregistration: A Plan, Not a Prison").

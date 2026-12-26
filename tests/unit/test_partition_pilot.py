@@ -116,6 +116,7 @@ def _planted(tmp_path: Path, org: str) -> list[str]:
                 "corpora": {h: {"source": _source(org, root)} for h in (f"{org}-a", f"{org}-b")},
                 "verdict": {"verdict": "pass", "binding": True},
                 "results": results,
+                length.KEY: length.record({f"{org}-a": [], f"{org}-b": []}),
             }
         )
     )
@@ -1962,16 +1963,23 @@ def test_a_test_read_is_of_the_registered_rank_or_the_rerun(
 LONG: dict = {"id": "x1", "prompt_tokens": 17_710, "target_tokens": 17_652}
 
 
-def _list_long(tmp_path: Path, org: str, *entries: dict) -> None:
-    """The committed listing of a development window's too-long examples, beside the runs."""
+def _list_long(tmp_path: Path, org: str, *entries: dict, window: str = "dev") -> None:
+    """The committed listing of a window's too-long examples, beside the runs."""
     listing = {
         "org": org,
-        "window": "dev",
+        "window": window,
         "max_tokens": length.SCORING_MAX_LENGTH,
         "examples": list(entries),
         "universe": [f"x{i}" for i in range(2 * N)],
     }
-    (tmp_path / f"long-examples-{org}-dev.json").write_text(json.dumps(listing))
+    (tmp_path / f"long-examples-{org}-{window}.json").write_text(json.dumps(listing))
+
+
+def _unrecorded(path: Path) -> None:
+    """A run as made before the rule, which records nothing it left out."""
+    run = json.loads(path.read_text())
+    del run[length.KEY]
+    path.write_text(json.dumps(run))
 
 
 def _leaves_out(tmp_path: Path, k: int, org: str, *entries: dict) -> None:
@@ -2000,7 +2008,8 @@ def test_stored_runs_are_read_without_an_example_the_listing_names(
     argv = [*_inputs(tmp_path, "openstack"), "--out", str(tmp_path / "pilot.json")]
     _main(monkeypatch, argv)
     before = json.loads((tmp_path / "pilot.json").read_text())
-    assert length.KEY not in before
+    # Unknown is written as unknown: a missing field could be taken for a known zero.
+    assert before[length.KEY] == {"max_tokens": length.SCORING_MAX_LENGTH, "count": "unknown"}
     assert "left out for length: unknown" in capsys.readouterr().out
     _list_long(tmp_path, "openstack", LONG)
     _main(monkeypatch, argv)
@@ -2028,6 +2037,8 @@ def test_a_listing_of_none_leaves_the_report_as_it_was(
     _list_long(tmp_path, "openstack")
     _main(monkeypatch, argv)
     after = json.loads((tmp_path / "pilot.json").read_text())
+    unknown = before.pop(length.KEY)
+    assert unknown["count"] == "unknown" and length.KEY not in after
     assert before | {"provenance": None} == after | {"provenance": None}
     assert "left out for length: 0" in capsys.readouterr().out
 
@@ -2125,7 +2136,48 @@ def test_a_planted_run_whose_verdict_counts_a_too_long_example_is_refused(
     """Its verdict is stored, so the reader cannot take the example out of it."""
     argv = [*_inputs(tmp_path, "openstack"), *_planted(tmp_path, "openstack")]
     argv += ["--out", str(tmp_path / "pilot.json")]
+    _unrecorded(_planted_file(argv))
     _main(monkeypatch, argv)
     _list_long(tmp_path, "openstack", LONG)
     with pytest.raises(SystemExit, match=r"planted\.json.*verdict.*x1"):
         _main(monkeypatch, argv)
+
+
+@pytest.mark.parametrize("known", [False, True], ids=["unknown", "recorded"])
+def test_a_development_read_prints_what_its_planted_run_left_out(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    known: bool,
+) -> None:
+    argv = [*_inputs(tmp_path, "openstack"), *_planted(tmp_path, "openstack")]
+    argv += ["--out", str(tmp_path / "pilot.json")]
+    if not known:
+        _unrecorded(_planted_file(argv))
+    _main(monkeypatch, argv)
+    count = "0" if known else "unknown"
+    assert f"planted.json, left out for length: {count}" in capsys.readouterr().out
+
+
+def test_a_test_read_whose_planted_run_does_not_say_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    """Check 5 would pass on a verdict that may count an example too long for the model."""
+    argv = _replication_argv(tmp_path, "test")
+    _unrecorded(_planted_file(argv))
+    with pytest.raises(SystemExit, match=r"not read: .*planted\.json.*for length: unknown"):
+        _main(monkeypatch, argv)
+    assert not (tmp_path / "pilot.json").exists()
+
+
+def test_a_test_read_states_a_listed_zero(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, members: None
+) -> None:
+    """A development report omits a zero read from a listing; a test read never does."""
+    argv = _replication_argv(tmp_path, "test")
+    for k in range(1, 5):
+        _unrecorded(tmp_path / f"run-{k}.json")
+    _list_long(tmp_path, "apache", window="test")
+    _main(monkeypatch, argv)
+    stated = json.loads((tmp_path / "pilot.json").read_text())[length.KEY]
+    assert (stated["count"], stated["read_from"]) == (0, "long-examples-apache-test.json")

@@ -210,6 +210,18 @@ def test_the_dry_run_states_the_count(
     assert "left out for length: 1" in capsys.readouterr().out
 
 
+def test_a_run_halted_at_the_leakage_check_records_what_it_left_out(
+    tmp_path: Path, jobs: SimpleNamespace, decoded: Path
+) -> None:
+    out = tmp_path / "halted.json"
+    # No share is below a negative ceiling, so the check fails on the data as it is.
+    with pytest.raises(SystemExit, match="APPARATUS FAILS at test 4"):
+        _decode(jobs, tmp_path, out, "--leakage-max-rate=-1")
+    halted = json.loads(out.read_text())
+    assert halted["halted"] == "leakage"
+    assert halted[length.KEY] == length.record({"apache-a": [_lengths(tmp_path)], "apache-b": []})
+
+
 def _score(jobs: SimpleNamespace, tmp_path: Path, run: Path) -> dict[str, Any]:
     out = tmp_path / "likelihood.json"
     argv = ["--run", run, "--adapters", tmp_path / "adapters", "--seeds", 1, "--train-size", 12]

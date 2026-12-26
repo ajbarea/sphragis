@@ -103,7 +103,12 @@ def read_run(
             for name, half in binding.items()
         },
         "evidence": check.evidence,
-        **({length.KEY: length.report(left)} if left and left.source == length.RECORDED else {}),
+        # Absent only where the listing beside the run names none (`partition_pilot.py`, too).
+        **(
+            {length.KEY: length.report(left)}
+            if left is None or left.source == length.RECORDED
+            else {}
+        ),
     }
     if manifest_file is not None:
         plant = json.loads(manifest_file.read_text())["plant"]

@@ -12303,7 +12303,8 @@ prompt and target in one pass, the model as configured reads 32,768 tokens, and 
 35,362: 17,710 of prompt and 17,652 of target. It is an SVG drawing, `flow.svg` in
 `apache/ignite-3#6538`. The step refuses an example that does not fit rather than cut it, so a run
 that holds one has no score at all. The comment beside the limit said no held-out example was
-refused for length. That was never checked on Apache, and it is corrected.
+refused for length. That was never checked on Apache, and it is corrected. The registered plan's
+text states no such limit: the only length it gives is the 2,048-token context of training.
 
 **How many there are** (`long-examples-<org>-dev.json`, counted by the scoring step's own function on
 the pinned tokenizer):
@@ -12316,11 +12317,16 @@ the pinned tokenizer):
 | Qt | 809 | 0 | 783 |
 | .NET | 752 | 0 | 4,610 |
 
+These are the windows' own counts. The runs score fewer, because the plan excludes projects without
+training-window examples: for Apache 142 of the 3,699 are excluded, so a run scores 3,557, and the
+long example is one of them.
+
 No other development example comes near the limit. Over Apache's pilot, training and development
 windows 6 of 35,704 examples are too long (`by_window` in its file: 0 of 3,017, 5 of 28,988 and 1 of
 3,699). Training already skips the five in its window, whose budget is shorter. At that rate the test
 window, about 28,700 examples at the projected size (entry above), would hold about five. That is an
-inference, not a count.
+inference, not a count. Other test windows may lose some too: Wikimedia's training window holds 2 too
+long of 4,184, Qt's 1 of 7,493 and .NET's 1 of 6,266. OpenStack's three windows hold none.
 
 **The rule, proposed today.** A held-out example that does not fit is left out of every measure, in
 every arm, of every organization and in both windows, and the number left out is reported
@@ -12328,8 +12334,9 @@ every arm, of every organization and in both windows, and the number left out is
 filing the third update of the registration, which holds this step alone. No hypothesis, metric,
 interval, pass rule or δ changes.
 
-**What was looked at.** The example, its two lengths and the counts above. No Apache likelihood,
-leakage or exact-match value was read for this choice, by a person or by an agent.
+**What was looked at.** The example, its two lengths and the counts above. No likelihood, leakage or
+exact-match value of Apache was looked at for this choice. It was known that all 32 runs had passed
+their leakage check, since a run that fails it halts before it trains.
 
 **What was left aside.**
 
@@ -12341,7 +12348,7 @@ leakage or exact-match value was read for this choice, by a person or by an agen
   organization would have to be scored again under it.
 - *Cutting the text.* A cut target is another task than the one the plan registers.
 
-**Weak points.** The rule followed a failed job, though no result. The measures now describe the
+**Weak points.** The rule was written after a failed job, not after a result. The measures now describe the
 examples that fit the model. Apache's 22 pilot and ten check 5 runs were decoded before the rule, and
 the leakage and non-degeneracy checks stored with them still count the example. No official guidance
 was found on an exclusion met in a pilot. The general advice is to update the registration or to be
@@ -12354,11 +12361,12 @@ card](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct).
 (`experiment.length`). The scoring step and a new decoding run leave the example out and record its id
 and two lengths. Apache's stored runs are not decoded again: a reader takes the listing above from
 beside them and leaves the example out of their exact match too. A run with neither a record nor a
-listing reads as unknown, which a test read refuses. Runs of one cell that leave out different
-examples are refused by name, so the count of examples missing from some run cannot hide it. The 77
-published readings of OpenStack, Wikimedia, Qt and .NET were made again, with the code before this
+listing reads as unknown and is reported as unknown, and a test read refuses it, for its own runs and
+for its check 5 run. A record that misses a listed example the run still scores is refused. Runs of
+one cell that leave out different examples are refused by name, so the count of examples missing from
+some run cannot hide it. The 77 published readings of OpenStack, Wikimedia, Qt and .NET were made again, with the code before this
 change and after it: 76 come out the same, and one cannot be made with either, since its runs are not
 in the repository. No published file changes.
 
 **What follows.** Only the last step, scoring, runs again for Apache's 32 runs, from a commit that
-holds this. No test data has been requested or read.
+holds this (the commands are in `IMPL.md`). No test data has been requested or read.

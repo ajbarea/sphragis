@@ -41,8 +41,33 @@ file, and a new pinned commit goes into its `PINS`.
 
 **1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
 The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker>
-<first-run>`, beside the watch, submits every run from that one on, so for a single run take its three
-`make submit-pinned` lines.
+<first-run>`, beside the watch, submits all three steps of every run from that one on, from the
+`fa-pilots` checkout. Use it only where the training run itself has no result: `partition_run` stops on
+an existing one, and the two steps after it then never start. Where only a later step failed, submit
+that step alone, with its own `make submit-pinned` line.
+
+**Apache's 32 scoring jobs failed this way (issue #337).** They stop on an example too long for the
+model, and only the scoring step runs again. Once the old scoring jobs have ended, run this from a
+clean worktree at a commit that holds PR #338, not from `fa-pilots`:
+
+```bash
+mapfile -t S < <(python3 -c 'import json
+print(*json.load(open("datasets/results/admissible-partitions-apache.json"))["admissible"][:22], sep="\n")')
+for k in $(seq 22); do
+  RUN="ORG=apache,PARTITION_SEED=${S[k-1]},SEEDS=$k,TRAIN_SIZE=1850"
+  echo "apache pilot run $k seed ${S[k-1]}"
+  make submit-pinned JOB=likelihood_score TIME=04:00:00 SBATCH_ARGS="--export=ALL,$RUN"
+  [ "$k" -gt 10 ] && continue
+  echo "apache planted run $k seed ${S[k-1]}"
+  make submit-pinned JOB=likelihood_score TIME=04:00:00 \
+    SBATCH_ARGS="--export=ALL,$RUN,PLANT=1.0,PLANT_CONVENTION=code"
+done
+git rev-parse --short HEAD
+```
+
+Then add that short commit to `PINS` in `pilot-watch.py`, and in `submitted-2026-12-22.txt` replace
+each run's likelihood id with its new one. Before Apache is read (steps 2 to 4), bring main into
+`feat/member-pilot-results`: its older readers do not leave the example out.
 
 **2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
 empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id
@@ -159,7 +184,7 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   update decides it. `experiment/length.py` counts an example, decides whether it fits and reads what
   a run left out; Apache's runs were decoded before it, so readers use
   `datasets/results/long-examples-apache-dev.json`. Next: review, merge, then the scoring step again
-  for Apache's 32 runs from a commit that holds this. Verify: `uv run pytest
+  for Apache's 32 runs ("Start here", step 1). Verify: `uv run pytest
   tests/unit/experiment/test_length.py tests/unit/test_length_jobs.py
   tests/unit/test_partition_pilot.py tests/unit/test_planted_check.py
   tests/unit/experiment/test_decomposition.py`.

@@ -21,7 +21,7 @@ from sphragis.experiment.training import IGNORE_INDEX
 #: The tokens Qwen2.5-Coder-7B-Instruct reads at once (its config's `max_position_embeddings`).
 #: Scoring reads one forward pass, so the training budget, which exists to keep a batch in memory,
 #: does not apply. A held-out example past it is left out of every measure (`experiment.length`):
-#: one of Apache's 3,699 development examples is.
+#: one of the 3,557 examples Apache's development runs score is.
 SCORING_MAX_LENGTH = 32_768
 
 #: The parts of the mean per token a reading can take (`tokens.split`), each a sum of token

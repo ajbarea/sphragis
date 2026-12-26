@@ -108,24 +108,28 @@ def recorded(run: Mapping[str, Any], *, where: str) -> LeftOut | None:
 
 def of_run(run: Mapping[str, Any], path: Path, *, org: str) -> LeftOut | None:
     """What a stored run leaves out: its own record, else the examples it scored that the window's
-    committed listing beside it names. None is unknown: no listing, or one of another corpus."""
+    committed listing beside it names. None is unknown: no listing, or one of another corpus. A
+    record is refused when the run still scores an example the listing names."""
     # `neutral` reads `cells`, which reads a report's record here.
     from sphragis.experiment.neutral import source_windows
 
-    if (own := recorded(run, where=str(path))) is not None:
-        return own
+    own = recorded(run, where=str(path))
     windows = {source_windows(c["source"]).split(" -> ")[-1] for c in run["corpora"].values()}
     if len(windows) != 1:
-        return None
+        return own
     window = windows.pop()
     beside = path.parent / f"long-examples-{org}-{window}.json"
     if not beside.is_file():
-        return None
+        return own
     listing = json.loads(beside.read_text())
     if (listing.get("org"), listing.get("window")) != (org, window):
         raise ValueError(f"{beside} lists {listing.get('org')}'s {listing.get('window')} window")
     listed = _checked(listing.get("examples"), listing.get("max_tokens"), where=str(beside))
     scored = _scored(run)
+    if own is not None:
+        if held := sorted({redact_text(e["id"]) for e in listed} & scored):
+            raise ValueError(f"{path}: still scores {held}, too long for the model ({beside.name})")
+        return own
     if not scored <= set(listing["universe"]):
         return None
     return LeftOut(tuple(e for e in listed if redact_text(e["id"]) in scored), beside.name)
@@ -185,8 +189,11 @@ def agreed(per_run: Mapping[str, LeftOut | None]) -> LeftOut | None:
     return LeftOut(next(iter(found.values())).examples, ", ".join(sources))
 
 
-def report(left: LeftOut) -> dict[str, Any]:
-    """What a reader's report writes under `KEY`: the count for its organization and window."""
+def report(left: LeftOut | None) -> dict[str, Any]:
+    """What a reader's report writes under `KEY`: the count for its organization and window, or
+    that it is unknown, which `require_report` refuses."""
+    if left is None:
+        return {"max_tokens": SCORING_MAX_LENGTH, "count": "unknown"}
     return {
         "max_tokens": SCORING_MAX_LENGTH,
         "count": len(left.examples),

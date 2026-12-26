@@ -215,10 +215,25 @@ def test_each_runs_count_left_out_for_length_is_reported(
     runs[0].write_text(json.dumps(run | {"results": cut} | left))
     by_run = _main(monkeypatch, tmp_path, runs)["by_run"]
     assert by_run[0][length.KEY]["count"] == 1
-    assert length.KEY not in by_run[1]
+    assert by_run[1][length.KEY]["count"] == "unknown"
     said = capsys.readouterr().out
     assert "r0.json, left out for length: 1" in said
     assert "r1.json, left out for length: unknown" in said
+
+
+def test_a_listed_zero_leaves_the_published_entry_as_it_was(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listing = {
+        "org": "qt",
+        "window": "dev",
+        "max_tokens": length.SCORING_MAX_LENGTH,
+        "examples": [],
+        "universe": [f"x{i}" for i in range(4)],
+    }
+    (tmp_path / "long-examples-qt-dev.json").write_text(json.dumps(listing))
+    by_run = _main(monkeypatch, tmp_path, [_run(tmp_path, "r0.json", "pass", 0.05)])["by_run"]
+    assert length.KEY not in by_run[0]
 
 
 def test_a_stored_verdict_that_counts_a_too_long_example_is_not_read(
