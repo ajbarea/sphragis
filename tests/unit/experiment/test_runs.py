@@ -211,6 +211,56 @@ def test_a_reused_adapter_whose_weights_differ_from_the_recorded_ones_is_refused
     assert stored_foreign_pool(stored) is None
 
 
+def _decoded(path: Path, penalty: object, *digests: str | None) -> None:
+    run: dict = {} if penalty is None else {"repetition_penalty": penalty}
+    run["training"] = {
+        f"openstack-{half}-s1": {} if digest is None else {"adapter_sha256": digest}
+        for half, digest in zip("ab", digests, strict=False)
+    }
+    path.write_text(json.dumps(run))
+
+
+def test_a_decode_is_the_first_only_on_the_registered_penalty_it_records(tmp_path: Path) -> None:
+    from sphragis.experiment.runs import decoded_run, first_decode
+
+    stem = str(tmp_path / "rq1-x")
+    first, second = Path(f"{stem}.json"), Path(f"{stem}-rp1.0.json")
+    with pytest.raises(
+        ValueError, match="neither .*rq1-x.json, as registered.*, nor .*rq1-x-rp1.0.json"
+    ):
+        decoded_run(stem, 1.0)
+    # The empty file a running partition_run has claimed is no run yet.
+    first.touch()
+    assert first_decode(stem, 1.0) is None
+    # Arms decoded at two penalties are not one decode.
+    for recorded in (None, [1.1], [1.0, 1.1], []):
+        _decoded(first, recorded, "a1", "b1")
+        assert first_decode(stem, 1.0) is None
+    _decoded(second, [1.0])
+    assert decoded_run(stem, 1.0) == second
+    # Without every adapter's digest the scoring step could not check the weights it reads.
+    for digests in ((), (None, None), ("a1", None)):
+        _decoded(first, [1.0], *digests)
+        assert first_decode(stem, 1.0) is None
+        assert decoded_run(stem, 1.0) == second
+    _decoded(first, [1.0], "a1", "b1")
+    assert decoded_run(stem, 1.0) == first
+    # A control at 1.1 is never answered by a stored run, even one that recorded 1.1.
+    _decoded(first, [1.1], "a1", "b1")
+    assert first_decode(stem, 1.1) is None
+    first.write_text("[]")
+    with pytest.raises(ValueError, match="rq1-x.json does not hold a run"):
+        first_decode(stem, 1.0)
+
+
+def test_a_rescoring_that_records_another_penalty_than_its_name_is_refused(tmp_path: Path) -> None:
+    from sphragis.experiment.runs import decoded_run
+
+    _decoded(tmp_path / "rq1-x-rp1.0.json", [1.1])
+    with pytest.raises(ValueError, match=r"records repetition penalty \[1.1\], not 1.0"):
+        decoded_run(str(tmp_path / "rq1-x"), 1.0)
+
+
 def test_every_published_planted_run_was_made_as_registered() -> None:
     results = Path(__file__).resolve().parents[3] / "datasets" / "results"
     planted = sorted(results.glob("likelihood-partition-*-plant*.json"))

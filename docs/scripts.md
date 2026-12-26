@@ -18,7 +18,7 @@ The registered H1 reading runs in six steps, per organization.
 |---|---|---|
 | 1 | `admissible_partitions.py` | Writes the ordered list of admissible partitions the runs are drawn from, fixed before any run. Run k uses the k-th entry. |
 | 2 | `partition_run.sbatch` | One run of H1: the organization deduplicated once, its projects assigned in the partition seed's order, both halves trained at the fixed size and each scored on both halves. Takes `ORG`, `PARTITION_SEED`, `TRAIN_SIZE` and `SEEDS` from the admissible list. |
-| 3 | `likelihood_score.sbatch` | Scores a stored run on the registered metric, the log-probability of each held-out reference, reusing its adapters and examples (`likelihood_score.py`, no training). It reads `decoder_check.sbatch`'s output, so submit that first and chain this one `afterok` on it. |
+| 3 | `likelihood_score.sbatch` | Scores a stored run on the registered metric, the log-probability of each held-out reference, reusing its adapters and examples (`likelihood_score.py`, no training). Chain it `afterok` on the partition run, whose own decode it reads. A run stored before 2026-10-08 decoded at the checkpoint's repetition penalty, 1.1, and one stored before 2026-10-19 may not record its adapters' digests; both are read through `decoder_check.sbatch`'s output instead (`stored_decode.py` picks the file). |
 | 4 | `partition_pilot.py` | Reads H1 over the first K runs at the registered Holm levels, on the registered metric (`--metric logprob_per_token`). On the development window it is the pilot, and its per-run spread gives the reproducibility K. `--lexer-sure` reads a development cell again without every example a lexer may have misread, the check on a token-class reading (`--metric logprob_per_token:<part>`). |
 | 5 | `partition_sensitivity.sbatch` | Simulates a cell at a given K on the registered metric (`METRIC=logprob_per_token`, `partition_sensitivity.py`, CPU only): coverage, detectable effect and reproducibility. The grid's K = 10 point is this full simulation; every other K on the grid runs with `RUNS=<K> NULL_ONLY=1`, the null alone. With `TEST_READ=<a test read>` it is the spread rule's run: the cell's null at that read's per-run spread, K and realised size, calibrated on a miss (`partitions.spread_reading` reads it). A replication member whose training rate `project_windows.py` refused also runs K's grid at the size that rate gives (`PLANNED_FROM=refused RUNS=<K> NULL_ONLY=1`). |
 | 6 | `k_coverage.py` | Applies the K coverage rule to the pilot and the grid's null simulations and writes the K source a test read takes (`partition_pilot.py --sizing`): `k-coverage-<org>-likelihood-chains.json` from a pilot read under chains, the one a Gerrit test read takes, and `k-coverage-<org>-likelihood.json` from a pilot read by change. It refuses an `--out` whose name does not say the pilot's unit. For a member with a refused training rate `--refused-grid` reads the second grid, and K is the larger of the two. The full simulation is then run at that K, and its bounds feed `partition_pilot.py --sensitivity`. |
@@ -32,7 +32,7 @@ model's tokenizer (`uv sync --extra experiment`) and no GPU. `partition_pilot.py
 left out before it reads a score, and refuses runs that left out different ones.
 
 H2's cell on Qt adds one job between steps 2 and 3, and its own step 4: `foreign_arms.sbatch` reuses
-a decoder-checked partition run's halves, trains each evaluated half's matched foreign arm on the
+a partition run's halves, trains each evaluated half's matched foreign arm on the
 source's pool (`FOREIGN_SOURCE`, `FOREIGN_POOL`), and generates every arm again;
 `likelihood_score.sbatch` with `FOREIGN_SOURCE` scores it; and `partition_pilot.py --hypothesis H2
 --foreign-source <source>` reads the development cell (sibling against matched foreign, on C++
@@ -51,7 +51,7 @@ logprob_per_token:other`.
 Check 5's planted run is `partition_run.sbatch` with `PLANT` and `PLANT_CONVENTION` at the
 organization's registered plant (`cells.registered_plant`: `PLANT=1.0 PLANT_CONVENTION=code` on
 OpenStack and Wikimedia, `PLANT=0.5` with the end-of-line marker on Qt), chained to
-`decoder_check.sbatch` and `likelihood_score.sbatch`; `partition_pilot.py --planted` reads it.
+`likelihood_score.sbatch`; `partition_pilot.py --planted` reads it.
 `planted_check.py` reads an organization's ten such runs under the rule that registers a plant
 (research log, 2026-11-16, item 4) and writes `planted-check-<org>-<plant>.json`; `--convention`
 and `--fraction` read a candidate plant. When every plant of `cells.PLANT_ORDER` fails on an
@@ -117,8 +117,8 @@ These predate the H1 and H2 decomposition and stay as the record the registered 
 | `calibration.sbatch` | The weakest house style the contrast can see, by planting conventions of known strength. |
 | `estimands.py` | What the estimand choice costs, on a run that has already happened. |
 | `decoding_check.sbatch` | Re-evaluates a saved calibration adapter at a chosen temperature and repetition penalty, to test whether the decoder amplifies a planted convention. |
-| `decoder_check.sbatch` | Rescores a stored H1 partition run at an explicit repetition penalty, its adapters reused, so the decoder is the only change. |
-| `foreign_arms.sbatch` | Adds H2's two matched foreign arms to a decoder-checked partition run, reusing its halves' adapters; `EXPLORATORY=1` trains the exploratory source's (Fuchsia's). |
+| `decoder_check.sbatch` | Rescores a stored H1 partition run at an explicit repetition penalty, its adapters reused, so the decoder is the only change. It stops without decoding when the run already records the registered penalty and its adapters' digests. |
+| `foreign_arms.sbatch` | Adds H2's two matched foreign arms to a partition run, reusing its halves' adapters; `EXPLORATORY=1` trains the exploratory source's (Fuchsia's). |
 | `determinism_check.sbatch` | Four passes of the base model over the same prompts, to locate run-to-run variation in greedy decoding. |
 | `prompt_format_probe.sbatch` | Measures how much of the pilot's base-model floor is the prompt format. |
 | `contamination_battery.sbatch` | The contamination battery, run on the windows `contamination_windows.py` assembles. |

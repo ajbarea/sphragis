@@ -12,8 +12,10 @@
 
 # One stored H1 partition or placebo run rescored with an explicit repetition penalty, its
 # adapters and corpus reused, so the decoder is the only thing that changes. The checkpoint's generation
-# config sets 1.1, which every stored run decoded with; fp32 reproduces those runs exactly, so
-# the stored result is the 1.1 arm.
+# config sets 1.1, which every run stored before 2026-10-08 decoded with; fp32 reproduces those
+# runs exactly, so the stored result is the 1.1 arm. A run that records 1.0, and the digests of the
+# adapters it trained, is already the registered decode, and rescoring it at 1.0 would write the
+# same predictions again, so this job then stops without decoding (already_decoded; issue #332).
 set -euo pipefail
 
 cd "${SPHRAGIS_CHECKOUT:-$HOME/ajsoftworks/sphragis}"
@@ -55,6 +57,10 @@ tag_result_suffix LORA_RANK
 SIZE=(--seeds "$SEEDS" ${TRAIN_SIZE:+--train-size "$TRAIN_SIZE"})
 
 STORED="$SPHRAGIS_RESULTS/rq1-$NAME$RESULT_SUFFIX.json"
+if already_decoded "${STORED%.json}"; then
+  echo "already decoded at $REPETITION_PENALTY: nothing to rescore, likelihood_score.sbatch reads it"
+  exit 0
+fi
 claim_result OUT "$SPHRAGIS_RESULTS/rq1-$NAME$RESULT_SUFFIX-rp$REPETITION_PENALTY.json"
 
 uv run --no-sync python scripts/rq1_pilot.py \

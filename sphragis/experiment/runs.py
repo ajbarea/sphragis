@@ -43,6 +43,56 @@ def decoder(run: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _stored(path: Path) -> dict[str, Any]:
+    """A stored result, empty when it is missing or is the empty file a running job has claimed.
+    A file cut off mid-write is an error, not a run to repeat."""
+    if not path.is_file() or path.stat().st_size == 0:
+        return {}
+    try:
+        run = json.loads(path.read_text())
+    except ValueError as error:
+        raise ValueError(f"{path} cannot be read: {error}") from error
+    if not isinstance(run, dict):
+        raise ValueError(f"{path} does not hold a run")
+    return run
+
+
+def first_decode(stem: str, penalty: float) -> Path | None:
+    """The stored run `<stem>.json` when it already decoded as registered, else None.
+
+    Only a run that records `REGISTERED_REPETITION_PENALTY` counts, and only when that is the
+    penalty asked for: one that records none decoded at 1.1, and a rescoring at any other penalty
+    is a control that must run. It must also record the digest of every adapter it trained, or a
+    job could not check the weights it reads against it: runs stored from 2026-10-08 to 2026-10-18
+    decoded at 1.0 and record none, and their rescoring does.
+    """
+    if penalty != REGISTERED_REPETITION_PENALTY:
+        return None
+    path = Path(f"{stem}.json")
+    run = _stored(path)
+    trained = (run.get("training") or {}).values()
+    checkable = bool(trained) and all(report.get("adapter_sha256") for report in trained)
+    return path if checkable and run.get("repetition_penalty") == [penalty] else None
+
+
+def decoded_run(stem: str, penalty: float) -> Path:
+    """The generation run of `stem` decoded at `penalty`: its first decode where that qualifies
+    (`first_decode`), else `decoder_check.sbatch`'s rescoring of it, `<stem>-rp<penalty>.json`."""
+    first = first_decode(stem, penalty)
+    if first is not None:
+        return first
+    rescored = Path(f"{stem}-rp{penalty}.json")
+    recorded = _stored(rescored).get("repetition_penalty")
+    if recorded == [penalty]:
+        return rescored
+    if recorded is not None:
+        raise ValueError(f"{rescored} records repetition penalty {recorded}, not {penalty}")
+    raise ValueError(
+        f"no finished run records repetition penalty {penalty}: neither {stem}.json, "
+        f"as registered and with its adapters' digests, nor {rescored}"
+    )
+
+
 def made_with(run: Mapping[str, Any]) -> dict[str, Any]:
     """The model, adapter rank and decoder a run records: what a planted run shares with the runs
     its check 5 vouches for. None for what it does not record."""

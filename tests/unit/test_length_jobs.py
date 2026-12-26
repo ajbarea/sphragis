@@ -7,6 +7,7 @@ model is its adapter's name. The corpus, the split, the grid, the checks and the
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import runpy
 import sys
@@ -169,9 +170,11 @@ def decoded(tmp_path: Path, jobs: SimpleNamespace) -> Path:
     return out
 
 
-def _decode(jobs: SimpleNamespace, tmp_path: Path, out: Path, *extra: str) -> None:
+def _decode(
+    jobs: SimpleNamespace, tmp_path: Path, out: Path, *extra: object, corpus: str = "corpus"
+) -> None:
     halves = [a for half in HALVES for a in ("--org", half)]
-    argv = ["--root", tmp_path / "corpus", *halves, "--equalize-train", "--train-size", 12]
+    argv = ["--root", tmp_path / corpus, *halves, "--equalize-train", "--train-size", 12]
     jobs.run("rq1_pilot", *argv, "--adapters", tmp_path / "adapters", "--out", out, *extra)
 
 
@@ -264,6 +267,77 @@ def test_the_likelihood_step_skips_it_and_records_its_id_and_lengths(
         "prompt_tokens",
         "target_tokens",
     }
+
+
+def _chosen(
+    jobs: SimpleNamespace, capsys: pytest.CaptureFixture[str], stem: Path, *flags: str
+) -> Path:
+    """The run `stored_decode.py` hands a job: `decoded_run`'s, or `already_decoded`'s answer."""
+    capsys.readouterr()
+    jobs.run("stored_decode", stem, 1.0, *flags)
+    return Path(capsys.readouterr().out.strip())
+
+
+@pytest.mark.parametrize("before_the_rule", [False, True], ids=["new-decode", "stored-decode"])
+def test_a_first_decode_is_scored_without_it_exactly_as_a_second_one_is(
+    tmp_path: Path,
+    jobs: SimpleNamespace,
+    decoded: Path,
+    capsys: pytest.CaptureFixture[str],
+    before_the_rule: bool,
+) -> None:
+    """The scoring step reads the first decode (issue #332), which for a run decoded before the
+    rule is the file that still holds the example."""
+    second = tmp_path / "rq1-rp1.0.json"
+    _decode(jobs, tmp_path, second, "--reuse-from", decoded)
+    record = length.record({"apache-a": [_lengths(tmp_path)], "apache-b": []})
+    assert json.loads(second.read_text())[length.KEY] == record
+    if before_the_rule:
+        _before_the_rule(decoded)
+        _before_the_rule(second)
+    # The rescoring job stops on this run and the scoring job reads it, with a second one there.
+    assert _chosen(jobs, capsys, tmp_path / "rq1", "--first") == decoded
+    assert _chosen(jobs, capsys, tmp_path / "rq1") == decoded
+    first_scores, second_scores = (_score(jobs, tmp_path, run) for run in (decoded, second))
+    assert first_scores["scored_from"] == str(decoded)
+    assert LONG not in _ids(first_scores) and len(_ids(first_scores)) == 24
+    assert first_scores[length.KEY] == record
+    for field in ("results", "verdict", length.KEY):
+        assert first_scores[field] == second_scores[field]
+
+
+def test_a_planted_first_decode_states_its_count_to_check_5(
+    tmp_path: Path, jobs: SimpleNamespace, capsys: pytest.CaptureFixture[str]
+) -> None:
+    corpus = "corpus-partition-apache-p1-n1850-plantcode1.0"
+    for half in HALVES:
+        _corpus(tmp_path / corpus, half)
+    stem = tmp_path / "rq1-partition-apache-p1-n1850-plantcode1.0"
+    first = Path(f"{stem}.json")
+    _decode(jobs, tmp_path, first, corpus=corpus)
+    left = json.loads(first.read_text())[length.KEY]["by_half"]["apache-a"]
+    _before_the_rule(first)
+    listing = {
+        "org": "apache",
+        "window": "dev",
+        "max_tokens": SCORING_MAX_LENGTH,
+        "examples": left,
+        "universe": sorted(_ids(json.loads(first.read_text()))),
+    }
+    (tmp_path / "long-examples-apache-dev.json").write_text(json.dumps(listing))
+    spec = importlib.util.spec_from_file_location("planted_check", SCRIPTS / "planted_check.py")
+    assert spec is not None and spec.loader is not None
+    planted_check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(planted_check)
+    plant = ("code", 1.0)
+    # Its own verdict counts the example, so check 5 reads the run only as the scoring step has it.
+    with pytest.raises(SystemExit, match="its stored verdict counts apache-a-long"):
+        planted_check.read_run(first, None, "apache", plant)
+    _score(jobs, tmp_path, _chosen(jobs, capsys, stem))
+    entry = planted_check.read_run(tmp_path / "likelihood.json", None, "apache", plant)
+    assert (entry["partition"], entry[length.KEY]["count"]) == (1, 1)
+    assert entry[length.KEY]["examples"] == left
+    assert entry[length.KEY]["read_from"] == length.RECORDED
 
 
 def test_a_run_that_left_out_other_examples_than_its_corpus_is_not_scored(

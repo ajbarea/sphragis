@@ -10,11 +10,11 @@
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=ajb6289@rit.edu
 
-# One H1 partition run's H2 arms: its halves' adapters reused from its decoder-checked run
-# (decoder_check.sbatch's -rp output), the two matched foreign arms trained on FOREIGN_SOURCE's
+# One H1 partition run's H2 arms: its halves' adapters reused from its run at the registered
+# decoder (decoded_run), the two matched foreign arms trained on FOREIGN_SOURCE's
 # cleared pool, the file FOREIGN_POOL names (clear_foreign_pool.py's; rq1_pilot.py --foreign-pool),
 # and saved beside them, and every arm generated again at the registered decoder. Chain
-# decoder_check -> foreign_arms -> likelihood_score (FOREIGN_SOURCE set), each afterok on the one
+# partition_run -> foreign_arms -> likelihood_score (FOREIGN_SOURCE set), each afterok on the one
 # before. Sized as the partition run, which trains two adapters too.
 set -euo pipefail
 
@@ -49,11 +49,7 @@ ROOT="$SPHRAGIS_DATA/corpus-$NAME$RESULT_SUFFIX"
 # LORA_RANK=256 is the rerun the Stage 1 report registers ("Rank 256"): tagged -r256 after the
 # corpus root, so it reads the registered run's corpus and writes its own results and adapters.
 tag_result_suffix LORA_RANK
-STORED="$SPHRAGIS_RESULTS/rq1-$NAME$RESULT_SUFFIX-rp$REPETITION_PENALTY.json"
-if [ ! -s "$STORED" ]; then
-  echo "no $STORED: run decoder_check.sbatch with the same variables first" >&2
-  exit 1
-fi
+decoded_run STORED "$SPHRAGIS_RESULTS/rq1-$NAME$RESULT_SUFFIX"
 claim_result OUT "$SPHRAGIS_RESULTS/rq1-$NAME$RESULT_SUFFIX-foreign$FOREIGN_SOURCE-rp$REPETITION_PENALTY.json"
 
 uv run --no-sync python scripts/rq1_pilot.py \
