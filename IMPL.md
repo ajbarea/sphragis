@@ -24,34 +24,15 @@ file, and a new pinned commit goes into its `PINS`.
 
 **1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
 The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker>
-<first-run>`, beside the watch, submits all three steps of every run from that one on, from the
-`fa-pilots` checkout. Use it only where the training run itself has no result: `partition_run` stops on
-an existing one, and the two steps after it then never start. Where only a later step failed, submit
-that step alone, with its own `make submit-pinned` line.
+<first-run>`, beside the watch, submits every run from that one on, from the `fa-pilots` checkout. Use
+it only where the training run itself has no result: `partition_run` stops on an existing one, and what
+follows it in the chain then never starts. Where only scoring failed, submit that step alone, with its
+own `make submit-pinned` line. **A new member run is two steps, training then scoring, once it is
+pinned at or after 5518c55 (PR #336):** the scoring job reads the run's own decode and needs no
+`decoder_check` between them. An older pin still needs all three, and `fa-pilots` is older: bring main
+into it before the script drops that step.
 
-**Apache's 32 scoring jobs failed this way (issue #337).** They stop on an example too long for the
-model, and only the scoring step runs again. Once the old scoring jobs have ended, run this from a
-clean worktree on a branch that holds PR #338 (`submit-pinned` pushes the branch, so a detached
-worktree fails), not from `fa-pilots`:
-
-```bash
-mapfile -t S < <(python3 -c 'import json
-print(*json.load(open("datasets/results/admissible-partitions-apache.json"))["admissible"][:22], sep="\n")')
-for k in $(seq 22); do
-  RUN="ORG=apache,PARTITION_SEED=${S[k-1]},SEEDS=$k,TRAIN_SIZE=1850"
-  echo "apache pilot run $k seed ${S[k-1]}"
-  make submit-pinned JOB=likelihood_score TIME=04:00:00 SBATCH_ARGS="--export=ALL,$RUN"
-  [ "$k" -gt 10 ] && continue
-  echo "apache planted run $k seed ${S[k-1]}"
-  make submit-pinned JOB=likelihood_score TIME=04:00:00 \
-    SBATCH_ARGS="--export=ALL,$RUN,PLANT=1.0,PLANT_CONVENTION=code"
-done
-git rev-parse --short HEAD
-```
-
-Then add that short commit to `PINS` in `pilot-watch.py`, and in `submitted-2026-12-22.txt` replace
-each run's likelihood id with its new one. Before Apache is read (steps 2 to 4), bring main into
-`feat/member-pilot-results`: its older readers do not leave the example out.
+Steps 2 to 4 are done for both members, and are kept for a run made again.
 
 **2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
 empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id
@@ -102,7 +83,7 @@ make submit-pinned JOB=partition_sensitivity CPU_ONLY=1 TIME=06:00:00 \
 ```
 
 .NET needs each a second time with `,PLANNED_FROM=refused`: its K must hold at 3,445 changes as well
-as at 2,925. Apache has 13,795 changes against the 3,103 the 6 hours were enough for, so run one with
+as at 2,925. From K = 30 on take `TIME=12:00:00`: at 3,103 changes K = 20 took 3.1 hours. Apache has 13,795 changes against the 3,103 the 6 hours were enough for, so run one with
 `,SMOKE=1` first and set `TIME` from it. The watch brings the results to `$P/results/`; copy the
 `partition-sensitivity-$ORG-*` files into `datasets/results/`, then:
 
@@ -122,17 +103,18 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 ## In flight
 
-- **Issues #333 and #332, the final read's withdrawals and the single decode.** Two worktrees, one
-  pull request each, #333 first.
-  - #333 (branch `feat/withdrawn-member-333`, worktree `.claude/worktrees/withdraw-333`): a failed
-    check 5 is a record. `planted_withdrawal.py` writes it when every plant of `cells.PLANT_ORDER`
-    failed, `partition_pilot.py` when a registered plant fails at a test read, and
-    `neutral.withdrawing_failures` applies the rule to it again in both gates. Verify: `uv run
-    pytest tests/unit/test_planted_withdrawal.py tests/unit/test_planted_check.py
-    tests/unit/experiment/test_decomposition.py tests/unit/test_partition_pilot.py`.
-  - #332 (branch `feat/decode-once-332`, worktree `.claude/worktrees/decode-332`):
-    `stored_decode.py` picks the run a job reads, the first decode where it records penalty 1.0.
-    Before merging: a scoring job on each organization's first decode gives the second's scores.
+- **Issues #333 and #332, the final read's withdrawals and the single decode: done (PRs #335, #336).**
+  What they leave:
+  - Test-window runs are pinned at or after 5518c55. From 0c382c7 on, runs write the LoRA rank without
+    which the gates refuse a withdrawal record. Until it is decided at which rank the rank-256 rerun's
+    planted run is made, 32 and 256 are both accepted.
+  - A run is scored from its own decode where it records penalty 1.0 and its adapters' digests
+    (`stored_decode.py`). All 64 .NET and Apache pilot and δ-plant runs do. 20 OpenStack and Wikimedia
+    runs at 1.0 do not: each would need a rescoring before it is scored again. Qt's 32 do not either,
+    and are read through a rescoring that does.
+  - The proof's two files are in `sphragis-data-local/github/pilots/proof-332`; its data root on TIGRIS
+    is removed. The branch `keep/decode-332-e24ee17` stays on origin: the research log cites its
+    commit b13949b.
 
 - **Issue #312, the replication members' development pilots (branch `feat/member-readings-1226`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
@@ -166,8 +148,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   worktree `.claude/worktrees/long-example`).** A sixth step, proposed 2026-12-25; the third OSF
   update decides it. `experiment/length.py` counts an example, decides whether it fits and reads what
   a run left out; Apache's runs were decoded before it, so readers use
-  `datasets/results/long-examples-apache-dev.json`. Next: review, merge, then the scoring step again
-  for Apache's 32 runs ("Start here", step 1). Verify: `uv run pytest
+  `datasets/results/long-examples-apache-dev.json`. Merged (PR #338), and Apache's 32 runs are scored
+  again; three small test gaps are issue #339. Verify: `uv run pytest
   tests/unit/experiment/test_length.py tests/unit/test_length_jobs.py
   tests/unit/test_partition_pilot.py tests/unit/test_planted_check.py
   tests/unit/experiment/test_decomposition.py`.
@@ -296,8 +278,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   `sphragis-data-local/chromium-pool/` (not published); its logs are in
   `datasets/logs/chromium-pool-2026-10-20/`.
 - **H2 in the partition design** (research log, 2026-10-18): the matched foreign arms run
-  beside each H1 partition run (`foreign_arms.sbatch`, chained decoder_check -> foreign_arms ->
-  likelihood_score), `partition_pilot.py --hypothesis H2` reads the development cell, and
+  beside each H1 partition run (`foreign_arms.sbatch`, chained foreign_arms -> likelihood_score,
+  with `decoder_check` first only for a run whose own decode is not read, PR #336), `partition_pilot.py --hypothesis H2` reads the development cell, and
   `partition_sensitivity.sbatch` with `FOREIGN_SOURCE` simulates it (`power.cell_contrast`,
   `plan_cell`). Both read Qt's 22 development runs with their arms, submitted 2026-10-28 from
   9716914 (TIGRIS jobs 613360 to 613405, `foreign_arms.sbatch` with `FOREIGN_SOURCE=chromium` and
@@ -318,7 +300,7 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
    | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); 📋 the simulations at both sizes, after its pilot |
-   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, two passes a run, so about 660 GPU-hours at K = 10, half of it a second pass that repeats the first (issue #332; research log, 2026-12-25) |
+   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, one pass a run since #332, so about 330 GPU-hours at K = 10, and about 2 hours a run for scoring (research log, 2026-12-26) |
    | Apache, .NET: pilot (22 runs each), K, one-cell simulation | Pilots ✅: .NET inconclusive, Apache supported but far below δ. 📋 K; 📋 simulations after K |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | ✅ Apache on δ's plant, 10 of 10; .NET on the marker, 10 of 10, after δ's plant failed there, 6 of 10 |
    | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots ✅. `partition_pilot.py` refuses a test read without all four |

@@ -918,18 +918,10 @@
     }
   ],
   "provenance": {
-    "generated_at": "2026-12-26T16:07:28.498692+00:00",
+    "generated_at": "2026-12-26T16:32:48.440858+00:00",
     "git": {
-      "commit": "0224bfe03e3b158edd3307c9ad4e1f83b051b360",
-      "branch": "feat/member-readings-1226",
-      "uncommitted_code": [
-        "scripts/partition_run.sbatch",
-        "scripts/placebo_corpus.py",
-        "sphragis/experiment/cells.py",
-        "sphragis/experiment/neutral.py",
-        "sphragis/experiment/planted.py"
-      ],
-      "uncommitted_code_sha256": "29c1f920b7fbbc383a4b156a8312c45e2748265b709009dfe93575a759538b20"
+      "commit": "ac6d1e24cee34138f62a25f501aefc55dd7b2b98",
+      "branch": "feat/member-readings-1226"
     },
     "python": "3.14.4",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",

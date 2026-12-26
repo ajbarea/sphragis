@@ -258,6 +258,32 @@ repetition_penalty() {
   fi
   export REPETITION_PENALTY
 }
+# `decoded_run NAME STEM` sets NAME to the generation run of STEM (a result path without .json)
+# decoded at REPETITION_PENALTY: the stored run itself where it records the registered 1.0 and
+# its adapters' digests (runs.first_decode), else decoder_check.sbatch's `-rp<penalty>` rescoring
+# of it (scripts/stored_decode.py), so a run is decoded once (issue #332). Neither there stops the
+# job. Call `repetition_penalty` first.
+decoded_run() {
+  local name="$1" stem="$2" path
+  if ! path="$(uv run --no-sync python scripts/stored_decode.py "$stem" "$REPETITION_PENALTY")"; then
+    echo "run partition_run.sbatch with the same variables first (then foreign_arms.sbatch, for" \
+      "FOREIGN_SOURCE), or decoder_check.sbatch on a run stored at another penalty or without its" \
+      "adapters' digests" >&2
+    return 1
+  fi
+  printf -v "$name" '%s' "$path"
+}
+# Whether STEM's stored run already is the decode asked for, so a rescoring would repeat it. Only
+# stored_decode.py's own answer, exit 3, is a no: a run it cannot read stops the job.
+already_decoded() {
+  local status=0
+  uv run --no-sync python scripts/stored_decode.py --first "$1" "$REPETITION_PENALTY" || status=$?
+  case "$status" in
+    0) return 0 ;;
+    3) return 1 ;;
+    *) echo "cannot tell whether $1.json is already decoded at $REPETITION_PENALTY" >&2; exit 1 ;;
+  esac
+}
 tag_result_suffix() {
   local name
   for name in "$@"; do

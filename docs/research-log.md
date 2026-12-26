@@ -12376,6 +12376,41 @@ changes.
 **What follows.** Only the last step, scoring, runs again for Apache's 32 runs, from a commit that
 holds this (the commands are in `IMPL.md`). No test data has been requested or read.
 
+### Run 1 of .NET and of Apache scores the same from its first decode as from its second (2026-12-26)
+
+Issue #332. Each run of Apache and .NET was decoded twice at repetition penalty 1.0, and the scoring
+step read the second decode. With the change it reads the first, where the run records that penalty
+and its adapters' digests. Before the change merges, run 1 of each organization was scored both ways.
+Development data only, and the comparison printed no score.
+
+| organization | scored from | TIGRIS job | commit | examples | rows | equal rows |
+|---|---|---|---|---|---|---|
+| .NET | first decode | 1474883 | b13949b | 750 | 2,250 | 2,250 |
+| .NET | second decode | 1468453 | cace12e | 750 | 2,250 | 2,250 |
+| Apache | first decode | 1475770 | 7e4b116 | 3,556 | 10,668 | 10,668 |
+| Apache | second decode | 1475733 | 0224bfe | 3,556 | 10,668 | 10,668 |
+
+A row is one example under one arm: the base model or either half's adapter. Every field of every row
+is equal, and so is the verdict. The two files of an organization differ only in provenance, in the
+name of the decode they were scored from, and in the second's note that it reused the first's
+adapters.
+
+Both Apache files leave out the same example, the one too long for the model (entry of 2026-12-25),
+with the same two lengths. Both .NET files are from before that rule and record no count; .NET's
+development window has no example that is too long.
+
+**What this covers.** One run of each organization was scored both ways; no other run was. .NET's
+first-decode job ran an earlier version of the change, from before it asked for the adapters' digests
+and before the length rule. Apache's ran the reviewed code. What supports the other runs is that the
+two decodes hold the same predictions: the 46 pairs finished when the change was written, 32 of .NET
+and 14 of Apache, were compared field by field, and they differ only in provenance and in what the
+second records about the adapters it reused.
+
+**Apache's test read costs half as much.** At about 33 hours a decoding pass (entry of 2026-12-25) and
+one pass a run, it is about 330 GPU-hours at K = 10, training and set-up included, where two passes
+made 660. The likelihood scoring is in neither figure. No test data has been requested or read.
+
+
 ### .NET passes check 5 on its second plant; Apache passes on δ's, and its pilot effect is small (2026-12-26)
 
 Issue #312. The last development runs of the two replication members are done: .NET's ten marker runs
