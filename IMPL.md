@@ -154,6 +154,16 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   decisions, "Added after registration". Filed as the second OSF update and accepted 2026-12-24
   (PRs #330, #331); the five seals record that date and open on 2027-02-01.
 
+- **Issue #337, a held-out example too long for the model (branch `fix/long-held-out-examples`,
+  worktree `.claude/worktrees/long-example`).** A sixth step, proposed 2026-12-25; the third OSF
+  update decides it. `experiment/length.py` counts an example, decides whether it fits and reads what
+  a run left out; Apache's runs were decoded before it, so readers use
+  `datasets/results/long-examples-apache-dev.json`. Next: review, merge, then the scoring step again
+  for Apache's 32 runs from a commit that holds this. Verify: `uv run pytest
+  tests/unit/experiment/test_length.py tests/unit/test_length_jobs.py
+  tests/unit/test_partition_pilot.py tests/unit/test_planted_check.py
+  tests/unit/experiment/test_decomposition.py`.
+
 - **Issue #277, check 5 and δ from one plant (papers S1): done, PR #281 merged (bc68789).** δ's
   plant (quote style on Python/PHP/JS, control-keyword spacing on C++/Java/C#, f = 1.0) is check 5
   on OpenStack and Wikimedia (10/10 each, TIGRIS 1027701 to 1027791); Qt keeps the end-of-line
@@ -295,6 +305,7 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    |---|---|
    | First OSF update filed, `seal.json` for the five organizations | ✅ filed 2026-12-19, a date that no longer opens the seal |
    | Second OSF update: the five steps added after registration | ✅ filed and accepted 2026-12-24; its date is in the five committed `seal.json` files and is the earliest one taken (`split.SEAL_OPENERS`), so they open on 2027-02-01. Copied 2026-12-24 beside the corpora of Apache and .NET here, and beside all five in `corpus-v3` on TIGRIS; each has the committed file's SHA-256 |
+   | Third OSF update: held-out examples too long for the model are left out and counted (#337) | 📋 proposed 2026-12-25, not filed |
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |

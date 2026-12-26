@@ -17,6 +17,7 @@ import torch
 
 from sphragis.corpus.load import training_file_rows
 from sphragis.corpus.pipeline import run_dedup
+from sphragis.experiment import length
 from sphragis.experiment.cells import RERUN_RANK
 from sphragis.experiment.decomposition import (
     FOREIGN_SOURCES,
@@ -42,6 +43,7 @@ from sphragis.experiment.model import (
     TRAINING,
     HFGenerator,
     attach_adapter,
+    load_tokenizer,
     run_provenance,
     train_adapter,
 )
@@ -191,6 +193,14 @@ for org in orgs:
     }
     print(f"{org}: {summary[org]}", flush=True)
 
+# A held-out example too long for the model is in no measure, so it is taken out before the
+# leakage check and before anything is decoded; the summary keeps what the window holds.
+tokenizer = load_tokenizer(MODEL_ID)
+left_out: dict[str, list[dict]] = {}
+for org in orgs:
+    held_out[org], left_out[org] = length.split(tokenizer, held_out[org])
+    print(f"{org}: {length.said_of(left_out[org])}", flush=True)
+
 if args.equalize_train:
     train_rows = equalize_training(train_rows, seed=args.split_seed, size=args.train_size)
     for org in orgs:
@@ -307,6 +317,7 @@ if not all(check.passed for check in leakage):
                 "foreign": foreign,
                 "foreign_pool": foreign_record,
                 "halted": "leakage",
+                length.KEY: length.record(left_out),
                 "outcome_neutral": {
                     "lora_rank": args.lora_rank,
                     "apparatus_holds": False,
@@ -523,6 +534,7 @@ args.out.write_text(
             "max_new_tokens": args.max_new_tokens,
             "repetition_penalty": sorted(repetition_penalties),
             "corpora": summary,
+            length.KEY: length.record(left_out),
             # Each matched foreign arm and the half it is scored on, and its pool; empty without H2.
             "foreign": foreign,
             "foreign_pool": foreign_record,

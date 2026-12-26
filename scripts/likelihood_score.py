@@ -10,7 +10,9 @@ they read the run itself. Each row also splits its log-probability by token clas
 the mean per token, so `--metric logprob_per_token:<component>` reads a part of the contrast.
 
 Held-out rows are rebuilt from the run's own corpus root and windows (`window_split`) and must
-be the stored arm's examples, keyed through the redaction the stored ids carry.
+be the stored arm's examples, keyed through the redaction the stored ids carry. An example too long
+for the model is left out of every arm, and the result records its id and lengths
+(`sphragis.experiment.length`).
 
 Run on the cluster: see scripts/likelihood_score.sbatch.
 """
@@ -22,10 +24,12 @@ import gc
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import torch
 
 from sphragis.corpus.redact import redact_text
+from sphragis.experiment import length
 from sphragis.experiment.grid import EvalRun, run_id
 from sphragis.experiment.holdout import window_split
 from sphragis.experiment.model import (
@@ -51,20 +55,31 @@ parser.add_argument("--train-size", type=int, help="the stored run's, checked; n
 parser.add_argument("--out", type=Path, required=True)
 
 
-def held_out_rows(run: dict, org: str) -> dict[str, dict]:
-    """The held-out rows of `org`, keyed by their redacted id, refused unless they are the run's."""
+def held_out_rows(run: dict, org: str, tokenizer: Any) -> tuple[dict[str, dict], list[dict]]:
+    """The held-out rows of `org` the model can read, keyed by their redacted id, and what is left
+    out for length; refused unless they are the run's. A run decoded before that rule holds the
+    rows left out too; one made since does not, and records the same ones."""
     source = run["corpora"][org]["source"]
     train_window, eval_window = source_windows(source).split(" -> ")
     _, rows, _ = window_split(
         source_root(source), org, train_window=train_window, eval_window=eval_window
     )
-    by_id = {redact_text(row["id"]): row for row in rows}
+    kept, left = length.split(tokenizer, rows)
+    try:
+        recorded = length.recorded(run, where="the run")
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    if recorded is not None and run[length.KEY]["by_half"][org] != left:
+        raise SystemExit(
+            f"{org}: the run left out {run[length.KEY]['by_half'][org]}, its corpus gives {left}"
+        )
+    by_id = {redact_text(row["id"]): row for row in (rows if recorded is None else kept)}
     stored = {redact_text(r["id"]) for r in run["results"][run_id(EvalRun("base", org, None))]}
     if set(by_id) != stored:
         raise SystemExit(
             f"{org}: the corpus holds {len(by_id)} held-out rows, the run {len(stored)}"
         )
-    return by_id
+    return {redact_text(row["id"]): dict(row) for row in kept}, left
 
 
 def adapter_checked(run: dict, adapters: Path, org: str, seed: int) -> str:
@@ -84,11 +99,16 @@ def score(
     rows: dict[str, dict],
     cells: dict[str, tuple[list[str], dict]],
     stored: list[dict],
+    left_out: list[dict],
 ) -> list[dict]:
-    """Each stored row's reference scored, with its tokens' log-probability split by `tokens`."""
+    """Each stored row's reference scored, with its tokens' log-probability split by `tokens`,
+    without the rows left out for length."""
+    left = {e["id"] for e in left_out}
     scored = []
     for row in stored:
         key = redact_text(row["id"])
+        if key in left:
+            continue
         total, per_token = reference_token_logprobs(
             generator.model,
             generator.tokenizer,
@@ -119,9 +139,14 @@ def main() -> None:
     if (run["seeds"], run["train_size"]) != (seeds, args.train_size):
         raise SystemExit(f"{args.run} has seeds {run['seeds']} at {run['train_size']}, not these")
     orgs = sorted(run["corpora"])
-    rows = {org: held_out_rows(run, org) for org in orgs}
-    # Every row is tokenized before any model loads, so one that cannot be scored costs no GPU.
+    # Every row is tokenized before any model loads, so what is left out for length is stated
+    # before a score is, and a row that cannot be scored costs no GPU.
     tokenizer = load_tokenizer(run["model_id"])
+    rows: dict[str, dict[str, dict]] = {}
+    left_out: dict[str, list[dict]] = {}
+    for org in orgs:
+        rows[org], left_out[org] = held_out_rows(run, org, tokenizer)
+        print(f"{org}: {length.said_of(left_out[org])}", flush=True)
     cells: dict[str, dict[str, tuple[list[str], dict]]] = {org: {} for org in orgs}
     for org in orgs:
         for key, row in rows[org].items():
@@ -147,7 +172,13 @@ def main() -> None:
             arm = run_id(
                 EvalRun("base" if trained is None else f"adapter:{trained}", evaluated, seed)
             )
-            results[arm] = score(generator, rows[evaluated], cells[evaluated], run["results"][arm])
+            results[arm] = score(
+                generator,
+                rows[evaluated],
+                cells[evaluated],
+                run["results"][arm],
+                left_out[evaluated],
+            )
             mean = sum(r[METRIC] for r in results[arm]) / len(results[arm])
             print(f"{arm:<44} {METRIC} {mean:.4f}", flush=True)
         del generator
@@ -173,6 +204,7 @@ def main() -> None:
                 "max_new_tokens": run["max_new_tokens"],
                 "repetition_penalty": run.get("repetition_penalty"),
                 "corpora": run["corpora"],
+                length.KEY: length.record(left_out),
                 **(
                     {"foreign": foreign, "foreign_pool": run.get("foreign_pool")} if foreign else {}
                 ),

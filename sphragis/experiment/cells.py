@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
+from sphragis.experiment import length
 from sphragis.measure.stats import one_sided_alpha
 
 # Below this the percentile ranks of neighbouring Holm levels can coincide.
@@ -364,11 +365,12 @@ def require_test_read(
     """Refuse a `partition_pilot.py` report unless it is a test-window read registered in advance.
 
     "Reading the test window" (registered-decisions.md): read on the test window with check 5
-    passed; K, a whole number, from the organization's own K coverage artifact (`k_from`); bounds
-    from its own simulation, run at that same K and calibrated on the development pilot its K
-    source was made from (`sensitivity`); at `TEST_RESAMPLES` draws and `TEST_BOOTSTRAP_SEED`;
-    and at the levels, cell count and spread target `expected` registers for the organization
-    (`decomposition.registered_read`), so none is chosen when the window is read. The pilot
+    passed and its count of examples left out for length stated; K, a whole number, from the
+    organization's own K coverage artifact (`k_from`); bounds from its own simulation, run at that
+    same K and calibrated on the development pilot its K source was made from (`sensitivity`);
+    at `TEST_RESAMPLES` draws and `TEST_BOOTSTRAP_SEED`; and at the levels, cell count and spread
+    target `expected` registers for the organization (`decomposition.registered_read`), so none is
+    chosen when the window is read. The pilot
     runs this on its report before writing it, and `replication_gate` and `confirmatory_gate` on
     reading it, so both sides hold one rule. Returns the report's registered sensitivities
     (`require_sensitivities`), which the gates carry.
@@ -402,6 +404,10 @@ def require_test_read(
         raise ValueError(f"{org}: not every run read carries an outcome-neutral battery that held")
     if report["window"] != "test":
         raise ValueError(f"{org}: read on the {report['window']} window, not the test window")
+    try:
+        length.require_report(report.get(length.KEY))
+    except ValueError as error:
+        raise ValueError(f"{org}: {error}") from error
     # The rank its runs were trained at: the registered one, or the rerun's where `expected` is
     # the rerun's read (Stage 1 report, "Rank 256").
     rank = expected.get("lora_rank", REGISTERED_RANK)

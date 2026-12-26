@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from sphragis.experiment import neutral
+from sphragis.experiment import length, neutral
 from sphragis.experiment.runs import REGISTERED_MADE_WITH
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -199,3 +199,38 @@ def test_an_unread_organization_is_read_only_on_a_named_candidate(
 
 def _refuse(org: str) -> tuple[str, float]:
     raise ValueError(f"{org}: no plant is registered as its check 5")
+
+
+LONG: dict = {"id": "x1", "prompt_tokens": 17_710, "target_tokens": 17_652}
+
+
+def test_each_runs_count_left_out_for_length_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Each run is read alone, so a run made under the rule stands beside one that says nothing."""
+    runs = [_run(tmp_path, f"r{k}.json", "pass", 0.05, partition=10 + k) for k in range(2)]
+    run = json.loads(runs[0].read_text())
+    cut = {arm: [r for r in rows if r["id"] != "x1"] for arm, rows in run["results"].items()}
+    left = {length.KEY: length.record({"qt-a": [LONG], "qt-b": []})}
+    runs[0].write_text(json.dumps(run | {"results": cut} | left))
+    by_run = _main(monkeypatch, tmp_path, runs)["by_run"]
+    assert by_run[0][length.KEY]["count"] == 1
+    assert length.KEY not in by_run[1]
+    said = capsys.readouterr().out
+    assert "r0.json, left out for length: 1" in said
+    assert "r1.json, left out for length: unknown" in said
+
+
+def test_a_stored_verdict_that_counts_a_too_long_example_is_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listing = {
+        "org": "qt",
+        "window": "dev",
+        "max_tokens": length.SCORING_MAX_LENGTH,
+        "examples": [LONG],
+        "universe": [f"x{i}" for i in range(4)],
+    }
+    (tmp_path / "long-examples-qt-dev.json").write_text(json.dumps(listing))
+    with pytest.raises(SystemExit, match=r"r0\.json.*verdict.*x1"):
+        _main(monkeypatch, tmp_path, [_run(tmp_path, "r0.json", "pass", 0.05)])

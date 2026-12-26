@@ -200,7 +200,10 @@ def test_every_name_a_job_script_imports_from_sphragis_exists(script: Path) -> N
         module = _ROOT.joinpath(*parts).with_suffix(".py")
         if not module.is_file():
             module = _ROOT.joinpath(*parts, "__init__.py")
-        defined = _defined_names(module)
+        # A package's own modules are names it can be asked for too.
+        defined = _defined_names(module) | {
+            m.stem for m in module.parent.glob("*.py") if module.name == "__init__.py"
+        }
         missing.extend(f"{node.module}.{a.name}" for a in node.names if a.name not in defined)
     assert not missing, f"{script.name} imports names that do not exist: {missing}"
 

@@ -43,6 +43,11 @@ d_proj(O) = LP(O_a) - LP(O_b)      H1 (half-split):                       d_proj
 d_org(O)  = LP(O_b) - LP(P_x)      H2 (organization beyond its projects): d_org(O)  > 0
 ```
 
+A held-out example whose prompt and target exceed the 32,768 tokens the model reads at once is left
+out of every measure, and the number left out is reported for each organization and window (proposed
+2026-12-25, in force once the third update of the registration is filed: [Registered
+decisions](registered-decisions.md)).
+
 Each hypothesis is tested on `LP` and on its non-identifier part, the same score over the
 reference's tokens that are not names. Each contrast is the mean of its two halves' contrasts
 within a run, then the mean over the organization's K runs, each on its own admissible split. H1 is

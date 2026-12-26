@@ -20,6 +20,7 @@ _ORCHESTRATION = (
     "grid.py",
     "holdout.py",
     "layout.py",
+    "length.py",
     "likelihood.py",
     "neutral.py",
     "partitions.py",
