@@ -29,6 +29,7 @@ from pathlib import Path
 from statistics import fmean, variance
 from typing import Any
 
+from sphragis.experiment import length
 from sphragis.experiment.cells import cell_of
 from sphragis.experiment.decomposition import halves
 from sphragis.experiment.partitions import SIZING_CONFIDENCE, sd_bound
@@ -98,6 +99,10 @@ def main() -> None:
     metric = simulation["metric"]
     if pilot.get("metric") != metric:
         raise SystemExit(f"{args.pilot} is on {pilot.get('metric')}, the simulation on {metric}")
+    try:
+        length.count(pilot, where=str(args.pilot), accept=(length.UNSTATED,))
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     if cell_of(pilot) != cell_of(simulation):
         raise SystemExit(
             f"{args.pilot} is the cell {cell_of(pilot)}, the simulation {cell_of(simulation)}"

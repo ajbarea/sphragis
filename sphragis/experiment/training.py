@@ -46,6 +46,27 @@ def render_chat(
     )
 
 
+def token_ids(
+    tokenizer: Any,
+    example: Mapping[str, Any],
+    *,
+    prompt_builder: Callable[[Mapping[str, Any]], str],
+) -> tuple[list[int], list[int]]:
+    """An example's prompt tokens and target tokens, the end token last: the one count of its
+    length, for a training item, a scored one, and the rule on what is too long to score."""
+    if tokenizer.eos_token_id is None:
+        raise ValueError("tokenizer has no eos token; the target would end in None")
+    prompt = render_chat(tokenizer, prompt_builder(example))
+    prompt_ids = list(tokenizer(prompt, add_special_tokens=False)["input_ids"])
+    target_ids = list(tokenizer(str(example["after"]), add_special_tokens=False)["input_ids"])
+    return prompt_ids, [*target_ids, tokenizer.eos_token_id]
+
+
+def fits(prompt_tokens: int, target_tokens: int, max_length: int) -> bool:
+    """Whether an example goes through the model whole within `max_length` tokens."""
+    return target_tokens < max_length and prompt_tokens + target_tokens <= max_length
+
+
 def build_supervised(
     tokenizer: Any,
     example: Mapping[str, Any],
@@ -65,22 +86,13 @@ def build_supervised(
     instruction, leaving a fragment of code with no request attached. Neither is the
     registered task, and on the pilot corpus no item comes within 1,300 tokens of the limit.
     """
-    if tokenizer.eos_token_id is None:
-        raise ValueError("tokenizer has no eos token; the target would end in None")
-    prompt_ids = list(
-        tokenizer(render_chat(tokenizer, prompt_builder(example)), add_special_tokens=False)[
-            "input_ids"
-        ]
-    )
-    target_ids = list(tokenizer(str(example["after"]), add_special_tokens=False)["input_ids"])
-    target_ids.append(tokenizer.eos_token_id)
-
-    if len(target_ids) >= max_length:
-        raise ValueError(
-            f"target alone is {len(target_ids)} tokens against a budget of {max_length}; "
-            "this example cannot be trained on without cutting the answer"
-        )
-    if len(prompt_ids) + len(target_ids) > max_length:
+    prompt_ids, target_ids = token_ids(tokenizer, example, prompt_builder=prompt_builder)
+    if not fits(len(prompt_ids), len(target_ids), max_length):
+        if len(target_ids) >= max_length:
+            raise ValueError(
+                f"target alone is {len(target_ids)} tokens against a budget of {max_length}; "
+                "this example cannot be trained on without cutting the answer"
+            )
         raise ValueError(
             f"prompt {len(prompt_ids)} + target {len(target_ids)} tokens exceeds {max_length}; "
             "truncating either side would train on a different task than the one evaluated"

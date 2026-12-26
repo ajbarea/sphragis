@@ -11,6 +11,8 @@ from types import ModuleType
 
 import pytest
 
+from sphragis.experiment import length
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -90,3 +92,16 @@ def test_a_run_without_the_cells_arm_is_refused_by_name() -> None:
             noise=(SHARED, PER_EXAMPLE),
             arms=h2_arms("aosp"),
         )
+
+
+def test_a_pilot_that_does_not_know_its_count_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pilot = {"metric": "logprob_per_token", **length.stated(None)}
+    (tmp_path / "pilot.json").write_text(json.dumps(pilot))
+    (tmp_path / "sim.json").write_text(json.dumps({"metric": "logprob_per_token"}))
+    argv = ["run_shift", "--org", "qt", "--pilot", str(tmp_path / "pilot.json")]
+    argv += ["--simulation", str(tmp_path / "sim.json"), "--out", str(tmp_path / "o.json")]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(SystemExit, match=r"pilot\.json: .*left out for length is unknown"):
+        run_shift.main()

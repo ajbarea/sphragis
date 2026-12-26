@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from sphragis.experiment import cells
+from sphragis.experiment import cells, length
 from sphragis.experiment.neutral import withdrawing_failures
 from sphragis.experiment.runs import REGISTERED_MADE_WITH
 
@@ -102,6 +102,7 @@ def read_plant(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Reader:
                     "binding": {f"{org}-{h}": half for h in "ab"},
                 },
                 "results": {f"adapter:{org}-{o}|{org}-{h}|s1": rows for o in "ab" for h in "ab"},
+                **length.written({f"{org}-{h}": [] for h in "ab"}),
                 **changes,
             }
             path = folder / f"p{k}.json"
@@ -154,6 +155,38 @@ def test_a_plant_failing_on_projection_alone_counts_as_failed(read_plant, withdr
     assert reading["passed"] == 10 and not reading["rule_met"]
     record = withdraw(read_plant(CODE, verdicts={2: "mixed"}), thin)
     assert len(withdrawing_failures(record, org=ORG)) == 2
+
+
+def _edit_count(path: Path, *counts: dict[str, Any]) -> None:
+    """Give the artifact's first runs these records, none where one is empty."""
+    reading = json.loads(path.read_text())
+    for run, count in zip(reading["by_run"], counts, strict=False):
+        run.pop(length.KEY, None)
+        run |= count
+    path.write_text(json.dumps(reading))
+
+
+def test_a_plant_whose_run_does_not_know_its_count_withdraws_nothing(read_plant, withdraw) -> None:
+    """Its verdict may count an example too long for the model, so it is not known to have failed,
+    here or at the gate, which reads the record by the same function."""
+    code, marker = (read_plant(p, verdicts={2: "mixed"}) for p in (CODE, MARKER))
+    known = json.loads(marker.read_text())["by_run"][1][length.KEY]
+    _edit_count(marker, {}, length.stated(None))
+    with pytest.raises(SystemExit, match=r"dotnet: .*p2\.json: .*left out for length is unknown"):
+        withdraw(code, marker)
+    _edit_count(marker, {}, {length.KEY: known})
+    record = withdraw(code, marker)
+    record["checks"][1]["evidence"]["by_run"][1] |= length.stated(None)
+    with pytest.raises(ValueError, match=r"p2\.json: .*left out for length is unknown"):
+        withdrawing_failures(record, org=ORG)
+
+
+def test_a_plant_read_before_the_rule_still_withdraws(read_plant, withdraw) -> None:
+    code, marker = (read_plant(p, verdicts={2: "mixed"}) for p in (CODE, MARKER))
+    for path in (code, marker):
+        _edit_count(path, *[{}] * len(FIRST))
+        assert length.KEY not in path.read_text()
+    assert len(withdrawing_failures(withdraw(code, marker), org=ORG)) == 2
 
 
 def test_degenerate_adapters_are_the_apparatus_failing(read_plant, withdraw) -> None:

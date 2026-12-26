@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from sphragis.corpus.github import GITHUB_ORGS
-from sphragis.experiment import cells, decomposition
+from sphragis.experiment import cells, decomposition, length
 from sphragis.experiment.cells import (
     REGISTERED_METRIC,
     REGISTERED_SENSITIVITIES,
@@ -643,6 +643,10 @@ def _fixture_members_registered(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(cells, "PLANT_BY_ORG", {**cells.PLANT_BY_ORG, **_FIXTURE_PLANTS})
 
 
+#: What a test read's report states when every example fits the model.
+_NONE_LEFT_OUT = length.stated(length.LeftOut((), length.RECORDED))[length.KEY]
+
+
 def _replication_cell(
     low: float,
     high: float,
@@ -670,9 +674,11 @@ def _replication_cell(
         "planted_convention": {
             "passed": True,
             **dict(zip(("convention", "fraction"), _plant(org), strict=True)),
+            length.KEY: _NONE_LEFT_OUT,
         },
         "run_files": ["run-1.json"],
         "outcome_neutral_runs": [{"file": "run-1.json", "recorded": True, "holds": True}],
+        length.KEY: _NONE_LEFT_OUT,
         "metric": "logprob_per_token",
         # Every registered sensitivity, read as partition_pilot.py --without writes them.
         # Read at every level any test read uses here, so a fixture serves either gate.
@@ -873,6 +879,7 @@ def test_a_frozen_member_outside_the_family_is_refused(frozen) -> None:
 
 
 _GOOD = _replication_cell(0.01, 0.02, 0.001)
+_CHECK_5 = {k: v for k, v in _GOOD["planted_convention"].items() if k != length.KEY}
 _SIM = {"apache": _sim(0.03)}
 
 
@@ -969,6 +976,33 @@ _SIM = {"apache": _sim(0.03)}
             "outcome-neutral battery",
         ),
         ({"apache": _GOOD | {"outcome_neutral_runs": []}}, _SIM, "outcome-neutral battery"),
+        # The count of examples too long for the model: absent, unknown, or not what it lists.
+        (
+            {"apache": {k: v for k, v in _GOOD.items() if k != length.KEY}},
+            _SIM,
+            "apache: no count of the examples left out",
+        ),
+        ({"apache": _GOOD | {length.KEY: None}}, _SIM, "apache: no count of the examples left out"),
+        (
+            {"apache": _GOOD | length.stated(None)},
+            _SIM,
+            "apache: the count of the examples left out for length is unknown",
+        ),
+        (
+            {"apache": _GOOD | {"planted_convention": _CHECK_5 | length.stated(None)}},
+            _SIM,
+            "apache's check 5 run: the count of the examples left out for length is unknown",
+        ),
+        (
+            {"apache": _GOOD | {"planted_convention": _CHECK_5}},
+            _SIM,
+            "apache's check 5 run: no count of the examples left out",
+        ),
+        (
+            {"apache": _GOOD | {length.KEY: _NONE_LEFT_OUT | {"count": 2}}},
+            _SIM,
+            "apache: left out for length: counts 2 of 0",
+        ),
         ({"apache": _GOOD | {"run_files": {"run-1.json": 1}}}, _SIM, "outcome-neutral battery"),
         (
             {"apache": _GOOD | {"run_files": ["run-1.json", "run-2.json"]}},
@@ -1100,6 +1134,18 @@ def test_replication_gate_refuses(frozen, cells: Any, simulations: Any, match: s
     frozen("apache")
     with pytest.raises(ValueError, match=match):
         replication_gate(cells, simulations=simulations)
+
+
+def test_a_read_is_refused_an_unknown_count_before_it_is_written(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`partition_pilot.py` calls this on its report first, so it cannot rest on what a gate
+    refuses when it carries the count on."""
+    monkeypatch.setattr(decomposition, "REPLICATION_MEMBERS", ("apache",))
+    registered = decomposition.registered_read("apache")
+    cells.require_test_read(_GOOD, org="apache", expected=registered)
+    with pytest.raises(ValueError, match="^apache: .*left out for length is unknown"):
+        cells.require_test_read(_GOOD | length.stated(None), org="apache", expected=registered)
 
 
 @pytest.mark.parametrize(
@@ -2011,12 +2057,17 @@ def test_a_pass_with_every_cell_below_the_sesoi_says_so(admitted) -> None:
     assert out["coprimary_across"]["partial_conjunction"]["k"] == 2
 
 
-@pytest.mark.parametrize("field", ["runs", "changes", "run_files"])
+@pytest.mark.parametrize("field", ["runs", "changes", "run_files", length.KEY])
 def test_the_coprimary_read_must_score_the_same_runs(admitted, field: str) -> None:
     admitted("openstack", "wikimedia")
     reports = {o: _gerrit_report(o, 0.01, 0.05, 0.001) for o in ("openstack", "wikimedia")}
     other = {o: _on_other(r) for o, r in reports.items()}
-    other["openstack"][field] = ["run-2.json"] if field == "run_files" else 7
+    long = {"id": "x1", "prompt_tokens": 17_710, "target_tokens": 17_652}
+    another = {
+        "run_files": ["run-2.json"],
+        **length.stated(length.LeftOut((long,), length.RECORDED)),
+    }
+    other["openstack"][field] = another.get(field, 7)
     with pytest.raises(ValueError, match=f"openstack: the co-primary read has {field}"):
         _h1(reports, {o: _gerrit_sim(o) for o in reports}, coprimary=other)
 
@@ -3832,6 +3883,7 @@ def test_an_h2_s_cell_supported_where_its_s_prime_cell_is_not_reads_as_names(adm
     assert qt["joint"]["summed"]["confidence"] == 0.95
     assert out["cells"]["openstack"]["positive_control"]["passed"] is True
     assert "change_averaged" in out["cells"]["openstack"]
+    assert out["cells"]["openstack"][length.KEY] == _NONE_LEFT_OUT
 
 
 def test_an_h2_s_reads_uncalibrated_s_prime_reading_is_not_carried(admitted) -> None:

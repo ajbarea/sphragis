@@ -23,6 +23,14 @@ The registered H1 reading runs in six steps, per organization.
 | 5 | `partition_sensitivity.sbatch` | Simulates a cell at a given K on the registered metric (`METRIC=logprob_per_token`, `partition_sensitivity.py`, CPU only): coverage, detectable effect and reproducibility. The grid's K = 10 point is this full simulation; every other K on the grid runs with `RUNS=<K> NULL_ONLY=1`, the null alone. With `TEST_READ=<a test read>` it is the spread rule's run: the cell's null at that read's per-run spread, K and realised size, calibrated on a miss (`partitions.spread_reading` reads it). A replication member whose training rate `project_windows.py` refused also runs K's grid at the size that rate gives (`PLANNED_FROM=refused RUNS=<K> NULL_ONLY=1`). |
 | 6 | `k_coverage.py` | Applies the K coverage rule to the pilot and the grid's null simulations and writes the K source a test read takes (`partition_pilot.py --sizing`): `k-coverage-<org>-likelihood-chains.json` from a pilot read under chains, the one a Gerrit test read takes, and `k-coverage-<org>-likelihood.json` from a pilot read by change. It refuses an `--out` whose name does not say the pilot's unit. For a member with a refused training rate `--refused-grid` reads the second grid, and K is the larger of the two. The full simulation is then run at that K, and its bounds feed `partition_pilot.py --sensitivity`. |
 
+A held-out example too long for the model is left out by `partition_run.sbatch`'s decoding and by
+the scoring step, and each records its id and lengths (`sphragis/experiment/length.py`). A run
+decoded before that rule holds no record, so `long_examples.py --root <corpus> --org <org> --out
+datasets/results/long-examples-<org>-dev.json` lists the organization's window once, and
+`partition_pilot.py` and `planted_check.py` read the listing from beside the runs. It needs the
+model's tokenizer (`uv sync --extra experiment`) and no GPU. `partition_pilot.py` prints how many were
+left out before it reads a score, and refuses runs that left out different ones.
+
 H2's cell on Qt adds one job between steps 2 and 3, and its own step 4: `foreign_arms.sbatch` reuses
 a decoder-checked partition run's halves, trains each evaluated half's matched foreign arm on the
 source's pool (`FOREIGN_SOURCE`, `FOREIGN_POOL`), and generates every arm again;

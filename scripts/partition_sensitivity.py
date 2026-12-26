@@ -62,6 +62,7 @@ from sphragis.corpus.halves import assign, organization_train, project_counts, s
 from sphragis.corpus.halves import halves as build_halves
 from sphragis.corpus.load import earlier_examples
 from sphragis.corpus.windows import WINDOWS
+from sphragis.experiment import length
 from sphragis.experiment.across import one_sided_p
 from sphragis.experiment.cells import (
     REGISTERED_SPREAD_TARGET,
@@ -738,6 +739,7 @@ def read_for_spread(
     for holds, reason in checks:
         if not holds:
             raise ValueError(reason)
+    length.count(report, where="the read")
     spread = run_spread(report)
     bound = report["k_from"]["spread_targets"][REGISTERED_SPREAD_TARGET]
     if not spread > bound:

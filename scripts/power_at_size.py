@@ -58,6 +58,7 @@ from partition_sensitivity import (  # noqa: E402
 )
 
 from sphragis.corpus.chains import chain_map, chains_sha256  # noqa: E402
+from sphragis.experiment import length  # noqa: E402
 from sphragis.experiment.cells import (  # noqa: E402
     by_level,
     cluster_of,
@@ -97,6 +98,7 @@ def registered_lifts(
     The report must have been read under this simulation: its organization, K, projected size and
     calibration, and the bound it recorded at each level.
     """
+    length.count(report, where="the read")
     recorded = report["sensitivity"]
     if report.get("org") != recorded.get("org"):
         raise ValueError(f"the report for {report.get('org')!r} records {recorded.get('org')!r}")

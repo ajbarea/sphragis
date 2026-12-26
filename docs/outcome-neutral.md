@@ -25,6 +25,11 @@ Each check returns its evidence beside its pass flag, so a run's JSON carries wh
 and not only that it did. The pilot figures below are what each check returned on real model
 output, and they are here to show that the check *can* fire rather than to preview a result.
 
+A held-out example too long for the model is in no check either, for every run made since that rule
+(proposed 2026-12-25; [Registered decisions](registered-decisions.md)). Apache's 32 development runs
+were decoded before it, and the leakage and non-degeneracy checks they recorded still count the one
+example it leaves out.
+
 ## 1. Contamination battery
 
 Three methods, each comparing the post-cutoff corpus against a pre-cutoff control window from

@@ -10,6 +10,7 @@ from types import ModuleType
 
 import pytest
 
+from sphragis.experiment import length
 from sphragis.experiment.decomposition import COPRIMARY_METRIC, H2_RUNS
 from sphragis.experiment.partitions import COVERAGE_NULL_TRIALS, spread_targets
 
@@ -187,3 +188,19 @@ def test_another_organizations_artifact_gains_no_field() -> None:
     grid = [(f, {**s, "org": "openstack"}) for f, s in _at(1_000, {10: 0.01}, None)]
     k = _script().both_sizes({**MEMBER, "org": "openstack"}, grid, [], org="openstack", name="p")
     assert not {"planned_changes", "refused_rate"} & set(k)
+
+
+def test_a_coverage_k_carries_its_pilots_count_and_refuses_an_unknown_one(
+    tmp_path: Path, monkeypatch
+) -> None:
+    long = {"id": "x1", "prompt_tokens": 17_710, "target_tokens": 17_652}
+    stated = length.stated(length.LeftOut((long,), length.RECORDED))
+    out = json.loads(_run(tmp_path, monkeypatch, {**PILOT, **stated}, 20).read_text())
+    assert out[length.KEY] == stated[length.KEY]
+    # A pilot from before the rule states none, and its K stays valid.
+    out = _run(tmp_path, monkeypatch, PILOT, 20)
+    assert length.KEY not in json.loads(out.read_text())
+    out.unlink()
+    with pytest.raises(SystemExit, match=r"pilot\.json: .*left out for length is unknown"):
+        _run(tmp_path, monkeypatch, {**PILOT, **length.stated(None)}, 20)
+    assert not out.exists()
