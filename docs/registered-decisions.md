@@ -623,7 +623,11 @@ over-predicts the development window by more than 15%. .NET's does, by 17.8%, an
 other way to size a member. **.NET's planned test size is 2,925 changes, projected by the same capture
 model from its development window's own rate.** Its bound is simulated at 2,925. Its K is found by
 the registered coverage rule at 2,925 and at 3,445, the size the refused training rate gives, and
-the larger K is taken. The rule applies only to a member whose projection is refused; the 15%
+the larger K is taken. Read on 2026-12-27, both sizes give 20, so **.NET K = 20**
+(`k-coverage-dotnet-likelihood.json`). A member is read at 97.5% alone. There the null's rate at K = 20 is 0.0115 at
+2,925 changes and 0.011 at 3,445, against 0.0125. K = 15 misses at 2,925 by one null study, 0.01275. These margins are
+within one Monte Carlo standard error, so the rule decides K, not a clear gap between the two. The rule applies only to
+a member whose projection is refused; the 15%
 tolerance, Apache's projection and the Gerrit organizations' are unchanged.
 
 *Weak points.* The rate rests on two months and 385 changes: counting error alone gives a 95% range

@@ -80,6 +80,7 @@ K_COVERAGE_WM = f"{RESULTS}/k-coverage-wikimedia-likelihood.json"
 K_COVERAGE_OS_CHAINS = f"{RESULTS}/k-coverage-openstack-likelihood-chains.json"
 K_COVERAGE_WM_CHAINS = f"{RESULTS}/k-coverage-wikimedia-likelihood-chains.json"
 K_COVERAGE_QT_CHAINS = f"{RESULTS}/k-coverage-qt-likelihood-chains.json"
+K_COVERAGE_NET = f"{RESULTS}/k-coverage-dotnet-likelihood.json"
 SESOI = f"{RESULTS}/likelihood-sesoi.json"
 CENSORING = f"{RESULTS}/censoring.json"
 MARKER_1 = f"{RESULTS}/calibration-marker-1.json"
@@ -405,9 +406,9 @@ CLAIMS: list[tuple[Any, ...]] = [
         "0.0125",
         PARTITION_SENSITIVITY,
         ["levels", "0"],
-        # With the replication family's one-sided 0.0125, the chain rates', the K grid's and H2's
-        # K = 40 nominal.
-        {"reduce": "one_sided", "occurrences": 5},
+        # With the replication family's one-sided 0.0125, the chain rates', the K grid's, H2's
+        # K = 40 nominal and .NET's K.
+        {"reduce": "one_sided", "occurrences": 6},
     ),
     (
         "rd_partition_fp_nominal_95",
@@ -555,6 +556,46 @@ CLAIMS: list[tuple[Any, ...]] = [
         K_COVERAGE_QT_CHAINS,
         ["runs"],
         {"after": "Qt K = "},
+    ),
+    (
+        "rd_k_net",
+        "registered-decisions.md",
+        "20",
+        K_COVERAGE_NET,
+        ["runs"],
+        {"after": ".NET K = "},
+    ),
+    (
+        "rd_k_net_refused",
+        "registered-decisions.md",
+        "20",
+        K_COVERAGE_NET,
+        ["refused_rate", "runs"],
+        {"after": "both sizes give "},
+    ),
+    (
+        "rd_k_net_null_k20",
+        "registered-decisions.md",
+        "0.0115",
+        K_COVERAGE_NET,
+        ["grid", "#runs=20", "null_false_positive", "0.975"],
+        {"after": "rate at K = 20 is ", "exact": True},
+    ),
+    (
+        "rd_k_net_null_k20_refused",
+        "registered-decisions.md",
+        "0.011",
+        K_COVERAGE_NET,
+        ["refused_rate", "grid", "#runs=20", "null_false_positive", "0.975"],
+        {"after": "2,925 changes and ", "exact": True},
+    ),
+    (
+        "rd_k_net_null_k15",
+        "registered-decisions.md",
+        "0.01275",
+        K_COVERAGE_NET,
+        ["grid", "#runs=15", "null_false_positive", "0.975"],
+        {"exact": True},
     ),
     (
         "rd_partition_fp_low_wm",

@@ -12594,3 +12594,54 @@ examples, the projected test size, that is about 2 GPU-hours a run, beside the 3
 **What follows.** The entry of 2026-12-25 held .NET's K back until its marker runs were read. They are, so
 the null can now be simulated at each K of the grid, for .NET at both planned sizes (registered decisions, ".NET's planned
 test size"). No test data has been requested or read.
+
+### .NET's K under the coverage rule: 20, at both of its planned sizes (2026-12-27)
+
+`# research(2026-12)`. .NET's null was simulated at each K of the grid, at 2,925 test changes and at 3,445, the size
+its refused training rate gives (`partition-sensitivity-dotnet-rp1.0-logprob_per_token-k<K>-null.json` and
+`-null-refused-rate.json`, TIGRIS 1478292 to 1478307, pinned at 8dd9b6f). Each of the 16 has 4,000 null
+studies, 10,000 bootstrap draws, seed 43 and the same 400 admissible partitions, and all share .NET's pilot, 22 runs over
+383 changes. A replication member is read at 97.5% alone, so the rule asks for one rate: at most 0.0125 at the 90%
+sizing bound. `k-coverage-dotnet-likelihood.json`:
+
+| test changes | K | null false positive, 97.5% | within nominal |
+|---|---|---|---|
+| 2925 | 10 | 0.01525 | no |
+| 2925 | 12 | 0.0135 | no |
+| 2925 | 15 | 0.01275 | no |
+| 2925 | 20 | 0.0115 | yes |
+| 2925 | 25 | 0.01075 | yes |
+| 2925 | 30 | 0.00875 | yes |
+| 2925 | 35 | 0.00925 | yes |
+| 2925 | 40 | 0.008 | yes |
+| 3445 | 10 | 0.01475 | no |
+| 3445 | 12 | 0.0175 | no |
+| 3445 | 15 | 0.0135 | no |
+| 3445 | 20 | 0.011 | yes |
+| 3445 | 25 | 0.01025 | yes |
+| 3445 | 30 | 0.01025 | yes |
+| 3445 | 35 | 0.01025 | yes |
+| 3445 | 40 | 0.0085 | yes |
+
+The smallest K within nominal is 20 at each size, and the reproducibility K is 10, so **.NET's K is 20**.
+
+**How sure this is.** The rule's answer is clear, and the simulation behind it is not sharp. At 4,000 studies the
+Monte Carlo standard error near nominal is 0.0018.
+
+- At 2,925 changes K = 15 fails by one study: 51 false positives, where 50 are allowed. K = 20 passes with 46, 0.0010
+  below nominal. At 3,445, K = 15 has 54 and K = 20 has 44.
+- All four counts lie within one standard error of nominal. The exact 95% interval on K = 20's rate is 0.0084 to 0.0153
+  at 2,925 and 0.0080 to 0.0147 at 3,445. So the simulation does not show that K = 20 is within nominal, or that
+  K = 15 is not. Another seed could move K by a step.
+- The rates do not fall steadily. At 3,445 K = 12 is worse than K = 10, 0.0175 against 0.01475, and at 2,925 K = 35 is
+  slightly worse than K = 30. No K above 20 fails at either size, unlike Wikimedia's K = 35 by change (2026-10-09).
+- The rule reads the 90% upper bound of the pilot's per-run spread, 0.0070. At the 99% bound, 0.0085, K = 20 exceeds
+  nominal at both sizes, 0.014 and 0.01425. If the test runs spread more than the 90% bound, the registered spread
+  rule applies.
+
+The larger size is not the stricter one at every K: it has the lower rate at K = 10, 20 and 25. K is read at both
+sizes as decided on 2026-12-22, and here both give the same answer. No K, seed or threshold was changed after the
+grid was read, and no grid point was simulated again.
+
+**What follows.** .NET's bound, the full simulation at K = 20 and 2,925 changes, is not submitted. Apache's
+grid is still running. No test data has been requested or read.
