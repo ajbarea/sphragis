@@ -150,11 +150,18 @@ runs do, otherwise it is withdrawn as an apparatus failure.
 The two GitHub members, mostly Java and C#, where keyword spacing stands in, were read in that
 order. On Apache δ's plant met the rule: 10 of 10, projected at least 0.9968
 (`planted-check-apache-code1.0.json`), and it is Apache's check 5. On .NET it failed it: 6 of 10 passed, and
-the lowest projection was 0.7686 (`planted-check-dotnet-code1.0.json`). Why four runs failed is not
-known. The marker then met the rule there, 10 of 10
+the lowest projection was 0.7686 (`planted-check-dotnet-code1.0.json`). The marker then met the rule there, 10 of 10
 (`planted-check-dotnet-marker0.5.json`), and it is .NET's check 5. As on Qt, that shows that the
 pipeline detects a large, easy, artificial habit in .NET's code. It does not show that it would
 detect a subtle, real one.
+
+A pass means that both planted halves read above zero, not that the plant put them there, since only
+the planted run is read. The two members' δ-plant runs were set beside the unplanted runs of the same
+partitions afterwards. That reading is post hoc and exploratory, and no rule uses it. On Apache the
+plant's own difference is above zero in 10 of 10 runs on half b but in 6 of 10 on half a, where 6 of 10
+already read above zero without a plant (`planted-paired-apache-code1.0.json`).
+On .NET it is above zero in all 10 of 10 on each half, and the four runs that failed are the four whose half a is negative without the
+plant (`planted-paired-dotnet-code1.0.json`).
 
 The final read takes a withdrawal from a record, not from a name. When both plants fail,
 `planted_withdrawal.py` writes it from the two readings. When an organization's registered plant

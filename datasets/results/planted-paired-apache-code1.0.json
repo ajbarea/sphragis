@@ -1,0 +1,459 @@
+{
+  "kind": "planted_paired",
+  "status": "post hoc, exploratory: read by no rule",
+  "org": "apache",
+  "convention": "code",
+  "fraction": 1.0,
+  "metric": "logprob_per_token",
+  "bootstrap_seed": 7,
+  "runs": 10,
+  "by_half": {
+    "apache-a": {
+      "planted_above_zero": 10,
+      "unplanted_above_zero": 6,
+      "difference_above_zero": 6,
+      "planted_not_above_zero_partitions": [],
+      "unplanted_negative_partitions": [
+        5
+      ],
+      "unplanted_max": 0.010694942309051547
+    },
+    "apache-b": {
+      "planted_above_zero": 10,
+      "unplanted_above_zero": 2,
+      "difference_above_zero": 10,
+      "planted_not_above_zero_partitions": [],
+      "unplanted_negative_partitions": [
+        1,
+        7,
+        9,
+        10
+      ],
+      "unplanted_max": 0.012946018612923549
+    }
+  },
+  "by_run": [
+    {
+      "partition": 1,
+      "planted_file": "likelihood-partition-apache-p1-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p1-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.012748095588018149,
+            "low": 0.006613927024676558,
+            "high": 0.018911435086714445
+          },
+          "unplanted": {
+            "estimate": 0.010694942309051547,
+            "low": 0.005010475655743973,
+            "high": 0.016269785900157596
+          },
+          "difference": {
+            "estimate": 0.0020531532789666435,
+            "low": -0.0036250231053198507,
+            "high": 0.007773448774079881
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.030472259592739248,
+            "low": 0.02191053973855106,
+            "high": 0.039210776961167704
+          },
+          "unplanted": {
+            "estimate": -0.0021987271666114028,
+            "low": -0.007537290594565538,
+            "high": 0.00314427931335004
+          },
+          "difference": {
+            "estimate": 0.0326709867593504,
+            "low": 0.024971017059691816,
+            "high": 0.04068970835187256
+          }
+        }
+      }
+    },
+    {
+      "partition": 2,
+      "planted_file": "likelihood-partition-apache-p2-s2-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p2-s2-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.018091592264472878,
+            "low": 0.011435654588236921,
+            "high": 0.02464369146091394
+          },
+          "unplanted": {
+            "estimate": 0.008602394326940654,
+            "low": 0.002902670721973255,
+            "high": 0.014535548368408535
+          },
+          "difference": {
+            "estimate": 0.009489197937532128,
+            "low": 0.001665151409578798,
+            "high": 0.01728952048474796
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.026813418060550154,
+            "low": 0.019293728896174533,
+            "high": 0.034543296464737194
+          },
+          "unplanted": {
+            "estimate": 0.004353335802617653,
+            "low": -0.0013860237453089397,
+            "high": 0.010263503456540146
+          },
+          "difference": {
+            "estimate": 0.0224600822579325,
+            "low": 0.013916287103585378,
+            "high": 0.03129926777606326
+          }
+        }
+      }
+    },
+    {
+      "partition": 3,
+      "planted_file": "likelihood-partition-apache-p3-s3-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p3-s3-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.021337605734402354,
+            "low": 0.01469410864701226,
+            "high": 0.02790806611015295
+          },
+          "unplanted": {
+            "estimate": 0.00906812360553666,
+            "low": 0.002839363534546613,
+            "high": 0.015508003145656923
+          },
+          "difference": {
+            "estimate": 0.012269482128865713,
+            "low": 0.005504634006971392,
+            "high": 0.018992422774875447
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.02316656891520963,
+            "low": 0.01478919693864067,
+            "high": 0.03187657903334595
+          },
+          "unplanted": {
+            "estimate": 0.0004465100386880083,
+            "low": -0.005861217901589,
+            "high": 0.006398886142220284
+          },
+          "difference": {
+            "estimate": 0.022720058876521662,
+            "low": 0.014575510956383798,
+            "high": 0.031167100759569983
+          }
+        }
+      }
+    },
+    {
+      "partition": 4,
+      "planted_file": "likelihood-partition-apache-p4-s4-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p4-s4-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.012491102838435797,
+            "low": 0.003845665590506031,
+            "high": 0.02028438252432152
+          },
+          "unplanted": {
+            "estimate": 0.004221184404301415,
+            "low": -0.002222049062763354,
+            "high": 0.010782242052183366
+          },
+          "difference": {
+            "estimate": 0.008269918434134358,
+            "low": -0.0001425384144643502,
+            "high": 0.01670751215980088
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.04368384632518052,
+            "low": 0.03515197809806736,
+            "high": 0.052670900201180704
+          },
+          "unplanted": {
+            "estimate": 0.0021722086750721736,
+            "low": -0.003873044863528019,
+            "high": 0.008200057140275496
+          },
+          "difference": {
+            "estimate": 0.04151163765010852,
+            "low": 0.03233673392337109,
+            "high": 0.05095552252172531
+          }
+        }
+      }
+    },
+    {
+      "partition": 5,
+      "planted_file": "likelihood-partition-apache-p5-s5-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p5-s5-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.008212942415683377,
+            "low": 0.0029390118816172706,
+            "high": 0.013655128873827804
+          },
+          "unplanted": {
+            "estimate": -0.00370801928008202,
+            "low": -0.0089642723979807,
+            "high": 0.0015699515390837915
+          },
+          "difference": {
+            "estimate": 0.011920961695765507,
+            "low": 0.00534420579573938,
+            "high": 0.01865276320298698
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.0326783824366057,
+            "low": 0.022869833204187673,
+            "high": 0.04317446865861685
+          },
+          "unplanted": {
+            "estimate": 0.012946018612923549,
+            "low": 0.006926134090364577,
+            "high": 0.01874805946187763
+          },
+          "difference": {
+            "estimate": 0.019732363823682098,
+            "low": 0.008974686658527447,
+            "high": 0.031177795893145788
+          }
+        }
+      }
+    },
+    {
+      "partition": 6,
+      "planted_file": "likelihood-partition-apache-p6-s6-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p6-s6-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.024706438308329637,
+            "low": 0.017046821809929447,
+            "high": 0.03250381268796698
+          },
+          "unplanted": {
+            "estimate": 0.002545639511424058,
+            "low": -0.0031808621775768486,
+            "high": 0.008213760953408755
+          },
+          "difference": {
+            "estimate": 0.022160798796905617,
+            "low": 0.015518264982269565,
+            "high": 0.029265427423249932
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.03298060403197178,
+            "low": 0.02314278343448961,
+            "high": 0.04375409006635733
+          },
+          "unplanted": {
+            "estimate": 0.004294361033674088,
+            "low": -0.0014553696343352351,
+            "high": 0.009990537520072396
+          },
+          "difference": {
+            "estimate": 0.028686242998297508,
+            "low": 0.01839002327682253,
+            "high": 0.04011674927311003
+          }
+        }
+      }
+    },
+    {
+      "partition": 7,
+      "planted_file": "likelihood-partition-apache-p7-s7-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p7-s7-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.015189588988490543,
+            "low": 0.0087577638108578,
+            "high": 0.021917883533487892
+          },
+          "unplanted": {
+            "estimate": 0.008388968086087134,
+            "low": 0.0019784926549206716,
+            "high": 0.014770234667492277
+          },
+          "difference": {
+            "estimate": 0.006800620902403397,
+            "low": -8.400911637839077e-05,
+            "high": 0.013675179004198118
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.029126648263490096,
+            "low": 0.02005705602604113,
+            "high": 0.03848506489993464
+          },
+          "unplanted": {
+            "estimate": -0.0026994559478938918,
+            "low": -0.009116073193648822,
+            "high": 0.0034056788937560922
+          },
+          "difference": {
+            "estimate": 0.03182610421138393,
+            "low": 0.022783957837295827,
+            "high": 0.041627113626584854
+          }
+        }
+      }
+    },
+    {
+      "partition": 8,
+      "planted_file": "likelihood-partition-apache-p8-s8-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p8-s8-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.020000189859055495,
+            "low": 0.01297459005530055,
+            "high": 0.027203604766261158
+          },
+          "unplanted": {
+            "estimate": 0.003759839492447292,
+            "low": -0.0024978270152240523,
+            "high": 0.01030997151696933
+          },
+          "difference": {
+            "estimate": 0.016240350366608224,
+            "low": 0.009911064243690492,
+            "high": 0.022733191803762907
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.03325519684581857,
+            "low": 0.025307610921691204,
+            "high": 0.041184428900813086
+          },
+          "unplanted": {
+            "estimate": 0.009609747593570028,
+            "low": 0.004145297031808104,
+            "high": 0.015184040092234508
+          },
+          "difference": {
+            "estimate": 0.02364544925224861,
+            "low": 0.016093174482634077,
+            "high": 0.03150831554422423
+          }
+        }
+      }
+    },
+    {
+      "partition": 9,
+      "planted_file": "likelihood-partition-apache-p9-s9-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p9-s9-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.014608043163193751,
+            "low": 0.008303895878372214,
+            "high": 0.02108949866888221
+          },
+          "unplanted": {
+            "estimate": 0.007946569258089675,
+            "low": 0.0021247903654130207,
+            "high": 0.013861109552926743
+          },
+          "difference": {
+            "estimate": 0.006661473905104191,
+            "low": 0.0009296054058441187,
+            "high": 0.012496442600655504
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.029498089574641284,
+            "low": 0.020972549133857488,
+            "high": 0.03862555486618002
+          },
+          "unplanted": {
+            "estimate": -0.000391110914788384,
+            "low": -0.006175281798705301,
+            "high": 0.0053986285312159765
+          },
+          "difference": {
+            "estimate": 0.029889200489429654,
+            "low": 0.02181866651721374,
+            "high": 0.03824223834919103
+          }
+        }
+      }
+    },
+    {
+      "partition": 10,
+      "planted_file": "likelihood-partition-apache-p10-s10-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-apache-p10-s10-n1850-rp1.0.json",
+      "halves": {
+        "apache-a": {
+          "planted": {
+            "estimate": 0.010874016031167444,
+            "low": 0.0027640420828255463,
+            "high": 0.018370977705464475
+          },
+          "unplanted": {
+            "estimate": 0.008277691492320272,
+            "low": 0.0016262370818261873,
+            "high": 0.014686505200190103
+          },
+          "difference": {
+            "estimate": 0.0025963245388471844,
+            "low": -0.003501995831293613,
+            "high": 0.00893208054650032
+          }
+        },
+        "apache-b": {
+          "planted": {
+            "estimate": 0.03899244194108664,
+            "low": 0.029112364133730306,
+            "high": 0.0492638223678451
+          },
+          "unplanted": {
+            "estimate": -0.005031008025166539,
+            "low": -0.010299707341707487,
+            "high": 7.967968099475975e-05
+          },
+          "difference": {
+            "estimate": 0.04402344996625314,
+            "low": 0.03473144803787105,
+            "high": 0.053870699474534246
+          }
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "generated_at": "2026-12-27T01:04:39.233758+00:00",
+    "git": {
+      "commit": "364a4118dda753ef7d736b95cd8e7d296d10bad9",
+      "branch": "feat/member-readings-1226"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

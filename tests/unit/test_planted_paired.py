@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+RESULTS = ROOT / "datasets" / "results"
 _spec = importlib.util.spec_from_file_location(
     "planted_paired", ROOT / "scripts" / "planted_paired.py"
 )
@@ -68,3 +69,18 @@ def test_runs_that_cannot_be_paired_are_refused(tmp_path: Path) -> None:
         planted_paired.read_pair(planted, _run(tmp_path, "s3.json", gain, seed=3), "qt")
     with pytest.raises(ValueError, match="same examples"):
         planted_paired.read_pair(planted, _run(tmp_path, "short.json", gain, n=22), "qt")
+
+
+@pytest.mark.parametrize("name", ["apache-code1.0", "dotnet-code1.0"])
+def test_the_committed_pairs_are_the_check_5_runs_and_their_own_partitions(name: str) -> None:
+    paired = json.loads((RESULTS / f"planted-paired-{name}.json").read_text())
+    check = json.loads((RESULTS / f"planted-check-{name}.json").read_text())
+    assert paired["status"].startswith("post hoc")
+    for pair, run in zip(paired["by_run"], check["by_run"], strict=True):
+        assert (pair["partition"], pair["planted_file"]) == (run["partition"], run["file"])
+        assert f"-p{run['partition']}-" in pair["unplanted_file"]
+        assert "plant" not in pair["unplanted_file"]
+        assert {h: r["planted"] for h, r in pair["halves"].items()} == run["halves"]
+    for half, counted in paired["by_half"].items():
+        failed = [r["partition"] for r in check["by_run"] if r["halves"][half]["low"] <= 0]
+        assert counted["planted_not_above_zero_partitions"] == failed

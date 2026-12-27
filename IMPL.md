@@ -13,8 +13,10 @@ it. Development data only.
 
 **Where it stands (2026-12-26; research log, same date).** Steps 2 to 4 are done for both members.
 .NET: pilot inconclusive; check 5 on the marker, 10 of 10, after δ's plant failed. Apache: pilot
-supported but far below δ; check 5 on δ's plant, 10 of 10. **Next:** step 5, K: .NET's null
-grid in full (16 jobs) and Apache's smoke run. None is submitted yet.
+supported but far below δ; check 5 on δ's plant, 10 of 10. **Next:** step 5, K. **All 17 jobs are
+submitted: do not submit them again.** They are .NET's null grid in full (16) and Apache's smoke run, TIGRIS
+1478291 to 1478307, 2026-12-26 19:11, listed in
+`~/ajsoftworks/sphragis-data-local/github/submitted-2026-12-26-k.txt`.
 
 **0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
 and plant manifests back and prints one line. Exit 0 nothing new, 3 a failed job, 4 a run newly
@@ -73,7 +75,8 @@ end-of-line marker at 0.5 is run the same way: `submit-member.sh $ORG marker`, t
 passes goes into `cells.PLANT_BY_ORG`. If neither does, the organization is withdrawn, as registered
 (`cells.PLANT_ORDER`): report that before anything else is run for it.
 
-**5. K.** Commit and push the pilot first, since a pinned job runs a pushed commit. Then submit the
+**5. K.** .NET's grid and Apache's smoke run are submitted (above); Apache's grid is not. Commit and
+push the pilot first, since a pinned job runs a pushed commit. Then submit the
 null at each K of the grid (10 12 15 20 25 30 35 40):
 
 ```bash
@@ -83,8 +86,8 @@ make submit-pinned JOB=partition_sensitivity CPU_ONLY=1 TIME=06:00:00 \
 ```
 
 .NET needs each a second time with `,PLANNED_FROM=refused`: its K must hold at 3,445 changes as well
-as at 2,925. From K = 30 on take `TIME=12:00:00`: at 3,103 changes K = 20 took 3.1 hours. Apache has 13,795 changes against the 3,103 the 6 hours were enough for, so run one with
-`,SMOKE=1` first and set `TIME` from it. The watch brings the results to `$P/results/`; copy the
+as at 2,925. From K = 30 on take `TIME=12:00:00`, as a margin. Apache has 13,795 changes against the
+3,103 the 6 hours were enough for, so run one with `,SMOKE=1` first and set `TIME` from it. The watch brings the results to `$P/results/`; copy the
 `partition-sensitivity-$ORG-*` files into `datasets/results/`, then:
 
 ```bash

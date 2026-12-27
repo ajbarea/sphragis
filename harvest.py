@@ -91,6 +91,8 @@ CHECK5_QT_MARKER = f"{RESULTS}/planted-check-qt-marker0.5.json"
 CHECK5_APACHE = f"{RESULTS}/planted-check-apache-code1.0.json"
 CHECK5_NET_CODE = f"{RESULTS}/planted-check-dotnet-code1.0.json"
 CHECK5_NET_MARKER = f"{RESULTS}/planted-check-dotnet-marker0.5.json"
+PAIRED_APACHE = f"{RESULTS}/planted-paired-apache-code1.0.json"
+PAIRED_NET = f"{RESULTS}/planted-paired-dotnet-code1.0.json"
 
 DEV_CROSSED = ["readings", "pooled", "crossed", "per_org"]
 NON_DEGENERACY = ["outcome_neutral", "checks", "#name=non_degeneracy", "evidence", "exact_match"]
@@ -831,6 +833,46 @@ CLAIMS: list[tuple[Any, ...]] = [
         CHECK5_NET_MARKER,
         ["passed"],
         {"after": "rule there, "},
+    ),
+    (
+        "on_paired_apache_b",
+        "outcome-neutral.md",
+        "10",
+        PAIRED_APACHE,
+        ["by_half", "apache-b", "difference_above_zero"],
+        {"after": "own difference is above zero in "},
+    ),
+    (
+        "on_paired_apache_a",
+        "outcome-neutral.md",
+        "6",
+        PAIRED_APACHE,
+        ["by_half", "apache-a", "difference_above_zero"],
+        {"after": "on half b but in "},
+    ),
+    (
+        "on_paired_apache_a_unplanted",
+        "outcome-neutral.md",
+        "6",
+        PAIRED_APACHE,
+        ["by_half", "apache-a", "unplanted_above_zero"],
+        {"after": "on half a, where "},
+    ),
+    (
+        "on_paired_net_a",
+        "outcome-neutral.md",
+        "10",
+        PAIRED_NET,
+        ["by_half", "dotnet-a", "difference_above_zero"],
+        {"after": "above zero in all "},
+    ),
+    (
+        "on_paired_net_b",
+        "outcome-neutral.md",
+        "10",
+        PAIRED_NET,
+        ["by_half", "dotnet-b", "difference_above_zero"],
+        {"after": "above zero in all "},
     ),
     (
         "pr_check5_net_code_passed",

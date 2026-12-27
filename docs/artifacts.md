@@ -2,8 +2,8 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 1147 artifacts under
-79 writers, grouped by the script that wrote them, each described by
+repository. This page is generated from those scripts: 1149 artifacts under
+80 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
 
@@ -1334,6 +1334,15 @@ The exchange rate between exact match and s, read on a planted code-level conven
 |---|
 | `planted-exchange-openstack-quotes0.5.json` |
 | `planted-exchange-openstack-quotes1.0.json` |
+
+## `scripts/planted_paired.py`
+
+What check 5's plant adds: each planted run against the unplanted run of the same partition.
+
+| artifact |
+|---|
+| `planted-paired-apache-code1.0.json` |
+| `planted-paired-dotnet-code1.0.json` |
 
 ## `scripts/pool_order.py`
 

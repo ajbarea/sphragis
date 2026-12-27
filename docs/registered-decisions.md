@@ -408,7 +408,7 @@ reading against a SESOI uses the metric's own (`decomposition.metric_sesoi`). Th
 K and power figures in the sections below are measured on the registered metric; the exact-match
 figures they replace are in the research log.
 
-### Outcome-neutral check 5: δ's plant on OpenStack and Wikimedia, Qt's end-of-line marker (registered 2026-11-16 and 2026-11-17)
+### Outcome-neutral check 5: δ's plant on OpenStack, Wikimedia and Apache, the end-of-line marker on Qt and .NET (registered 2026-11-16 and 2026-11-17, the GitHub members read 2026-12-25 and 2026-12-26)
 
 Decided by each plant's own runs, under a rule fixed before any was read: item 4 of the
 2026-11-16 plan for δ's plant, the same rule fixed on 2026-09-30 (registered 2026-10-01) for the marker. An organization's runs on its first ten admissible partitions must all pass on
@@ -437,7 +437,9 @@ it, otherwise it is withdrawn as an apparatus failure.
 The GitHub members were read in that order (research log, 2026-12-25 and 2026-12-26). Apache's
 check 5 is δ's plant, which passed 10 of 10. On .NET δ's plant passed 6 of 10 and the marker,
 read next, 10 of 10, so .NET's check 5 is the marker. As on Qt, it shows on .NET that s detects a large,
-easy, artificial habit, not that it would detect a subtle, real one.
+easy, artificial habit, not that it would detect a subtle, real one. With either plant, a pass says that both
+planted halves read above zero, not that the plant put them there ([outcome-neutral
+tests](outcome-neutral.md), section 5).
 
 ### Interval the gate reads: the crossed run-by-cluster bootstrap
 

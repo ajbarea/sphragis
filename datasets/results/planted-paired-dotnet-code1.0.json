@@ -1,0 +1,465 @@
+{
+  "kind": "planted_paired",
+  "status": "post hoc, exploratory: read by no rule",
+  "org": "dotnet",
+  "convention": "code",
+  "fraction": 1.0,
+  "metric": "logprob_per_token",
+  "bootstrap_seed": 7,
+  "runs": 10,
+  "by_half": {
+    "dotnet-a": {
+      "planted_above_zero": 6,
+      "unplanted_above_zero": 3,
+      "difference_above_zero": 10,
+      "planted_not_above_zero_partitions": [
+        2,
+        3,
+        8,
+        11
+      ],
+      "unplanted_negative_partitions": [
+        2,
+        3,
+        8,
+        11
+      ],
+      "unplanted_max": 0.024538801561552748
+    },
+    "dotnet-b": {
+      "planted_above_zero": 10,
+      "unplanted_above_zero": 2,
+      "difference_above_zero": 10,
+      "planted_not_above_zero_partitions": [],
+      "unplanted_negative_partitions": [
+        6,
+        9
+      ],
+      "unplanted_max": 0.0202337229881967
+    }
+  },
+  "by_run": [
+    {
+      "partition": 1,
+      "planted_file": "likelihood-partition-dotnet-p1-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p1-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.0322687895587731,
+            "low": 0.016243472189564345,
+            "high": 0.04949994997657903
+          },
+          "unplanted": {
+            "estimate": 0.003917169976653256,
+            "low": -0.008929697714736617,
+            "high": 0.01750796325537074
+          },
+          "difference": {
+            "estimate": 0.028351619582119986,
+            "low": 0.018677154464624535,
+            "high": 0.03879453622807837
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.04887206939530986,
+            "low": 0.027141265129661196,
+            "high": 0.07211799804480057
+          },
+          "unplanted": {
+            "estimate": 0.0202337229881967,
+            "low": 0.005403990329203134,
+            "high": 0.0362260924796447
+          },
+          "difference": {
+            "estimate": 0.02863834640711309,
+            "low": 0.015675058037657612,
+            "high": 0.04415716963755839
+          }
+        }
+      }
+    },
+    {
+      "partition": 2,
+      "planted_file": "likelihood-partition-dotnet-p2-s2-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p2-s2-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.014712565618812623,
+            "low": -0.0010670988627597966,
+            "high": 0.031202584275387912
+          },
+          "unplanted": {
+            "estimate": -0.0039213232421433375,
+            "low": -0.01734951787746497,
+            "high": 0.009553670894496546
+          },
+          "difference": {
+            "estimate": 0.01863388886095609,
+            "low": 0.009609585885792709,
+            "high": 0.02858742213172484
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.05839843093976205,
+            "low": 0.039755476273170554,
+            "high": 0.07879071425336659
+          },
+          "unplanted": {
+            "estimate": 0.018828783809738514,
+            "low": 0.006246754505512708,
+            "high": 0.03208223385059472
+          },
+          "difference": {
+            "estimate": 0.039569647130023644,
+            "low": 0.02435003066593719,
+            "high": 0.05596462161157898
+          }
+        }
+      }
+    },
+    {
+      "partition": 3,
+      "planted_file": "likelihood-partition-dotnet-p3-s3-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p3-s3-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.010432549387188184,
+            "low": -0.006587232890730821,
+            "high": 0.029177607326261068
+          },
+          "unplanted": {
+            "estimate": -0.009859340959197382,
+            "low": -0.025403730116405954,
+            "high": 0.004697702231623357
+          },
+          "difference": {
+            "estimate": 0.020291890346385653,
+            "low": 0.009294787175807577,
+            "high": 0.03284864696982674
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.05264147580141931,
+            "low": 0.033884639751531775,
+            "high": 0.07316207854603418
+          },
+          "unplanted": {
+            "estimate": 0.00953960466021131,
+            "low": -0.002190273789122066,
+            "high": 0.021793982586456262
+          },
+          "difference": {
+            "estimate": 0.04310187114120806,
+            "low": 0.028328800677754406,
+            "high": 0.059951668637959955
+          }
+        }
+      }
+    },
+    {
+      "partition": 4,
+      "planted_file": "likelihood-partition-dotnet-p4-s4-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p4-s4-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.043916463036885345,
+            "low": 0.02450554442945696,
+            "high": 0.06533871819713866
+          },
+          "unplanted": {
+            "estimate": 0.011368612156901547,
+            "low": -0.0033154894219823428,
+            "high": 0.025652015400712602
+          },
+          "difference": {
+            "estimate": 0.03254785087998378,
+            "low": 0.018915430173178045,
+            "high": 0.04812778187418844
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.019847313953790247,
+            "low": 0.0037519442944081716,
+            "high": 0.03702656517352798
+          },
+          "unplanted": {
+            "estimate": 0.002982199897607063,
+            "low": -0.01041666394428531,
+            "high": 0.017044530434662364
+          },
+          "difference": {
+            "estimate": 0.016865114056183315,
+            "low": 0.007046759740995914,
+            "high": 0.0275544058241926
+          }
+        }
+      }
+    },
+    {
+      "partition": 6,
+      "planted_file": "likelihood-partition-dotnet-p6-s5-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p6-s5-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.04377701890746344,
+            "low": 0.025986952402449637,
+            "high": 0.06263326946444747
+          },
+          "unplanted": {
+            "estimate": 0.01924610123540149,
+            "low": 0.004553405504231778,
+            "high": 0.03469553767518718
+          },
+          "difference": {
+            "estimate": 0.024530917672061933,
+            "low": 0.01488142933050731,
+            "high": 0.03507922028658567
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.03625483070688096,
+            "low": 0.013870998476243401,
+            "high": 0.05984685814343893
+          },
+          "unplanted": {
+            "estimate": -0.001643664538839018,
+            "low": -0.017583373289105753,
+            "high": 0.013714844605035026
+          },
+          "difference": {
+            "estimate": 0.03789849524571991,
+            "low": 0.022166436101319343,
+            "high": 0.05729249592939173
+          }
+        }
+      }
+    },
+    {
+      "partition": 7,
+      "planted_file": "likelihood-partition-dotnet-p7-s6-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p7-s6-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.032210129806208965,
+            "low": 0.015496211761739986,
+            "high": 0.048980944840727236
+          },
+          "unplanted": {
+            "estimate": 0.024538801561552748,
+            "low": 0.008490322852774623,
+            "high": 0.040788048582952485
+          },
+          "difference": {
+            "estimate": 0.007671328244656259,
+            "low": 0.0004342246043330545,
+            "high": 0.015062178327383467
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.03244052099453021,
+            "low": 0.012040799463633123,
+            "high": 0.053524140523565356
+          },
+          "unplanted": {
+            "estimate": 0.0072411855148062365,
+            "low": -0.007869463939972454,
+            "high": 0.0228855873109457
+          },
+          "difference": {
+            "estimate": 0.025199335479723924,
+            "low": 0.010601617755677924,
+            "high": 0.041162860467352624
+          }
+        }
+      }
+    },
+    {
+      "partition": 8,
+      "planted_file": "likelihood-partition-dotnet-p8-s7-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p8-s7-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.007965369527998423,
+            "low": -0.008145265676177349,
+            "high": 0.023439038041079385
+          },
+          "unplanted": {
+            "estimate": -0.00535263321817625,
+            "low": -0.020479058587277943,
+            "high": 0.009412759847649665
+          },
+          "difference": {
+            "estimate": 0.013318002746174677,
+            "low": 0.007041743042996594,
+            "high": 0.019821088277277906
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.05031011067198876,
+            "low": 0.0252927179628073,
+            "high": 0.07824531501662446
+          },
+          "unplanted": {
+            "estimate": 0.0060729059823055875,
+            "low": -0.008526249540218855,
+            "high": 0.021206243568914873
+          },
+          "difference": {
+            "estimate": 0.04423720468968331,
+            "low": 0.025149193167720588,
+            "high": 0.0660633147012135
+          }
+        }
+      }
+    },
+    {
+      "partition": 9,
+      "planted_file": "likelihood-partition-dotnet-p9-s8-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p9-s8-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.021186438330647483,
+            "low": 0.00611367876234592,
+            "high": 0.03605485496164995
+          },
+          "unplanted": {
+            "estimate": 0.006998723492886327,
+            "low": -0.008476041357901809,
+            "high": 0.02215434348269074
+          },
+          "difference": {
+            "estimate": 0.014187714837761226,
+            "low": 0.006051904869352417,
+            "high": 0.023402715621449827
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.025040032678522506,
+            "low": 0.0005249215595166667,
+            "high": 0.05123858893010447
+          },
+          "unplanted": {
+            "estimate": -0.0112459279340692,
+            "low": -0.027132242851649946,
+            "high": 0.004628278114420903
+          },
+          "difference": {
+            "estimate": 0.03628596061259168,
+            "low": 0.01942207970525619,
+            "high": 0.055733598024584385
+          }
+        }
+      }
+    },
+    {
+      "partition": 10,
+      "planted_file": "likelihood-partition-dotnet-p10-s9-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p10-s9-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.05469622016151565,
+            "low": 0.03688770157963417,
+            "high": 0.07358671750429557
+          },
+          "unplanted": {
+            "estimate": 0.021263617779518462,
+            "low": 0.007417283565513966,
+            "high": 0.035735188208721125
+          },
+          "difference": {
+            "estimate": 0.03343260238199718,
+            "low": 0.022601826319317432,
+            "high": 0.045429200443834514
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.02730610041544801,
+            "low": 0.009449721706520586,
+            "high": 0.04716752746800057
+          },
+          "unplanted": {
+            "estimate": 0.0013315577330308415,
+            "low": -0.012032562117678336,
+            "high": 0.014603743538196046
+          },
+          "difference": {
+            "estimate": 0.02597454268241711,
+            "low": 0.012655759190867102,
+            "high": 0.042108673117019886
+          }
+        }
+      }
+    },
+    {
+      "partition": 11,
+      "planted_file": "likelihood-partition-dotnet-p11-s10-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p11-s10-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.007254349069591104,
+            "low": -0.011861877295485601,
+            "high": 0.026866804197308913
+          },
+          "unplanted": {
+            "estimate": -0.007184611396353402,
+            "low": -0.025313063267377478,
+            "high": 0.0100122041035281
+          },
+          "difference": {
+            "estimate": 0.014438960465944443,
+            "low": 0.006470769119443616,
+            "high": 0.02327172084632559
+          }
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.04078254085845878,
+            "low": 0.021785360974711843,
+            "high": 0.06076117374054124
+          },
+          "unplanted": {
+            "estimate": 0.0034308575449608636,
+            "low": -0.009325315698623715,
+            "high": 0.016352953861026753
+          },
+          "difference": {
+            "estimate": 0.03735168331349797,
+            "low": 0.02299159689209629,
+            "high": 0.053087790246093176
+          }
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "generated_at": "2026-12-27T01:03:20.272569+00:00",
+    "git": {
+      "commit": "364a4118dda753ef7d736b95cd8e7d296d10bad9",
+      "branch": "feat/member-readings-1226"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

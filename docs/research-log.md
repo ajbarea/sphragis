@@ -12414,8 +12414,10 @@ made 660. The likelihood scoring is in neither figure. No test data has been req
 ### .NET passes check 5 on its second plant; Apache passes on δ's, and its pilot effect is small (2026-12-26)
 
 Issue #312. The last development runs of the two replication members are done: .NET's ten marker runs
-(TIGRIS 1474813 to 1474842, pinned at dc490a7), and Apache's 22 pilot and ten check 5 runs (1468522
-to 1468648 at cace12e, scored again at 0224bfe as 1475733 to 1475764). None of the runs read here
+(TIGRIS 1474813 to 1474842, pinned at dc490a7), and Apache's 22 pilot runs (1468522 to 1468588) and
+ten check 5 runs (1468619 to 1468648), trained and decoded at cace12e. Apache's 32 scoring jobs in
+those ranges all stopped on the one example too long for the model (issue #337, entry of 2026-12-25),
+so its runs had no score until 0224bfe scored them (1475733 to 1475764). No other job of these runs
 failed. Development data only.
 
 **.NET, the marker: 10 of 10 pass, so the rule is met** (`planted-check-dotnet-marker0.5.json`). This is
@@ -12451,9 +12453,8 @@ So .NET stays in the study, and its registered check 5 is the marker at 0.5 (`ce
 *What this shows, and what it does not.* Each half's plant is a fixed tag (`# reviewed` or `# approved`) at the
 end of half of its refinements: a large, easy, artificial habit. The smallest of the 20 estimates, +0.3110, is about
 19 times δ. The pass shows that the pipeline detects that habit in .NET. It does not show that it would
-detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10. So
-check 5 does not show for .NET, as it does for Apache, that s sees a habit like δ's in every run. Why δ's plant failed in
-four runs is not known.
+detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10. The
+post hoc reading below sets those runs, and Apache's, beside the same partitions without the plant.
 
 **Apache, δ's plant: 10 of 10 pass, so the rule is met** (`planted-check-apache-code1.0.json`), at the
 first plant of the order. The lowest projection is 0.9968. Its registered check 5 is δ's plant, as on
@@ -12482,8 +12483,29 @@ OpenStack and Wikimedia, and the marker is not run there:
 | p10 | pass | 0.9968 | apache-a | +0.0109 | [+0.0028, +0.0184] | 0.0079 |
 | p10 | pass | 0.9968 | apache-b | +0.0390 | [+0.0291, +0.0493] | 0.0895 |
 
-The estimates run from +0.0082 to +0.0437. They hold whatever contrast the halves have without a plant
-as well (the pilot, below), so they are not the plant's effect alone.
+**What a pass on δ's plant means, read post hoc** (`planted-paired-apache-code1.0.json`,
+`planted-paired-dotnet-code1.0.json`). This is exploratory, and no rule reads it. A pass means that both
+planted halves read above zero. It does not mean that the plant put them there, because a half keeps
+whatever contrast it has without one. Apache's planted estimates run from +0.0082 to +0.0437, and the same
+halves without the plant from -0.0050 to +0.0129. So each planted run was set beside the unplanted run of its
+partition, on the same held-out examples, and the difference was bootstrapped by change. The plant also
+rewrites the held-out examples it can, so the difference is its effect on training and on scoring together.
+Runs of ten whose 95% interval lies above zero:
+
+| organization | half | planted | unplanted | planted minus unplanted |
+|---|---|---|---|---|
+| Apache | a | 10 | 6 | 6 |
+| Apache | b | 10 | 2 | 10 |
+| .NET | a | 6 | 3 | 10 |
+| .NET | b | 10 | 2 | 10 |
+
+So Apache's 10 of 10 does not show the plant detected in every run. On half a the difference includes
+zero on partitions 1, 4, 7 and 10 (on 4 and 7 only just, a lower end of -0.0001), and three of those (1, 7
+and 10) read above zero with no plant. On .NET the plant raised both halves in every run. Its four failures are half a of partitions 2, 3, 8 and 11, which are
+exactly the runs whose half a is negative without the plant (-0.0039, -0.0099, -0.0054 and -0.0072). Half
+b is negative on partitions 6 and 9 and passed there. This pattern was seen after the fact, in ten runs, and
+is not a tested cause. The verdicts and the registered plants stand: the rule reads only the planted run,
+because the unplanted runs are H1's own data.
 
 **Apache's pilot: supported, by an effect far below δ** (`partition-pilot-apache-likelihood.json`). Over
 22 partitions, 3,556 examples and 1,710 changes, H1's contrast on s is +0.0039, 97.5% interval
