@@ -416,8 +416,7 @@ s on both halves, each projected to pass with probability at least 0.95. The pla
 half's own quote style on Python, PHP and JavaScript literals, with a space or none between a
 control keyword and its parenthesis standing in on C++, Java and C#, in every refinement it can
 change (f = 1.0, the dose δ's rate was read at). On Python rows it is the plant δ's exchange rate
-was read on, so on OpenStack's Python one instrument both shows that s detects a convention and
-sets δ. It passed 10 of 10 on OpenStack and on Wikimedia, and is their check 5. On Qt it passed 9 of
+was read on, so on OpenStack's Python check 5 and δ use one plant. It passed 10 of 10 on OpenStack and on Wikimedia, and is their check 5. On Qt it passed 9 of
 10. Qt's coding style already requires half a's spacing, so the plant rewrote almost none of half
 a's rows; Wikimedia's half a was lightly rewritten too and passed, so the share is a difference of
 degree, and the reason no second code plant was tried on Qt rather than the cause of the failed

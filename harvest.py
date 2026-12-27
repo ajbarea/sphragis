@@ -840,7 +840,7 @@ CLAIMS: list[tuple[Any, ...]] = [
         "10",
         PAIRED_APACHE,
         ["by_half", "apache-b", "difference_above_zero"],
-        {"after": "own difference is above zero in "},
+        {"after": "unplanted difference is above zero in "},
     ),
     (
         "on_paired_apache_a",
@@ -873,6 +873,34 @@ CLAIMS: list[tuple[Any, ...]] = [
         PAIRED_NET,
         ["by_half", "dotnet-b", "difference_above_zero"],
         {"after": "above zero in all "},
+    ),
+    *(
+        (
+            f"on_paired_{half.replace('-', '_')}_own",
+            "outcome-neutral.md",
+            "0",
+            source,
+            ["by_half", half, "own_change_above_zero"],
+            {"after": "without the plant in "},
+        )
+        for source, org in ((PAIRED_APACHE, "apache"), (PAIRED_NET, "dotnet"))
+        for half in (f"{org}-a", f"{org}-b")
+    ),
+    (
+        "on_paired_net_a_sibling",
+        "outcome-neutral.md",
+        "10",
+        PAIRED_NET,
+        ["by_half", "dotnet-a", "sibling_change_below_zero"],
+        {"after": "scores half a lower in "},
+    ),
+    (
+        "on_paired_apache_a_sibling",
+        "outcome-neutral.md",
+        "9",
+        PAIRED_APACHE,
+        ["by_half", "apache-a", "sibling_change_below_zero"],
+        {"after": "runs on .NET and in "},
     ),
     (
         "pr_check5_net_code_passed",

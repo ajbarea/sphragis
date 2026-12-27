@@ -122,9 +122,8 @@ On OpenStack and Wikimedia the plant is δ's (registered 2026-11-16). Each half 
 style, half a single and half b double, on Python, PHP and JavaScript string literals. On C++, Java
 and C# rows keyword spacing stands in: half a puts a space between a control keyword and its
 parenthesis and half b puts none. The plant goes into every refinement it can change. On Python
-rows it is the plant δ's exchange rate was read on, so on OpenStack's Python the instrument that
-shows the contrast can detect a convention is the one that sets δ; in the other languages it is
-δ's convention carried, or stood in for. The rule was fixed before the runs: every one of an
+rows it is the plant δ's exchange rate was read on, so on OpenStack's Python check 5 and δ use one
+plant; in the other languages it is δ's convention carried, or stood in for. The rule was fixed before the runs: every one of an
 organization's first ten admissible partitions must pass on s, each projected to pass with
 probability at least 0.95. δ's plant passed 10 of 10 on both organizations, projected at least
 0.9928 on OpenStack and 0.9998 on Wikimedia (`planted-check-openstack-code1.0.json`,
@@ -158,10 +157,17 @@ detect a subtle, real one.
 A pass means that both planted halves read above zero, not that the plant put them there, since only
 the planted run is read. The two members' δ-plant runs were set beside the unplanted runs of the same
 partitions afterwards. That reading is post hoc and exploratory, and no rule uses it. On Apache the
-plant's own difference is above zero in 10 of 10 runs on half b but in 6 of 10 on half a, where 6 of 10
+planted-minus-unplanted difference is above zero in 10 of 10 runs on half b but in 6 of 10 on half a, where 6 of 10
 already read above zero without a plant (`planted-paired-apache-code1.0.json`).
-On .NET it is above zero in all 10 of 10 on each half, and the four runs that failed are the four whose half a is negative without the
-plant (`planted-paired-dotnet-code1.0.json`).
+On .NET it is above zero in all 10 of 10 on each half, and the four runs that failed are the four whose
+half a estimate is below zero without the plant, though each of those intervals includes zero
+(`planted-paired-dotnet-code1.0.json`).
+
+The difference is the joint effect of both halves' plants, not each half's own habit detected. A half's own
+adapter scores it higher than without the plant in 0 of 10 runs, on each half of both organizations (every
+count here is of 95% intervals clear of zero). On half a, where the plant rewrote few examples or none, the difference comes from half b's adapter, which
+scores half a lower in 10 of 10 runs on .NET and in 9 of 10 on Apache. So it does not show half a's
+habit detected. On half b the plant rewrote the scored text too, so the habit and the changed text are not told apart there.
 
 The final read takes a withdrawal from a record, not from a name. When both plants fail,
 `planted_withdrawal.py` writes it from the two readings. When an organization's registered plant
