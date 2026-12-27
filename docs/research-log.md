@@ -12632,7 +12632,7 @@ Monte Carlo standard error near nominal is 0.0018.
   below nominal. At 3,445, K = 15 has 54 and K = 20 has 44.
 - All four counts lie within one standard error of nominal. The exact 95% interval on K = 20's rate is 0.0084 to 0.0153
   at 2,925 and 0.0080 to 0.0147 at 3,445. So the simulation does not show that K = 20 is within nominal, or that
-  K = 15 is not. Another seed could move K by a step.
+  K = 15 is not.
 - The rates do not fall steadily. At 3,445 K = 12 is worse than K = 10, 0.0175 against 0.01475, and at 2,925 K = 35 is
   slightly worse than K = 30. No K above 20 fails at either size, unlike Wikimedia's K = 35 by change (2026-10-09).
 - The rule reads the 90% upper bound of the pilot's per-run spread, 0.0070. At the 99% bound, 0.0085, K = 20 exceeds
