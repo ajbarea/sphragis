@@ -12454,8 +12454,8 @@ So .NET stays in the study, and its registered check 5 is the marker at 0.5 (`ce
 end of half of its refinements: a large, easy, artificial habit. The smallest of the 20 estimates, +0.3110, is about
 19 times δ, and no half's estimate on these partitions exceeds +0.0245 without a plant
 (`planted-paired-dotnet-code1.0.json`). The pass shows that the pipeline detects that habit in .NET. It does not show that it would
-detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10. The
-post hoc reading below sets those runs, and Apache's, beside the same partitions without the plant.
+detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10
+("What a pass on δ's plant means", below).
 
 **Apache, δ's plant: 10 of 10 pass, so the rule is met** (`planted-check-apache-code1.0.json`), at the
 first plant of the order. The lowest projection is 0.9968. Its registered check 5 is δ's plant, as on
@@ -12484,13 +12484,26 @@ OpenStack and Wikimedia, and the marker is not run there:
 | p10 | pass | 0.9968 | apache-a | +0.0109 | [+0.0028, +0.0184] | 0.0079 |
 | p10 | pass | 0.9968 | apache-b | +0.0390 | [+0.0291, +0.0493] | 0.0895 |
 
-**What a pass on δ's plant means, read post hoc** (`planted-paired-apache-code1.0.json`,
-`planted-paired-dotnet-code1.0.json`). This is exploratory, and no rule reads it. A pass means that both
-planted halves read above zero. It does not mean that the plant put them there, because a half keeps
-whatever contrast it has without one. Apache's planted estimates run from +0.0082 to +0.0437, and the same
-halves without the plant from -0.0050 to +0.0129. So each planted run was set beside the unplanted run of its
-partition, on the same held-out examples, and the difference was bootstrapped by change. The plant also
-rewrites the held-out examples it can, so the difference is its effect on training and on scoring together.
+**What a pass on δ's plant means.**
+
+Check 5, as registered, asks that a run with a habit planted in both halves pass on s on each half, in
+each of an organization's first ten admissible partitions. Apache passed on δ's plant, 10 of 10
+(`planted-check-apache-code1.0.json`). .NET passed 6 of 10 on it (`planted-check-dotnet-code1.0.json`), so
+it took the end-of-line marker and passed 10 of 10 (`planted-check-dotnet-marker0.5.json`).
+Set beside the unplanted runs of the same partitions, δ's plant raised the contrast in 36 of 40 half-runs
+(one half of one run), so s responds to a planted habit. This and every number below is in
+`planted-paired-apache-code1.0.json` and `planted-paired-dotnet-code1.0.json`, where raised, gained and lost
+mean a 95% interval clear of zero.
+On half b, where the plant rewrote many examples (1,382 to 1,867 on Apache, 339 to 558 on .NET), the half's own
+adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on .NET: it learned the habit.
+On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
+half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
+Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
+A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
+half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,
+for one trained pair of adapters per partition, and no unplanted adapter scored planted text.
+
 Runs of ten whose 95% interval lies above zero:
 
 | organization | half | planted | unplanted | planted minus unplanted |
@@ -12500,41 +12513,38 @@ Runs of ten whose 95% interval lies above zero:
 | .NET | a | 6 | 3 | 10 |
 | .NET | b | 10 | 2 | 10 |
 
-So Apache's 10 of 10 does not show that the plant raised the reading in every run. On half a the difference
-includes zero on partitions 1, 4, 7 and 10 (on 4 and 7 only just, a lower end of -0.0001), and three of those
-(1, 7 and 10) read above zero with no plant. On .NET the difference is above zero in every run on both
-halves, though on partition 7's half a only just, a lower end of +0.0004. .NET's four failures are half a of
-partitions 2, 3, 8 and 11. They are the four runs whose half a estimate is below zero without the plant
-(-0.0039, -0.0099, -0.0054 and -0.0072), though each of those intervals includes zero. Half b's estimate
-without the plant is below zero on partitions 6 and 9, again with intervals that include zero, and half b
-passed there. This pattern was
-seen after the fact, in ten runs, and is not a tested cause.
+The four half-runs the plant did not raise are Apache's half a on partitions 1, 4, 7 and 10 (on 4 and 7 only
+just, a lower end of -0.0001). .NET's partition 7 half a is raised only just, a lower end of +0.0004. .NET's four
+failures are half a of partitions 2, 3, 8 and 11. They are the four runs whose half a estimate is below zero
+without the plant (-0.0039, -0.0099, -0.0054 and -0.0072), though each of those intervals includes zero. This
+pattern was seen after the fact, in ten runs, and is not a tested cause.
 
-*Which adapter moves.* The difference is the joint effect of both halves' plants, not each half's own habit
-detected. A half is scored by its own adapter and by the other half's, so each adapter's change from the
-unplanted run was bootstrapped the same way. The counts are runs of ten whose 95% interval lies wholly above
-zero ("higher") or below it ("lower"). "Rescored" is the number of held-out examples, by run, whose
-base-model score changed, that is, whose text the plant rewrote:
+*Which adapter moves.* The plant rewrites held-out text as well, which lowers the base model's score on it, so each
+adapter's change from the unplanted run is read less the base model's. Half a's or b's difference is its own
+adapter's change less the other half's. Runs of ten with an interval above or below zero, and the mean change:
 
-| organization | half | own adapter higher | own adapter lower | other half's adapter lower | rescored |
+| organization | half | examples rewritten, all windows | of them held out and scored | own adapter against base | other half's adapter against base |
 |---|---|---|---|---|---|
-| Apache | a | 0 | 5 | 9 | 5 to 53 |
-| Apache | b | 0 | 7 | 10 | 138 to 192 |
-| .NET | a | 0 | 1 | 10 | 0 to 3 |
-| .NET | b | 0 | 3 | 10 | 30 to 68 |
+| Apache | a | 90 to 491 | 5 to 53 | 2 up, 3 down, -0.0007 | 0 up, 8 down, -0.0105 |
+| Apache | b | 1,382 to 1,867 | 138 to 192 | 10 up, 0 down, +0.0260 | 0 up, 3 down, -0.0037 |
+| .NET | a | 0 to 11 | 0 to 3 | 0 up, 1 down, -0.0002 | 0 up, 10 down, -0.0210 |
+| .NET | b | 339 to 558 | 30 to 68 | 10 up, 0 down, +0.0358 | 2 up, 0 down, +0.0023 |
 
-No interval shows a half's own adapter scoring it higher. On half a, where the plant rewrote at most 0.0274 of
-the half's examples, the difference comes from half b's adapter scoring half a lower, so it does not show half a's habit
-detected. .NET's partition 11 is the clearest case: the plant rewrote none of half a, every base-model score
-there is unchanged, and the difference still reads +0.0144 [+0.0065, +0.0233]. On half b the plant also
-rewrote the scored text, so an adapter's change there mixes the habit with the changed text, and the two are not told apart here.
+On half b the other half's adapter reads the same rewritten text and stays close to the base model, so the own
+adapter's gain is not what any trained adapter would show there. On half a the rise comes from half b's adapter.
+.NET's partition 11 is the clearest case: the plant rewrote none of half a, every base-model score there is
+unchanged, and the difference still reads +0.0144 [+0.0065, +0.0233].
+On Apache's half a the own adapter gains where the plant rewrote the text, and its mean change over the whole half
+is near zero. That count of 2 is close: partition 5's lower end is -0.00002, and other bootstrap draws put it above
+zero, for 3. Partitions 7 and 8 hold fewer than ten changes with rewritten text there, too few for an interval.
 
-These intervals resample changes only, for the one pair of adapters trained on each partition, so they do not
-say what training again would give. The verdicts and the registered plants stand: the rule reads only the
-planted run, because the unplanted runs are H1's own data.
+The intervals resample changes only, so they do not say what training again would give. The verdicts and the
+registered plants stand: the rule reads only the planted run, because the unplanted runs are H1's own data.
 
-**Corrected.** The entries of 2026-11-16 and 2026-11-17 call δ's plant the instrument that shows detection. A
-pass shows that both planted halves read above zero. No rule, reading or decision changes with the wording.
+**Corrected.** The registered plan (check 5: "so on OpenStack, mostly Python, s must detect δ's convention") and
+the entries of 2026-11-16 and 2026-11-17 describe a pass as detection. The rule the plan states, and the code
+applies, is that the planted run passes on s on both halves, which alone does not show that the plant caused it.
+The plan's text stays as registered. No rule, reading or decision changes with the wording.
 
 **Apache's pilot: supported, by an effect far below δ** (`partition-pilot-apache-likelihood.json`). Over
 22 partitions, 3,556 examples and 1,710 changes, H1's contrast on s is +0.0039, 97.5% interval

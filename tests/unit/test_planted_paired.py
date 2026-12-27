@@ -122,6 +122,28 @@ def test_runs_that_cannot_be_paired_are_refused(tmp_path: Path) -> None:
         planted_paired.read_pair(planted, _run(tmp_path, "short.json", gain, n=22), "qt")
 
 
+def test_the_pages_state_what_a_pass_means_in_one_set_of_words() -> None:
+    """The paragraph is the same on each page, and its totals over both files are theirs.
+    `harvest.py` checks its other figures on the outcome-neutral page."""
+    pages = [
+        (ROOT / "docs" / page).read_text()
+        for page in ("outcome-neutral.md", "registered-decisions.md", "research-log.md")
+    ]
+    start, end = "Check 5, as registered, asks", "no unplanted adapter scored planted text."
+    blocks = {p[p.index(start) : p.index(end, p.index(start)) + len(end)] for p in pages}
+    assert len(blocks) == 1
+    words = " ".join(blocks.pop().split())
+    halves = {
+        org: json.loads((RESULTS / f"planted-paired-{org}-code1.0.json").read_text())["by_half"]
+        for org in ("apache", "dotnet")
+    }
+    raised = sum(h["difference_above_zero"] for org in halves.values() for h in org.values())
+    assert f"raised the contrast in {raised} of 40 half-runs" in words
+    without = {o: sum(h["unplanted_above_zero"] for h in hs.values()) for o, hs in halves.items()}
+    said = f"{without['apache']} of 20 half-runs on Apache and {without['dotnet']} of 20 on .NET"
+    assert said in words
+
+
 @pytest.mark.parametrize("name", ["apache-code1.0", "dotnet-code1.0"])
 def test_the_committed_pairs_are_the_check_5_runs_and_their_own_partitions(name: str) -> None:
     paired = json.loads((RESULTS / f"planted-paired-{name}.json").read_text())

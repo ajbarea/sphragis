@@ -433,12 +433,28 @@ where keyword spacing stands in), takes δ's
 plant if its ten runs meet the rule, otherwise the end-of-line marker at 0.5 if its ten runs meet
 it, otherwise it is withdrawn as an apparatus failure.
 
-The GitHub members were read in that order (research log, 2026-12-25 and 2026-12-26). Apache's
-check 5 is δ's plant, which passed 10 of 10. On .NET δ's plant passed 6 of 10 and the marker,
-read next, 10 of 10, so .NET's check 5 is the marker. As on Qt, it shows on .NET that s detects a large,
-easy, artificial habit, not that it would detect a subtle, real one. With either plant, a pass says that both
-planted halves read above zero, not that the plant put them there ([outcome-neutral
-tests](outcome-neutral.md), section 5).
+The GitHub members were read in that order (research log, 2026-12-25 and 2026-12-26).
+
+Check 5, as registered, asks that a run with a habit planted in both halves pass on s on each half, in
+each of an organization's first ten admissible partitions. Apache passed on δ's plant, 10 of 10
+(`planted-check-apache-code1.0.json`). .NET passed 6 of 10 on it (`planted-check-dotnet-code1.0.json`), so
+it took the end-of-line marker and passed 10 of 10 (`planted-check-dotnet-marker0.5.json`).
+Set beside the unplanted runs of the same partitions, δ's plant raised the contrast in 36 of 40 half-runs
+(one half of one run), so s responds to a planted habit. This and every number below is in
+`planted-paired-apache-code1.0.json` and `planted-paired-dotnet-code1.0.json`, where raised, gained and lost
+mean a 95% interval clear of zero.
+On half b, where the plant rewrote many examples (1,382 to 1,867 on Apache, 339 to 558 on .NET), the half's own
+adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on .NET: it learned the habit.
+On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
+half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
+Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
+A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
+half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,
+for one trained pair of adapters per partition, and no unplanted adapter scored planted text.
+
+As on Qt, .NET's marker shows that s detects a large, easy, artificial habit, not that it would detect a
+subtle, real one.
 
 ### Interval the gate reads: the crossed run-by-cluster bootstrap
 

@@ -104,8 +104,9 @@ each half's training data and requires s to read above zero on both halves. On O
 own plant at the dose δ's rate was read at, so on OpenStack's Python check 5 and δ
 use one plant. On Qt and .NET, where δ's plant passed 9 and 6 of 10 runs, check 5 plants
 each half's end-of-line marker, a large and easy artificial convention, so there it says nothing
-about a subtle one ([Registered decisions](registered-decisions.md)). A failure withdraws the
-organization it fails on, reported as a deviation and an apparatus failure rather than as a
+about a subtle one ([Registered decisions](registered-decisions.md)). A pass alone does not show
+that the plant caused it; the [outcome-neutral tests](outcome-neutral.md) give the later comparison with
+unplanted runs. A failure withdraws the organization it fails on, reported as a deviation and an apparatus failure rather than as a
 result, and the hypotheses are read over the remaining organizations.
 
 ## The corpus, and the seal

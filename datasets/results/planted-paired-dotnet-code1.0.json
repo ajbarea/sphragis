@@ -7,15 +7,28 @@
   "metric": "logprob_per_token",
   "bootstrap_seed": 7,
   "runs": 10,
+  "difference_above_zero": 20,
   "by_half": {
     "dotnet-a": {
       "planted_above_zero": 6,
+      "planted_below_zero": 0,
       "unplanted_above_zero": 3,
-      "difference_above_zero": 10,
-      "own_change_above_zero": 0,
       "unplanted_below_zero": 0,
+      "difference_above_zero": 10,
+      "difference_below_zero": 0,
+      "own_change_above_zero": 0,
       "own_change_below_zero": 1,
+      "sibling_change_above_zero": 0,
       "sibling_change_below_zero": 10,
+      "own_over_base_change_above_zero": 0,
+      "own_over_base_change_below_zero": 1,
+      "sibling_over_base_change_above_zero": 0,
+      "sibling_over_base_change_below_zero": 10,
+      "difference_mean": 0.02074047760180412,
+      "own_change_mean": -8.327661281911646e-05,
+      "sibling_change_mean": -0.0208237542146232,
+      "own_over_base_change_mean": -0.00021127367208976234,
+      "sibling_over_base_change_mean": -0.02095175127389389,
       "planted_not_above_zero_partitions": [
         2,
         3,
@@ -28,29 +41,45 @@
         8,
         11
       ],
-      "rescored_range": [
-        0,
-        3
-      ],
+      "on_rescored_read": 0,
+      "own_over_base_change_on_rescored_above_zero": 0,
+      "rescored_min": 0,
+      "rescored_max": 3,
+      "rewritten_min": 0,
+      "rewritten_max": 11,
       "unplanted_max": 0.024538801561552748
     },
     "dotnet-b": {
       "planted_above_zero": 10,
+      "planted_below_zero": 0,
       "unplanted_above_zero": 2,
-      "difference_above_zero": 10,
-      "own_change_above_zero": 0,
       "unplanted_below_zero": 0,
+      "difference_above_zero": 10,
+      "difference_below_zero": 0,
+      "own_change_above_zero": 0,
       "own_change_below_zero": 3,
+      "sibling_change_above_zero": 0,
       "sibling_change_below_zero": 10,
+      "own_over_base_change_above_zero": 10,
+      "own_over_base_change_below_zero": 0,
+      "sibling_over_base_change_above_zero": 2,
+      "sibling_over_base_change_below_zero": 0,
+      "difference_mean": 0.0335122200758162,
+      "own_change_mean": -0.0037101973550736854,
+      "sibling_change_mean": -0.037222417430889866,
+      "own_over_base_change_mean": 0.03582752648042406,
+      "sibling_over_base_change_mean": 0.0023153064046078755,
       "planted_not_above_zero_partitions": [],
       "unplanted_estimate_negative_partitions": [
         6,
         9
       ],
-      "rescored_range": [
-        30,
-        68
-      ],
+      "on_rescored_read": 10,
+      "own_over_base_change_on_rescored_above_zero": 10,
+      "rescored_min": 30,
+      "rescored_max": 68,
+      "rewritten_min": 339,
+      "rewritten_max": 558,
       "unplanted_max": 0.0202337229881967
     }
   },
@@ -86,8 +115,20 @@
             "low": -0.0400228331285889,
             "high": -0.018989918691098118
           },
+          "own_over_base_change": {
+            "estimate": -0.0005045439682158648,
+            "low": -0.0037560071798878325,
+            "high": 0.002677894098963629
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.028856163550335767,
+            "low": -0.03985172854518848,
+            "high": -0.018887887791011748
+          },
           "held_out": 399,
-          "rescored": 2
+          "rescored": 2,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 9
         },
         "dotnet-b": {
           "planted": {
@@ -115,8 +156,24 @@
             "low": -0.046607677409474135,
             "high": -0.01756319809715179
           },
+          "own_over_base_change": {
+            "estimate": 0.03262543323310546,
+            "low": 0.018417688164305668,
+            "high": 0.049435692995125236
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.003987086825992359,
+            "low": 0.00019691964141832496,
+            "high": 0.008141958306699615
+          },
           "held_out": 351,
-          "rescored": 36
+          "rescored": 36,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.32507613714876443,
+            "low": 0.23820681999103388,
+            "high": 0.419921538681433
+          },
+          "rewritten": 406
         }
       }
     },
@@ -151,8 +208,20 @@
             "low": -0.026520139942795562,
             "high": -0.009347105161281566
           },
+          "own_over_base_change": {
+            "estimate": 0.0009209654163802594,
+            "low": -0.0029825792458750833,
+            "high": 0.005044364699570869
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.017712923444575812,
+            "low": -0.027154294118826916,
+            "high": -0.009720166034304756
+          },
           "held_out": 383,
-          "rescored": 1
+          "rescored": 1,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 2
         },
         "dotnet-b": {
           "planted": {
@@ -180,8 +249,24 @@
             "low": -0.06096232684568914,
             "high": -0.027547650876280638
           },
+          "own_over_base_change": {
+            "estimate": 0.04269120633808593,
+            "low": 0.026907233536405895,
+            "high": 0.05988028618799396
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.0031215592080623966,
+            "low": -0.0029906452603062905,
+            "high": 0.00922778002461172
+          },
           "held_out": 367,
-          "rescored": 50
+          "rescored": 50,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3068405468080157,
+            "low": 0.2328457244564467,
+            "high": 0.38966357483746034
+          },
+          "rewritten": 468
         }
       }
     },
@@ -216,8 +301,20 @@
             "low": -0.03216259117617015,
             "high": -0.010014715178357503
           },
+          "own_over_base_change": {
+            "estimate": 0.00025054765136711676,
+            "low": -0.0040053913463047874,
+            "high": 0.004701574814795606
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.020041342695018616,
+            "low": -0.03216259117617026,
+            "high": -0.010014715178357447
+          },
           "held_out": 224,
-          "rescored": 0
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 8
         },
         "dotnet-b": {
           "planted": {
@@ -245,8 +342,24 @@
             "low": -0.06637112279659674,
             "high": -0.034365284016096065
           },
+          "own_over_base_change": {
+            "estimate": 0.04225751946592554,
+            "low": 0.02669608186089234,
+            "high": 0.06024764182022618
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.0008443516752825175,
+            "low": -0.005230203287211355,
+            "high": 0.003583682877985883
+          },
           "held_out": 526,
-          "rescored": 68
+          "rescored": 68,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.35604022855238965,
+            "low": 0.2749618951930619,
+            "high": 0.44880845329778685
+          },
+          "rewritten": 530
         }
       }
     },
@@ -281,8 +394,20 @@
             "low": -0.04900043415239974,
             "high": -0.02123256982202104
           },
+          "own_over_base_change": {
+            "estimate": -0.0013287780599126053,
+            "low": -0.00500359546136242,
+            "high": 0.00227965562748228
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.0338766289398964,
+            "low": -0.048847019675137104,
+            "high": -0.021059276662289517
+          },
           "held_out": 347,
-          "rescored": 2
+          "rescored": 2,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 2
         },
         "dotnet-b": {
           "planted": {
@@ -310,8 +435,24 @@
             "low": -0.030113669992253844,
             "high": -0.00940214036595155
           },
+          "own_over_base_change": {
+            "estimate": 0.025669175155256463,
+            "low": 0.014998717059361677,
+            "high": 0.03804355629394751
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.008804061099073113,
+            "low": 0.004131989396223723,
+            "high": 0.01403839915831434
+          },
           "held_out": 403,
-          "rescored": 38
+          "rescored": 38,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.28748613220714186,
+            "low": 0.2171817773181925,
+            "high": 0.3643512431303927
+          },
+          "rewritten": 411
         }
       }
     },
@@ -346,8 +487,20 @@
             "low": -0.03275369929261496,
             "high": -0.014484158127785363
           },
+          "own_over_base_change": {
+            "estimate": 0.0010327290365496067,
+            "low": -0.002223434880514741,
+            "high": 0.0042577814747421505
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.023498188635512285,
+            "low": -0.03321198293740768,
+            "high": -0.014795910225439246
+          },
           "held_out": 371,
-          "rescored": 3
+          "rescored": 3,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 11
         },
         "dotnet-b": {
           "planted": {
@@ -375,8 +528,24 @@
             "low": -0.05818731675489619,
             "high": -0.023756172668206066
           },
+          "own_over_base_change": {
+            "estimate": 0.037979362260690985,
+            "low": 0.020913696217628397,
+            "high": 0.05937193626148701
+          },
+          "sibling_over_base_change": {
+            "estimate": 8.086701497106441e-05,
+            "low": -0.0035635502586675027,
+            "high": 0.004169940487663504
+          },
           "held_out": 379,
-          "rescored": 36
+          "rescored": 36,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3971266942843311,
+            "low": 0.27705520767516717,
+            "high": 0.5282153463912223
+          },
+          "rewritten": 339
         }
       }
     },
@@ -411,8 +580,20 @@
             "low": -0.018564487342866087,
             "high": -0.006491649692842438
           },
+          "own_over_base_change": {
+            "estimate": -0.0049958713075224925,
+            "low": -0.009666664903079047,
+            "high": -0.0006208057617149154
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.012667199552178765,
+            "low": -0.018898606582366362,
+            "high": -0.00683859903152495
+          },
           "held_out": 379,
-          "rescored": 3
+          "rescored": 3,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 4
         },
         "dotnet-b": {
           "planted": {
@@ -440,8 +621,24 @@
             "low": -0.04173365760518111,
             "high": -0.011465490975894777
           },
+          "own_over_base_change": {
+            "estimate": 0.02799861578119467,
+            "low": 0.015213445786836921,
+            "high": 0.042946122352274074
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.002799280301470808,
+            "low": -0.003057307475745119,
+            "high": 0.009038506629281406
+          },
           "held_out": 371,
-          "rescored": 30
+          "rescored": 30,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3343108042188244,
+            "low": 0.23507510457588532,
+            "high": 0.44046469818311546
+          },
+          "rewritten": 361
         }
       }
     },
@@ -476,8 +673,20 @@
             "low": -0.019931414414906312,
             "high": -0.008525324449878746
           },
+          "own_over_base_change": {
+            "estimate": -0.0007180680505002868,
+            "low": -0.0037850337137068646,
+            "high": 0.0021190128838102784
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.014036070796675015,
+            "low": -0.019931414414906312,
+            "high": -0.008525324449878746
+          },
           "held_out": 456,
-          "rescored": 0
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 8
         },
         "dotnet-b": {
           "planted": {
@@ -505,8 +714,24 @@
             "low": -0.07077699998870735,
             "high": -0.02868075972073747
           },
+          "own_over_base_change": {
+            "estimate": 0.04224728001056888,
+            "low": 0.024307426001686505,
+            "high": 0.0627982862952926
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.001989924679114463,
+            "low": -0.006801317126647111,
+            "high": 0.0026979948476321125
+          },
           "held_out": 294,
-          "rescored": 35
+          "rescored": 35,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.35524198609450564,
+            "low": 0.26418170746799674,
+            "high": 0.4666261196785484
+          },
+          "rewritten": 367
         }
       }
     },
@@ -541,8 +766,20 @@
             "low": -0.023018876194775606,
             "high": -0.0055017659782260475
           },
+          "own_over_base_change": {
+            "estimate": 0.00044543880141001413,
+            "low": -0.002844201346221653,
+            "high": 0.00374720942548018
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.013742276036351253,
+            "low": -0.02301887619477566,
+            "high": -0.0055017659782260475
+          },
           "held_out": 367,
-          "rescored": 0
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 7
         },
         "dotnet-b": {
           "planted": {
@@ -570,8 +807,24 @@
             "low": -0.06314168023985234,
             "high": -0.02680554751190478
           },
+          "own_over_base_change": {
+            "estimate": 0.03980518310989506,
+            "low": 0.022636213328715626,
+            "high": 0.05988646670379649
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.003519222497303409,
+            "low": -0.000286960944724135,
+            "high": 0.007616242319125555
+          },
           "held_out": 383,
-          "rescored": 47
+          "rescored": 47,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.361929135738694,
+            "low": 0.2774859444313769,
+            "high": 0.4625891089879261
+          },
+          "rewritten": 413
         }
       }
     },
@@ -606,8 +859,20 @@
             "low": -0.04422763567446275,
             "high": -0.02187995802683229
           },
+          "own_over_base_change": {
+            "estimate": 0.000640663727915769,
+            "low": -0.004415581177035999,
+            "high": 0.0056647246049081335
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.03279193865408142,
+            "low": -0.0448514369734217,
+            "high": -0.022123097478680354
+          },
           "held_out": 368,
-          "rescored": 3
+          "rescored": 3,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 10
         },
         "dotnet-b": {
           "planted": {
@@ -635,8 +900,24 @@
             "low": -0.04426800675943343,
             "high": -0.013627846765768448
           },
+          "own_over_base_change": {
+            "estimate": 0.028379418098053832,
+            "low": 0.015421080130153697,
+            "high": 0.04415010469118996
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.0024048754156367758,
+            "low": -0.002348827337096182,
+            "high": 0.007294601484907126
+          },
           "held_out": 382,
-          "rescored": 33
+          "rescored": 33,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.33045776386014575,
+            "low": 0.22643439200875137,
+            "high": 0.4485613677369548
+          },
+          "rewritten": 372
         }
       }
     },
@@ -671,8 +952,20 @@
             "low": -0.020412960392813595,
             "high": -0.004973816515322915
           },
+          "own_over_base_change": {
+            "estimate": 0.00214418003163086,
+            "low": -0.0008632547857559958,
+            "high": 0.005137670198350819
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.01229478043431359,
+            "low": -0.02041296039281354,
+            "high": -0.004973816515322804
+          },
           "held_out": 316,
-          "rescored": 0
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 0
         },
         "dotnet-b": {
           "planted": {
@@ -700,16 +993,32 @@
             "low": -0.06166133770467219,
             "high": -0.031035300765907214
           },
+          "own_over_base_change": {
+            "estimate": 0.03862207135146378,
+            "low": 0.023672351263302582,
+            "high": 0.055048361428828074
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.0012703880379658083,
+            "low": -0.0025527032771485714,
+            "high": 0.005169114459932678
+          },
           "held_out": 434,
-          "rescored": 60
+          "rescored": 60,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3099511384726205,
+            "low": 0.24130144470655324,
+            "high": 0.38679189887789245
+          },
+          "rewritten": 558
         }
       }
     }
   ],
   "provenance": {
-    "generated_at": "2026-12-27T02:28:17.269073+00:00",
+    "generated_at": "2026-12-27T04:02:18.217904+00:00",
     "git": {
-      "commit": "2b9309def18905580083a6e0ba076f0aac60c77b",
+      "commit": "b88656878e5879f6ac888a9ac16a7c62a98b13cb",
       "branch": "feat/member-readings-1226"
     },
     "python": "3.14.4",

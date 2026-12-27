@@ -154,20 +154,23 @@ the lowest projection was 0.7686 (`planted-check-dotnet-code1.0.json`). The mark
 pipeline detects a large, easy, artificial habit in .NET's code. It does not show that it would
 detect a subtle, real one.
 
-A pass means that both planted halves read above zero, not that the plant put them there, since only
-the planted run is read. The two members' δ-plant runs were set beside the unplanted runs of the same
-partitions afterwards. That reading is post hoc and exploratory, and no rule uses it. On Apache the
-planted-minus-unplanted difference is above zero in 10 of 10 runs on half b but in 6 of 10 on half a, where 6 of 10
-already read above zero without a plant (`planted-paired-apache-code1.0.json`).
-On .NET it is above zero in all 10 of 10 on each half, and the four runs that failed are the four whose
-half a estimate is below zero without the plant, though each of those intervals includes zero
-(`planted-paired-dotnet-code1.0.json`).
-
-The difference is the joint effect of both halves' plants, not each half's own habit detected. A half's own
-adapter scores it higher than without the plant in 0 of 10 runs, on each half of both organizations (every
-count here is of 95% intervals clear of zero). On half a, where the plant rewrote few examples or none, the difference comes from half b's adapter, which
-scores half a lower in 10 of 10 runs on .NET and in 9 of 10 on Apache. So it does not show half a's
-habit detected. On half b the plant rewrote the scored text too, so the habit and the changed text are not told apart there.
+Check 5, as registered, asks that a run with a habit planted in both halves pass on s on each half, in
+each of an organization's first ten admissible partitions. Apache passed on δ's plant, 10 of 10
+(`planted-check-apache-code1.0.json`). .NET passed 6 of 10 on it (`planted-check-dotnet-code1.0.json`), so
+it took the end-of-line marker and passed 10 of 10 (`planted-check-dotnet-marker0.5.json`).
+Set beside the unplanted runs of the same partitions, δ's plant raised the contrast in 36 of 40 half-runs
+(one half of one run), so s responds to a planted habit. This and every number below is in
+`planted-paired-apache-code1.0.json` and `planted-paired-dotnet-code1.0.json`, where raised, gained and lost
+mean a 95% interval clear of zero.
+On half b, where the plant rewrote many examples (1,382 to 1,867 on Apache, 339 to 558 on .NET), the half's own
+adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on .NET: it learned the habit.
+On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
+half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
+Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
+A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
+half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,
+for one trained pair of adapters per partition, and no unplanted adapter scored planted text.
 
 The final read takes a withdrawal from a record, not from a name. When both plants fail,
 `planted_withdrawal.py` writes it from the two readings. When an organization's registered plant
