@@ -138,7 +138,8 @@ second code plant was tried on Qt. Qt's check 5 keeps the plant it was first rea
 own end-of-line marker (`# reviewed` or `# approved`, a comment in Python and a bare token in C++)
 in half its refinements, whose runs (2026-10-18) passed the same rule, 10 of 10
 (`planted-check-qt-marker0.5.json`). The marker is the easy, deliberately artificial ceiling case
-(`planted.append_marker`), so on Qt the check shows that s sees a convention that strong, not δ's.
+(`planted.append_marker`), so a pass with it says nothing about a convention like δ's. No result file sets
+Qt's marker runs beside unplanted ones.
 Qt's plant was chosen after δ's plant was read there. This is a disclosed deviation from the plan,
 and no pass rule changed (research log, 2026-11-17). An organization whose ten runs were never read
 under the rule has no registered plant, so its check 5 is refused
@@ -150,9 +151,12 @@ The two GitHub members, mostly Java and C#, where keyword spacing stands in, wer
 order. On Apache δ's plant met the rule: 10 of 10, projected at least 0.9968
 (`planted-check-apache-code1.0.json`), and it is Apache's check 5. On .NET it failed it: 6 of 10 passed, and
 the lowest projection was 0.7686 (`planted-check-dotnet-code1.0.json`). The marker then met the rule there, 10 of 10
-(`planted-check-dotnet-marker0.5.json`), and it is .NET's check 5. As on Qt, that shows that the
-pipeline detects a large, easy, artificial habit in .NET's code. It does not show that it would
-detect a subtle, real one.
+(`planted-check-dotnet-marker0.5.json`), and it is .NET's check 5.
+
+The marker is a large, easy, artificial habit. On .NET its smallest estimate is +0.3110
+(`planted-check-dotnet-marker0.5.json`), against at most +0.0245 on the same ten partitions without a plant
+(`planted-paired-dotnet-code1.0.json`), so s detects it there. That does not show that s would detect a
+subtle, real habit.
 
 Check 5, as registered, asks that a run with a habit planted in both halves pass on s on each half, in
 each of an organization's first ten admissible partitions. Apache passed on δ's plant, 10 of 10
@@ -167,6 +171,7 @@ adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on
 On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
 half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
 Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+That count of 2 is close: on partition 5 the lower end is -0.00002, and its sign changes with the bootstrap draw.
 On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
 A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
 half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,

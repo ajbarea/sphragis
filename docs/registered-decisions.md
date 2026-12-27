@@ -421,8 +421,9 @@ was read on, so on OpenStack's Python check 5 and δ use one plant. It passed 10
 a's rows; Wikimedia's half a was lightly rewritten too and passed, so the share is a difference of
 degree, and the reason no second code plant was tried on Qt rather than the cause of the failed
 run. Qt's check 5 is each half's own end-of-line marker in half its refinements, whose runs passed
-the same rule, 10 of 10: the easy, deliberately artificial ceiling case, so on Qt detection is
-shown for a convention that strong, not δ's. Qt's plant was chosen after δ's plant was read there.
+the same rule, 10 of 10: the easy, deliberately artificial ceiling case, so a pass
+with it says nothing about a convention like δ's, and no result file sets those runs beside unplanted
+ones. Qt's plant was chosen after δ's plant was read there.
 This is a disclosed deviation from the plan and changes no pass rule (AJ's decision; research log,
 2026-11-17). The code reads each organization's own (`cells.registered_plant`), and
 `planted_check.py` writes `planted-check-<org>-<plant>.json`. An organization whose ten runs were
@@ -448,13 +449,16 @@ adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on
 On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
 half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
 Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+That count of 2 is close: on partition 5 the lower end is -0.00002, and its sign changes with the bootstrap draw.
 On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
 A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
 half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,
 for one trained pair of adapters per partition, and no unplanted adapter scored planted text.
 
-As on Qt, .NET's marker shows that s detects a large, easy, artificial habit, not that it would detect a
-subtle, real one.
+The marker is a large, easy, artificial habit. On .NET its smallest estimate is +0.3110
+(`planted-check-dotnet-marker0.5.json`), against at most +0.0245 on the same ten partitions without a plant
+(`planted-paired-dotnet-code1.0.json`), so s detects it there. That does not show that s would detect a
+subtle, real habit.
 
 ### Interval the gate reads: the crossed run-by-cluster bootstrap
 

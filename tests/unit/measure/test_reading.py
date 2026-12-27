@@ -182,6 +182,23 @@ def test_the_committed_check_5_reads_the_way_its_rule_does(name: str) -> None:
     assert registered is (name not in ("qt-code1.0", "dotnet-code1.0")) and (not registered or rule)
 
 
+def test_a_paired_artifact_prints_each_half_with_and_without_the_plant(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _SCRIPT.parents[1] / "datasets" / "results" / "planted-paired-dotnet-code1.0.json"
+    row = json.loads(path.read_text())["by_run"][0]["halves"]["dotnet-a"]
+    monkeypatch.setattr("sys.argv", ["reading.py", str(path), "--markdown"])
+    reading.main()
+    out = capsys.readouterr().out.splitlines()
+    assert "read by no rule" in out[0]
+    assert out[1] == "| partition | half | planted | unplanted | difference |"
+    assert len(out) == 3 + 20
+    for cell, name in zip(
+        out[3].split(" | ")[2:], ("planted", "unplanted", "difference"), strict=True
+    ):
+        assert cell.startswith(f"{row[name]['estimate']:+.4f} [{row[name]['low']:+.4f}, ")
+
+
 def test_a_planted_summary_says_which_runs_do_not_know_their_count(tmp_path: Path) -> None:
     path = _planted(tmp_path)
     assert "left out for length" not in reading.planted_summary(path)

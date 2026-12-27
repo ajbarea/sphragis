@@ -9,7 +9,8 @@ quoted twice under the wrong rule, from a truncated tail, while the artifact sat
 So this prints them together, always, and `--markdown` emits a table ready to paste. A check 5
 artifact (`planted_check.py`, kind `planted_check`) prints one line per run and half: its
 partition, verdict and projected pass probability, the half's estimate and interval, and the share
-of the half the plant changed. Quoting
+of the half the plant changed. A `planted_paired.py` artifact (kind `planted_paired`) prints the
+same lines with the half's reading with the plant, without it, and the difference. Quoting
 from here rather than from a job log is meant to be the easy path as well as the correct one.
 
     uv run --no-sync --no-active python scripts/reading.py \
@@ -117,22 +118,59 @@ def planted_summary(path: Path) -> str:
     )
 
 
-def _is_planted(path: Path) -> bool:
-    return json.loads(path.read_text()).get("kind") == "planted_check"
+def paired_rows(path: Path) -> list[tuple[str, ...]]:
+    """One row per run and half of a `planted_paired.py` artifact."""
+    return [
+        (
+            f"p{run['partition']}",
+            half,
+            *(
+                f"{row[k]['estimate']:+.4f} [{row[k]['low']:+.4f}, {row[k]['high']:+.4f}]"
+                for k in ("planted", "unplanted", "difference")
+            ),
+        )
+        for run in json.loads(path.read_text())["by_run"]
+        for half, row in run["halves"].items()
+    ]
+
+
+def paired_summary(path: Path) -> str:
+    report = json.loads(path.read_text())
+    return (
+        f"{path.name}: {report['org']}, plant {report['convention']} at f = {report['fraction']}, "
+        f"{report['metric']}, 95% intervals; {report['status']}"
+    )
+
+
+#: Each check 5 artifact's summary, rows and column heads, by its `kind`.
+_CHECK_5 = {
+    "planted_check": (
+        planted_summary,
+        planted_rows,
+        ("partition", "verdict", "projected pass", "half", "estimate", "interval", "changed"),
+    ),
+    "planted_paired": (
+        paired_summary,
+        paired_rows,
+        ("partition", "half", "planted", "unplanted", "difference"),
+    ),
+}
 
 
 def main() -> None:
     args = parser.parse_args()
-    if any(_is_planted(path) for path in args.artifact):
-        if not all(_is_planted(path) for path in args.artifact):
+    kinds = [_CHECK_5.get(json.loads(path.read_text()).get("kind")) for path in args.artifact]
+    if any(kinds):
+        if not all(kinds):
             raise SystemExit("check 5 artifacts are read apart from seed studies; pass one kind")
-        for path in args.artifact:
-            print(planted_summary(path))
-            found = planted_rows(path)
+        for path, kind in zip(args.artifact, kinds, strict=True):
+            assert kind is not None
+            summary, read, head = kind
+            print(summary(path))
+            found = read(path)
             if args.markdown:
-                head = ("partition", "verdict", "projected pass", "half", "estimate")
-                print("| " + " | ".join((*head, "interval", "changed")) + " |")
-                print("|---|---|---|---|---|---|---|")
+                print("| " + " | ".join(head) + " |")
+                print("|" + "---|" * len(head))
                 for row in found:
                     print("| " + " | ".join(row) + " |")
             else:

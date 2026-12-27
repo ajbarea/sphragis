@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -122,6 +123,87 @@ def test_runs_that_cannot_be_paired_are_refused(tmp_path: Path) -> None:
         planted_paired.read_pair(planted, _run(tmp_path, "short.json", gain, n=22), "qt")
 
 
+def _changed(path: Path, name: str, change: Callable[[dict], object]) -> Path:
+    run = json.loads(path.read_text())
+    change(run)
+    out = path.with_name(name)
+    out.write_text(json.dumps(run))
+    return out
+
+
+def test_a_run_on_another_metric_is_refused_whichever_of_the_two_it_is(tmp_path: Path) -> None:
+    run = _run(tmp_path, "run.json", {"qt-a": 0.1, "qt-b": 0.1})
+    other = _changed(run, "other.json", lambda r: r.update(metric="exact_match"))
+    for pair in ((run, other), (other, run)):
+        with pytest.raises(ValueError, match="is not read on logprob_per_token"):
+            planted_paired.read_pair(*pair, "qt")
+
+
+@pytest.mark.parametrize("arm", ["adapter:qt-a|qt-a|s2", "adapter:qt-b|qt-a|s2", "base|qt-a"])
+def test_arms_that_scored_different_examples_are_refused(tmp_path: Path, arm: str) -> None:
+    run = _run(tmp_path, "run.json", {"qt-a": 0.1, "qt-b": 0.1})
+    short = _changed(run, "short.json", lambda r: r["results"][arm].pop())
+    with pytest.raises(ValueError, match="the arms scored different examples of qt-a"):
+        planted_paired.read_pair(short, short, "qt")
+
+
+def test_a_difference_that_is_not_the_stored_readings_is_refused(tmp_path: Path) -> None:
+    run = _run(tmp_path, "run.json", {"qt-a": 0.1, "qt-b": 0.1})
+
+    def move(r: dict) -> None:
+        r["verdict"]["binding"]["qt-b"]["estimate"] += 1e-6
+
+    with pytest.raises(ValueError, match="the difference on qt-b is not the readings' own"):
+        planted_paired.read_pair(_changed(run, "moved.json", move), run, "qt")
+
+
+def _check(tmp_path: Path, files: dict[int, str]) -> Path:
+    path = tmp_path / "planted-check-qt-code1.0.json"
+    plant = {"qt-a": {"changed": 3}, "qt-b": {"changed": 40}}
+    runs = [{"partition": p, "file": name, "plant": plant} for p, name in files.items()]
+    path.write_text(
+        json.dumps({"org": "qt", "convention": "code", "fraction": 1.0, "by_run": runs})
+    )
+    return path
+
+
+def _main(check: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
+    out = check.with_name("paired.json")
+    monkeypatch.setattr("sys.argv", ["planted_paired.py", "--check", str(check), "--out", str(out)])
+    planted_paired.main()
+    return json.loads(out.read_text())
+
+
+def test_the_artifact_carries_the_plants_counts_and_the_total_over_both_halves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    flat = {"qt-a": 0.1, "qt-b": 0.1}
+    files = {}
+    # The plant raises half a in both runs and half b in one, so 3 of 4 half-runs.
+    for p, raised in ((1, {"qt-a": 0.3, "qt-b": 0.1}), (2, {"qt-a": 0.3, "qt-b": 0.3})):
+        files[p] = _run(tmp_path, f"run-p{p}-plantcode1.0-rp1.0.json", raised).name
+        _run(tmp_path, f"run-p{p}-rp1.0.json", flat)
+    out = _main(_check(tmp_path, files), monkeypatch)
+    assert out["difference_above_zero"] == 3
+    assert {h: c["difference_above_zero"] for h, c in out["by_half"].items()} == {
+        "qt-a": 2,
+        "qt-b": 1,
+    }
+    for run in out["by_run"]:
+        assert {h: r["rewritten"] for h, r in run["halves"].items()} == {"qt-a": 3, "qt-b": 40}
+        assert run["unplanted_file"] == f"run-p{run['partition']}-rp1.0.json"
+
+
+def test_a_check_that_names_an_unplanted_run_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Paired with itself it would read no difference at all, which looks like a plant unseen."""
+    run = _run(tmp_path, "run-p1-rp1.0.json", {"qt-a": 0.1, "qt-b": 0.1})
+    with pytest.raises(SystemExit):
+        _main(_check(tmp_path, {1: run.name}), monkeypatch)
+    assert "run-p1-rp1.0.json names no plant" in capsys.readouterr().err
+
+
 def test_the_pages_state_what_a_pass_means_in_one_set_of_words() -> None:
     """The paragraph is the same on each page, and its totals over both files are theirs.
     `harvest.py` checks its other figures on the outcome-neutral page."""
@@ -144,6 +226,20 @@ def test_the_pages_state_what_a_pass_means_in_one_set_of_words() -> None:
     assert said in words
 
 
+def test_the_marker_is_said_to_be_detected_on_its_size_not_on_its_pass() -> None:
+    check = json.loads((RESULTS / "planted-check-dotnet-marker0.5.json").read_text())
+    paired = json.loads((RESULTS / "planted-paired-dotnet-code1.0.json").read_text())
+    assert [r["partition"] for r in check["by_run"]] == [r["partition"] for r in paired["by_run"]]
+    smallest = min(h["estimate"] for r in check["by_run"] for h in r["halves"].values())
+    largest = max(
+        h["unplanted"]["estimate"] for r in paired["by_run"] for h in r["halves"].values()
+    )
+    for page in ("outcome-neutral.md", "registered-decisions.md"):
+        words = " ".join((ROOT / "docs" / page).read_text().split())
+        assert f"On .NET its smallest estimate is {smallest:+.4f}" in words
+        assert f"against at most {largest:+.4f} on the same ten partitions without a plant" in words
+
+
 @pytest.mark.parametrize("name", ["apache-code1.0", "dotnet-code1.0"])
 def test_the_committed_pairs_are_the_check_5_runs_and_their_own_partitions(name: str) -> None:
     paired = json.loads((RESULTS / f"planted-paired-{name}.json").read_text())
@@ -154,6 +250,10 @@ def test_the_committed_pairs_are_the_check_5_runs_and_their_own_partitions(name:
         assert f"-p{run['partition']}-" in pair["unplanted_file"]
         assert "plant" not in pair["unplanted_file"]
         assert {h: r["planted"] for h, r in pair["halves"].items()} == run["halves"]
+        rewritten = {h: r["rewritten"] for h, r in pair["halves"].items()}
+        assert rewritten == {h: run["plant"][h]["changed"] for h in run["halves"]}
+    raised = [r["difference"]["low"] > 0 for p in paired["by_run"] for r in p["halves"].values()]
+    assert paired["difference_above_zero"] == sum(raised)
     for half, counted in paired["by_half"].items():
         failed = [r["partition"] for r in check["by_run"] if r["halves"][half]["low"] <= 0]
         assert counted["planted_not_above_zero_partitions"] == failed

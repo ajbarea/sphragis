@@ -12499,6 +12499,7 @@ adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on
 On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
 half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
 Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+That count of 2 is close: on partition 5 the lower end is -0.00002, and its sign changes with the bootstrap draw.
 On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
 A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
 half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,
@@ -12535,8 +12536,9 @@ adapter's gain is not what any trained adapter would show there. On half a the r
 .NET's partition 11 is the clearest case: the plant rewrote none of half a, every base-model score there is
 unchanged, and the difference still reads +0.0144 [+0.0065, +0.0233].
 On Apache's half a the own adapter gains where the plant rewrote the text, and its mean change over the whole half
-is near zero. That count of 2 is close: partition 5's lower end is -0.00002, and other bootstrap draws put it above
-zero, for 3. Partitions 7 and 8 hold fewer than ten changes with rewritten text there, too few for an interval.
+is near zero. Two lower ends are close to zero: -0.00002 on partition 5, whose sign changes with the
+bootstrap draw, and -0.00006 on partition 7, which stays below zero in nearly every draw. Partitions 7 and 8 hold
+fewer than ten changes with rewritten text there, too few for an interval.
 
 The intervals resample changes only, so they do not say what training again would give. The verdicts and the
 registered plants stand: the rule reads only the planted run, because the unplanted runs are H1's own data.
@@ -12545,6 +12547,10 @@ registered plants stand: the rule reads only the planted run, because the unplan
 the entries of 2026-11-16 and 2026-11-17 describe a pass as detection. The rule the plan states, and the code
 applies, is that the planted run passes on s on both halves, which alone does not show that the plant caused it.
 The plan's text stays as registered. No rule, reading or decision changes with the wording.
+The same holds for the marker. The entry of 2026-12-25 says a pass would show, "on .NET, as on Qt", that s sees an
+easy convention, and this entry says .NET's pass shows it. On .NET the ground is the size, not the pass: at least
++0.3110 with the marker (`planted-check-dotnet-marker0.5.json`) against at most +0.0245 without a plant on the same
+ten partitions (`planted-paired-dotnet-code1.0.json`). On Qt no result file makes that comparison.
 
 **Apache's pilot: supported, by an effect far below δ** (`partition-pilot-apache-likelihood.json`). Over
 22 partitions, 3,556 examples and 1,710 changes, H1's contrast on s is +0.0039, 97.5% interval
