@@ -31,6 +31,9 @@ def _run(tmp_path: Path, name: str, gain: dict[str, float], *, seed: int = 2, n:
                 }
                 for i in range(n)
             ]
+        results[f"base|{half}"] = [
+            {**row, "logprob_per_token": -2.0} for row in results[f"adapter:{half}|{half}|s{seed}"]
+        ]
     binding = {h: {"estimate": g, "low": g - 0.01, "high": g + 0.01} for h, g in gain.items()}
     path = tmp_path / name
     path.write_text(
@@ -58,8 +61,32 @@ def test_the_difference_is_the_planted_reading_less_the_unplanted_one(tmp_path: 
     assert pair["qt-b"]["difference"]["estimate"] == pytest.approx(0, abs=1e-12)
     counted = planted_paired.count([{"partition": 3, "halves": pair}], "qt-a")
     assert counted["planted_not_above_zero_partitions"] == [3]
-    assert counted["unplanted_negative_partitions"] == [3]
+    assert counted["unplanted_estimate_negative_partitions"] == [3]
     assert (counted["planted_above_zero"], counted["difference_above_zero"]) == (0, 1)
+
+
+def test_a_difference_the_sibling_alone_makes_is_not_the_halfs_own_gain(tmp_path: Path) -> None:
+    """The sibling scores half a lower once planted, half a's own adapter scores it as before."""
+    gain = {"qt-a": 0.1, "qt-b": 0.1}
+    unplanted = _run(tmp_path, "unplanted.json", gain)
+    run = json.loads(_run(tmp_path, "planted.json", gain).read_text())
+    for i, row in enumerate(run["results"]["adapter:qt-b|qt-a|s2"]):
+        row["logprob_per_token"] -= 0.05 + 0.001 * (i // 2)
+    run["results"]["base|qt-a"][0]["logprob_per_token"] = -3.0
+    drop = 0.05 + 0.001 * 5.5
+    run["verdict"]["binding"]["qt-a"]["estimate"] += drop
+    planted = tmp_path / "planted.json"
+    planted.write_text(json.dumps(run))
+    pair = planted_paired.read_pair(planted, unplanted, "qt")
+    assert pair["qt-a"]["difference"]["estimate"] == pytest.approx(drop)
+    assert pair["qt-a"]["difference"]["low"] > 0
+    assert pair["qt-a"]["own_change"] == {"estimate": 0, "low": 0, "high": 0}
+    assert pair["qt-a"]["sibling_change"]["estimate"] == pytest.approx(-drop)
+    assert (pair["qt-a"]["held_out"], pair["qt-a"]["rescored"]) == (24, 1)
+    counted = planted_paired.count([{"partition": 3, "halves": pair}], "qt-a")
+    assert (counted["own_change_above_zero"], counted["own_change_below_zero"]) == (0, 0)
+    assert counted["sibling_change_below_zero"] == 1
+    assert counted["rescored_range"] == [1, 1]
 
 
 def test_runs_that_cannot_be_paired_are_refused(tmp_path: Path) -> None:

@@ -41,8 +41,8 @@ POSITIVE_CONTROL_CONFIDENCE = 0.95
 #: Outcome-neutral check 5 as registered (2026-11-16, issue #277): one development run with each
 #: half's own code-level convention (`planted.PLANT_CONVENTIONS["code"]`) in every refinement it
 #: can change, the dose δ's exchange rate was read at (research log, 2026-10-16). On Python rows it
-#: is the plant δ's rate was read on, so there the plant that shows the contrast detects a
-#: convention is the one that sets δ; on C++, Java and C# rows keyword spacing stands in.
+#: is the plant δ's rate was read on, so there check 5 and δ use one plant; on C++, Java and C#
+#: rows keyword spacing stands in.
 PLANT_CONVENTION = "code"
 PLANT_FRACTION = 1.0
 #: Each organization's check 5, registered by its ten runs under item 4's rule (research log,

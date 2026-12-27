@@ -508,8 +508,8 @@ def symmetric_planted_corpora(
 #: exact match and s is read on (review panel item 15), on Python rows; `code` is check 5 on
 #: OpenStack and Wikimedia (registered 2026-11-16, `cells.registered_plant`) and on Apache
 #: (2026-12-26), the same quote styles on Python, PHP and JavaScript rows with the control-keyword
-#: spacing standing in on C++, Java and C# rows, so on Python rows the instrument that shows
-#: detection is the one δ's rate was read on. `marker`, each half's end-of-line marker, was every
+#: spacing standing in on C++, Java and C# rows, so on Python rows check 5 and δ's rate
+#: use one plant. `marker`, each half's end-of-line marker, was every
 #: organization's check 5 before, stays Qt's (2026-11-17) and is .NET's (2026-12-26).
 PLANT_CONVENTIONS: dict[
     str,

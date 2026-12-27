@@ -8,8 +8,14 @@ post hoc and exploratory: no rule reads it, and it moves no verdict and no regis
 For each run of a `planted-check-<org>-<plant>.json`, on each half, it takes the contrast on s
 (own adapter minus sibling, per held-out example) with the plant and without it, on the same
 examples, and bootstraps the difference by change at 95%. The unplanted run is the one whose file
-name lacks the plant's tag. The plant also rewrites the held-out examples it can, so the
-difference is its whole effect, on what is trained and on what is scored.
+name lacks the plant's tag.
+
+The difference is the joint effect of both halves' plants, not a half's own habit detected: it
+rises as well when the sibling, trained on the other habit, scores the half lower. So each
+adapter's own change from the unplanted run is read beside it, with the same bootstrap. The plant
+also rewrites the held-out examples it can, and an adapter's change on those mixes the habit with
+the changed text; `rescored` counts the examples whose base-model score moved. Every interval
+resamples changes, for the one pair of adapters a partition trained.
 
     uv run --no-sync --no-active python scripts/planted_paired.py \
         --check datasets/results/planted-check-dotnet-code1.0.json \
@@ -35,23 +41,27 @@ _PLANT = re.compile(r"-plant(?:code|quotes)?[0-9.]+(?=-)")
 SEED = 7
 
 
-def example_contrasts(run: dict[str, Any], own: str, sibling: str) -> list[dict[str, Any]]:
-    """Own minus sibling adapter on each of `own`'s held-out examples."""
+def example_scores(run: dict[str, Any], own: str, sibling: str) -> list[dict[str, Any]]:
+    """Each of `own`'s held-out examples: its score by arm, and own minus sibling adapter."""
     (seed,) = run["seeds"]
-    arms = [run["results"][run_id(EvalRun(f"adapter:{n}", own, seed))] for n in (own, sibling)]
-    for arm in arms:
-        require_unique_ids(arm, label=f"an adapter's arm on {own}")
-    mine, other = ({row["id"]: row for row in arm} for arm in arms)
-    if mine.keys() != other.keys():
-        raise ValueError(f"the two adapters scored different examples of {own}")
-    return [
-        {
-            "id": i,
-            "change_id": row["change_id"],
-            "contrast": row[REGISTERED_METRIC] - other[i][REGISTERED_METRIC],
-        }
-        for i, row in mine.items()
-    ]
+    keys = {
+        "own": EvalRun(f"adapter:{own}", own, seed),
+        "sibling": EvalRun(f"adapter:{sibling}", own, seed),
+        "base": EvalRun("base", own, None),
+    }
+    arms = {}
+    for name, key in keys.items():
+        rows = run["results"][run_id(key)]
+        require_unique_ids(rows, label=f"the {name} arm on {own}")
+        arms[name] = {row["id"]: row for row in rows}
+    if any(arm.keys() != arms["own"].keys() for arm in arms.values()):
+        raise ValueError(f"the arms scored different examples of {own}")
+    out = []
+    for i, row in arms["own"].items():
+        scores = {name: arm[i][REGISTERED_METRIC] for name, arm in arms.items()}
+        contrast = scores["own"] - scores["sibling"]
+        out.append({"id": i, "change_id": row["change_id"], **scores, "contrast": contrast})
+    return out
 
 
 def read_pair(planted: Path, unplanted: Path, org: str) -> dict[str, dict[str, Any]]:
@@ -64,21 +74,33 @@ def read_pair(planted: Path, unplanted: Path, org: str) -> dict[str, dict[str, A
     first, second = halves(org)
     out = {}
     for own, sibling in ((first, second), (second, first)):
+        with_plant, without = (example_scores(run, own, sibling) for run in runs)
         # `to_clusters` refuses two arms that did not score the same examples.
-        clusters = to_clusters(
-            *(example_contrasts(run, own, sibling) for run in runs), metric="contrast"
-        )
+        change = {
+            name: cluster_bootstrap(to_clusters(with_plant, without, metric=name), seed=SEED)
+            for name in ("contrast", "own", "sibling")
+        }
+        base = {row["id"]: row["base"] for row in without}
         stored = [
             {k: run["verdict"]["binding"][own][k] for k in ("estimate", "low", "high")}
             for run in runs
         ]
-        difference = cluster_bootstrap(clusters, seed=SEED)
+        difference = change["contrast"]
         if abs(stored[0]["estimate"] - stored[1]["estimate"] - difference["estimate"]) > 1e-9:
             raise ValueError(f"{planted.name}: the difference on {own} is not the readings' own")
         out[own] = {
             "planted": stored[0],
             "unplanted": stored[1],
-            "difference": {k: difference[k] for k in ("estimate", "low", "high")},
+            **{
+                label: {k: change[name][k] for k in ("estimate", "low", "high")}
+                for label, name in (
+                    ("difference", "contrast"),
+                    ("own_change", "own"),
+                    ("sibling_change", "sibling"),
+                )
+            },
+            "held_out": len(with_plant),
+            "rescored": sum(row["base"] != base[row["id"]] for row in with_plant),
         }
     return out
 
@@ -89,10 +111,17 @@ def count(runs: list[dict[str, Any]], half: str) -> dict[str, Any]:
     return {
         **{
             f"{name}_above_zero": sum(row[name]["low"] > 0 for _, row in rows)
-            for name in ("planted", "unplanted", "difference")
+            for name in ("planted", "unplanted", "difference", "own_change")
+        },
+        **{
+            f"{name}_below_zero": sum(row[name]["high"] < 0 for _, row in rows)
+            for name in ("unplanted", "own_change", "sibling_change")
         },
         "planted_not_above_zero_partitions": [p for p, r in rows if r["planted"]["low"] <= 0],
-        "unplanted_negative_partitions": [p for p, r in rows if r["unplanted"]["estimate"] < 0],
+        "unplanted_estimate_negative_partitions": [
+            p for p, r in rows if r["unplanted"]["estimate"] < 0
+        ],
+        "rescored_range": [f(row["rescored"] for _, row in rows) for f in (min, max)],
         "unplanted_max": max(row["unplanted"]["estimate"] for _, row in rows),
     }
 
@@ -119,7 +148,7 @@ def main() -> None:
                 "halves": pair,
             }
         )
-        print(run["file"], {h: r["difference"] for h, r in pair.items()}, flush=True)
+        print(run["file"], pair, flush=True)
     out = {
         "kind": "planted_paired",
         "status": "post hoc, exploratory: read by no rule",
