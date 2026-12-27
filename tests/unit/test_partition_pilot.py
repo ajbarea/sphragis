@@ -209,8 +209,8 @@ def _chain_unit(chains: str) -> dict:
 
 @pytest.fixture(autouse=True)
 def _members_plant_registered(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The GitHub members read here have no registered check 5 (`cells.registered_plant` refuses
-    them until their ten runs are read); these tests register the code plant for them."""
+    """LLVM, read here as a member, has no registered check 5 (`cells.registered_plant` refuses it);
+    these tests register the code plant for it, and for Apache, whatever `cells` says."""
     members = {org: (cells.PLANT_CONVENTION, cells.PLANT_FRACTION) for org in ("apache", "llvm")}
     monkeypatch.setattr(cells, "PLANT_BY_ORG", {**cells.PLANT_BY_ORG, **members})
 

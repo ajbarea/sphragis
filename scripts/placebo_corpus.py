@@ -76,16 +76,17 @@ parser.add_argument(
     default=None,
     help="plant each half's own convention (--plant-convention) in this fraction of the "
     "refinements it can change, every window (outcome-neutral check 5 at its organization's "
-    "`cells.registered_plant`: 1.0 with `code`, or 0.5 with `marker` on Qt)",
+    "`cells.registered_plant`: 1.0 with `code`, or 0.5 with `marker` on Qt and .NET)",
 )
 parser.add_argument(
     "--plant-convention",
     choices=sorted(PLANT_CONVENTIONS),
     default="marker",
     help="what --plant imposes: `code`, each half's quote style on Python, PHP and "
-    "JavaScript and its control-keyword spacing on C++, check 5 on OpenStack and Wikimedia; "
+    "JavaScript and its control-keyword spacing on C++, Java and C#, check 5 on OpenStack, "
+    "Wikimedia and Apache; "
     "`quotes`, the exchange rate's, on Python alone; `marker`, each half's end-of-line marker, "
-    "Qt's check 5 and every organization's before 2026-11-16",
+    "check 5 on Qt and .NET and every organization's before 2026-11-16",
 )
 # The symmetric calibration's seed, so the plant is drawn as it was there.
 parser.add_argument("--plant-seed", type=int, default=11)

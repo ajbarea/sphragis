@@ -12409,3 +12409,188 @@ second records about the adapters it reused.
 **Apache's test read costs half as much.** At about 33 hours a decoding pass (entry of 2026-12-25) and
 one pass a run, it is about 330 GPU-hours at K = 10, training and set-up included, where two passes
 made 660. The likelihood scoring is in neither figure. No test data has been requested or read.
+
+
+### .NET passes check 5 on its second plant; Apache passes on δ's, and its pilot effect is small (2026-12-26)
+
+Issue #312. The last development runs of the two replication members are done: .NET's ten marker runs
+(TIGRIS 1474813 to 1474842, pinned at dc490a7), and Apache's 22 pilot runs (1468522 to 1468588) and
+ten check 5 runs (1468619 to 1468648), trained and decoded at cace12e. Apache's 32 scoring jobs in
+those ranges all stopped on the one example too long for the model (issue #337, entry of 2026-12-25),
+so its runs had no score until 0224bfe scored them (1475733 to 1475764). No other job of these runs
+failed. Development data only.
+
+**.NET, the marker: 10 of 10 pass, so the rule is met** (`planted-check-dotnet-marker0.5.json`). This is
+the second and last plant of the order fixed on 2026-11-17, read after δ's plant had failed on the same
+ten partitions (6 of 10, entry of 2026-12-25). The lowest projection is 1.0000, against a floor of
+0.95. "Changed" is the share of the half's examples the plant rewrote, over all its windows:
+
+| partition | verdict | projected pass | half | estimate | interval | changed |
+|---|---|---|---|---|---|---|
+| p1 | pass | 1.0000 | dotnet-a | +0.4959 | [+0.4214, +0.5773] | 0.5080 |
+| p1 | pass | 1.0000 | dotnet-b | +0.4032 | [+0.3456, +0.4643] | 0.4958 |
+| p2 | pass | 1.0000 | dotnet-a | +0.3887 | [+0.3377, +0.4411] | 0.5064 |
+| p2 | pass | 1.0000 | dotnet-b | +0.4743 | [+0.4076, +0.5458] | 0.4986 |
+| p3 | pass | 1.0000 | dotnet-a | +0.4640 | [+0.3694, +0.5686] | 0.5002 |
+| p3 | pass | 1.0000 | dotnet-b | +0.4472 | [+0.3928, +0.5043] | 0.4972 |
+| p4 | pass | 1.0000 | dotnet-a | +0.5277 | [+0.4544, +0.6054] | 0.5062 |
+| p4 | pass | 1.0000 | dotnet-b | +0.4021 | [+0.3465, +0.4611] | 0.4983 |
+| p6 | pass | 1.0000 | dotnet-a | +0.3867 | [+0.3383, +0.4383] | 0.5059 |
+| p6 | pass | 1.0000 | dotnet-b | +0.4388 | [+0.3805, +0.4970] | 0.4966 |
+| p7 | pass | 1.0000 | dotnet-a | +0.4069 | [+0.3568, +0.4582] | 0.5063 |
+| p7 | pass | 1.0000 | dotnet-b | +0.5314 | [+0.4518, +0.6161] | 0.4985 |
+| p8 | pass | 1.0000 | dotnet-a | +0.3892 | [+0.3394, +0.4430] | 0.5071 |
+| p8 | pass | 1.0000 | dotnet-b | +0.4334 | [+0.3601, +0.5095] | 0.4959 |
+| p9 | pass | 1.0000 | dotnet-a | +0.4183 | [+0.3671, +0.4703] | 0.5069 |
+| p9 | pass | 1.0000 | dotnet-b | +0.4615 | [+0.3936, +0.5336] | 0.4968 |
+| p10 | pass | 1.0000 | dotnet-a | +0.4642 | [+0.4067, +0.5216] | 0.5060 |
+| p10 | pass | 1.0000 | dotnet-b | +0.4731 | [+0.4001, +0.5500] | 0.4980 |
+| p11 | pass | 1.0000 | dotnet-a | +0.3110 | [+0.2626, +0.3624] | 0.5008 |
+| p11 | pass | 1.0000 | dotnet-b | +0.5010 | [+0.4387, +0.5655] | 0.4968 |
+
+So .NET stays in the study, and its registered check 5 is the marker at 0.5 (`cells.PLANT_BY_ORG`).
+
+*What this shows, and what it does not.* Each half's plant is a fixed tag (`# reviewed` or `# approved`) at the
+end of half of its refinements: a large, easy, artificial habit. The smallest of the 20 estimates, +0.3110, is about
+19 times δ, and no half's estimate on these partitions exceeds +0.0245 without a plant
+(`planted-paired-dotnet-code1.0.json`). That size, not the pass, shows that s detects the habit in .NET. It does not
+show that s would detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10
+("What a pass on δ's plant means", below).
+
+**Apache, δ's plant: 10 of 10 pass, so the rule is met** (`planted-check-apache-code1.0.json`), at the
+first plant of the order. The lowest projection is 0.9968. Its registered check 5 is δ's plant, as on
+OpenStack and Wikimedia, and the marker is not run there:
+
+| partition | verdict | projected pass | half | estimate | interval | changed |
+|---|---|---|---|---|---|---|
+| p1 | pass | 1.0000 | apache-a | +0.0127 | [+0.0066, +0.0189] | 0.0057 |
+| p1 | pass | 1.0000 | apache-b | +0.0305 | [+0.0219, +0.0392] | 0.0896 |
+| p2 | pass | 1.0000 | apache-a | +0.0181 | [+0.0114, +0.0246] | 0.0086 |
+| p2 | pass | 1.0000 | apache-b | +0.0268 | [+0.0193, +0.0345] | 0.0780 |
+| p3 | pass | 1.0000 | apache-a | +0.0213 | [+0.0147, +0.0279] | 0.0062 |
+| p3 | pass | 1.0000 | apache-b | +0.0232 | [+0.0148, +0.0319] | 0.0793 |
+| p4 | pass | 0.9986 | apache-a | +0.0125 | [+0.0038, +0.0203] | 0.0272 |
+| p4 | pass | 0.9986 | apache-b | +0.0437 | [+0.0352, +0.0527] | 0.1036 |
+| p5 | pass | 0.9987 | apache-a | +0.0082 | [+0.0029, +0.0137] | 0.0219 |
+| p5 | pass | 0.9987 | apache-b | +0.0327 | [+0.0229, +0.0432] | 0.0778 |
+| p6 | pass | 1.0000 | apache-a | +0.0247 | [+0.0170, +0.0325] | 0.0274 |
+| p6 | pass | 1.0000 | apache-b | +0.0330 | [+0.0231, +0.0438] | 0.1015 |
+| p7 | pass | 1.0000 | apache-a | +0.0152 | [+0.0088, +0.0219] | 0.0057 |
+| p7 | pass | 1.0000 | apache-b | +0.0291 | [+0.0201, +0.0385] | 0.0807 |
+| p8 | pass | 1.0000 | apache-a | +0.0200 | [+0.0130, +0.0272] | 0.0052 |
+| p8 | pass | 1.0000 | apache-b | +0.0333 | [+0.0253, +0.0412] | 0.0763 |
+| p9 | pass | 1.0000 | apache-a | +0.0146 | [+0.0083, +0.0211] | 0.0069 |
+| p9 | pass | 1.0000 | apache-b | +0.0295 | [+0.0210, +0.0386] | 0.0914 |
+| p10 | pass | 0.9968 | apache-a | +0.0109 | [+0.0028, +0.0184] | 0.0079 |
+| p10 | pass | 0.9968 | apache-b | +0.0390 | [+0.0291, +0.0493] | 0.0895 |
+
+**What a pass on δ's plant means.**
+
+Check 5, as registered, asks that a run with a habit planted in both halves pass on s on each half, in
+each of an organization's first ten admissible partitions. Apache passed on δ's plant, 10 of 10
+(`planted-check-apache-code1.0.json`). .NET passed 6 of 10 on it (`planted-check-dotnet-code1.0.json`), so
+it took the end-of-line marker and passed 10 of 10 (`planted-check-dotnet-marker0.5.json`).
+Set beside the unplanted runs of the same partitions, δ's plant raised the contrast in 36 of 40 half-runs
+(one half of one run), so s responds to a planted habit. This and every number below is in
+`planted-paired-apache-code1.0.json` and `planted-paired-dotnet-code1.0.json`, where raised, gained and lost
+mean a 95% interval clear of zero.
+On half b, where the plant rewrote many examples (1,382 to 1,867 on Apache, 339 to 558 on .NET), the half's own
+adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on .NET: it learned the habit.
+On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
+half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
+Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+That count of 2 is close: on partition 5 the lower end is -0.00002, and its sign changes with the bootstrap draw.
+On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
+A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
+half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,
+for one trained pair of adapters per partition, and no unplanted adapter scored planted text.
+
+Runs of ten whose 95% interval lies above zero:
+
+| organization | half | planted | unplanted | planted minus unplanted |
+|---|---|---|---|---|
+| Apache | a | 10 | 6 | 6 |
+| Apache | b | 10 | 2 | 10 |
+| .NET | a | 6 | 3 | 10 |
+| .NET | b | 10 | 2 | 10 |
+
+The four half-runs the plant did not raise are Apache's half a on partitions 1, 4, 7 and 10 (on 4 and 7 only
+just, a lower end of -0.0001). .NET's partition 7 half a is raised only just, a lower end of +0.0004. .NET's four
+failures are half a of partitions 2, 3, 8 and 11. They are the four runs whose half a estimate is below zero
+without the plant (-0.0039, -0.0099, -0.0054 and -0.0072), though each of those intervals includes zero. This
+pattern was seen after the fact, in ten runs, and is not a tested cause.
+
+*Which adapter moves.* The plant rewrites held-out text as well, which lowers the base model's score on it, so each
+adapter's change from the unplanted run is read less the base model's. Half a's or b's difference is its own
+adapter's change less the other half's. Runs of ten with an interval above or below zero, and the mean change:
+
+| organization | half | examples rewritten, all windows | of them held out and scored | own adapter against base | other half's adapter against base |
+|---|---|---|---|---|---|
+| Apache | a | 90 to 491 | 5 to 53 | 2 up, 3 down, -0.0007 | 0 up, 8 down, -0.0105 |
+| Apache | b | 1,382 to 1,867 | 138 to 192 | 10 up, 0 down, +0.0260 | 0 up, 3 down, -0.0037 |
+| .NET | a | 0 to 11 | 0 to 3 | 0 up, 1 down, -0.0002 | 0 up, 10 down, -0.0210 |
+| .NET | b | 339 to 558 | 30 to 68 | 10 up, 0 down, +0.0358 | 2 up, 0 down, +0.0023 |
+
+On half b the other half's adapter reads the same rewritten text and stays close to the base model, so the own
+adapter's gain is not what any trained adapter would show there. On half a the rise comes from half b's adapter.
+.NET's partition 11 is the clearest case: the plant rewrote none of half a, every base-model score there is
+unchanged, and the difference still reads +0.0144 [+0.0065, +0.0233].
+On Apache's half a the own adapter gains where the plant rewrote the text, and its mean change over the whole half
+is near zero. Two lower ends are close to zero: -0.00002 on partition 5, whose sign changes with the
+bootstrap draw, and -0.00006 on partition 7, which stays below zero in nearly every draw. Partitions 7 and 8 hold
+fewer than ten changes with rewritten text there, too few for an interval.
+
+The intervals resample changes only, so they do not say what training again would give. The verdicts and the
+registered plants stand: the rule reads only the planted run, because the unplanted runs are H1's own data.
+
+**Corrected.** The registered plan (check 5: "so on OpenStack, mostly Python, s must detect δ's convention") and
+the entries of 2026-11-16 and 2026-11-17 describe a pass as detection. The rule the plan states, and the code
+applies, is that the planted run passes on s on both halves, which alone does not show that the plant caused it.
+The plan's text stays as registered. No rule, reading or decision changes with the wording.
+The same holds for the marker. The entry of 2026-10-18 on Qt's planted check 5 reads detection from passes, on Qt,
+OpenStack and Wikimedia, and the entry of 2026-12-25 says a pass would show, "on .NET, as on Qt", that s sees an
+easy convention. On .NET the ground is the size, not the pass: at least
++0.3110 with the marker (`planted-check-dotnet-marker0.5.json`) against at most +0.0245 without a plant on the same
+ten partitions (`planted-paired-dotnet-code1.0.json`). On Qt, OpenStack and Wikimedia no result file makes that
+comparison.
+
+**Apache's pilot: supported, by an effect far below δ** (`partition-pilot-apache-likelihood.json`). Over
+22 partitions, 3,556 examples and 1,710 changes, H1's contrast on s is +0.0039, 97.5% interval
+[+0.0021, +0.0057]. The lower end is above zero, which is the pass rule. The whole interval is below δ on
+s, 0.0161, and the estimate is about 24% of it: it does not reach the size the plan calls the smallest that
+matters. The cell cannot formally read "supported, below SESOI" yet, since any reading against δ needs its own
+simulation, which does not exist. All 22 runs are positive, +0.0013 to +0.0067. The change-averaged estimate is
++0.0039 [+0.0018, +0.0060]. The per-run spread is 0.0014, its 90% upper bound 0.0018, so the spread
+formula gives its floor, 10; the K Apache would use comes from the coverage rule, not run yet. Each
+adapter beats the base model on its own half (check 2, +0.4272, 95% interval [+0.4105, +0.4441]).
+
+This is a development pilot. It sizes the test read and is not evidence for H1. .NET's estimate is larger,
++0.0066, and inconclusive over 383 changes; the two intervals overlap, so no difference between the
+members is read from them.
+
+The registered sensitivities, beside it and binding no verdict
+(`partition-pilot-apache-likelihood-sensitivities.json`). "Listed" counts the whole development window,
+"removed" the examples a run scores:
+
+| without | listed | removed | estimate | 97.5% interval |
+|---|---|---|---|---|
+| AI-assisted examples | 76 | 73 | +0.0039 | [+0.0021, +0.0057] |
+| backports | 23 | 23 | +0.0040 | [+0.0022, +0.0057] |
+| layout-only revisions | 56 | 55 | +0.0038 | [+0.0020, +0.0057] |
+| examples found before the checkpoint | 216 | 212 | +0.0037 | [+0.0019, +0.0055] |
+
+All four stay above zero and below δ. The estimate falls most without the examples found before the
+checkpoint, from +0.0039 to +0.0037.
+
+**Left out for length: 1 example**, the one of 2026-12-25 (`apache/ignite-3#6538`, `flow.svg`), the same one in all 32
+runs, by each run's own record. .NET's runs leave out none. The rule that leaves it out is still a proposal
+until the third update of the registration is filed. If it is not taken, Apache's figures here and its K
+would have to be made again under the rule that replaces it.
+
+**Time.** Apache's scoring step took 15 to 17 minutes a run over these 3,556 examples. At about 28,700
+examples, the projected test size, that is about 2 GPU-hours a run, beside the 33 of a decoding pass
+(entry of 2026-12-25).
+
+**What follows.** The entry of 2026-12-25 held .NET's K back until its marker runs were read. They are, so
+the null can now be simulated at each K of the grid, for .NET at both planned sizes (registered decisions, ".NET's planned
+test size"). No test data has been requested or read.

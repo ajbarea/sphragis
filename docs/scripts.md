@@ -50,13 +50,15 @@ logprob_per_token:other`.
 
 Check 5's planted run is `partition_run.sbatch` with `PLANT` and `PLANT_CONVENTION` at the
 organization's registered plant (`cells.registered_plant`: `PLANT=1.0 PLANT_CONVENTION=code` on
-OpenStack and Wikimedia, `PLANT=0.5` with the end-of-line marker on Qt), chained to
+OpenStack, Wikimedia and Apache, `PLANT=0.5` with the end-of-line marker on Qt and .NET), chained to
 `likelihood_score.sbatch`; `partition_pilot.py --planted` reads it.
 `planted_check.py` reads an organization's ten such runs under the rule that registers a plant
 (research log, 2026-11-16, item 4) and writes `planted-check-<org>-<plant>.json`; `--convention`
 and `--fraction` read a candidate plant. When every plant of `cells.PLANT_ORDER` fails on an
 organization, `planted_withdrawal.py` turns those artifacts into the record that withdraws it,
-`planted-withdrawal-<org>.json`.
+`planted-withdrawal-<org>.json`. `planted_paired.py` sets each planted run beside the unplanted run
+of the same partition, and each adapter's change beside the base model's, a post hoc reading no
+rule uses (`planted-paired-<org>-<plant>.json`).
 
 A test-window run is the same chain with `EVAL_WINDOW=test` on each job, its results and corpus tagged
 `-test`; `rq1_pilot.py` refuses it until the organization's seal opens. A test-window read takes its K, bounds and planted run from these artifacts, as

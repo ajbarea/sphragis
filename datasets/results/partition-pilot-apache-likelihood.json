@@ -1,0 +1,293 @@
+{
+  "hypothesis": "H1",
+  "foreign_source": null,
+  "exploratory": false,
+  "run_files": [
+    "datasets/results/likelihood-partition-apache-p1-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p2-s2-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p3-s3-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p4-s4-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p5-s5-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p6-s6-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p7-s7-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p8-s8-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p9-s9-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p10-s10-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p11-s11-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p12-s12-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p13-s13-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p14-s14-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p15-s15-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p16-s16-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p18-s17-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p19-s18-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p20-s19-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p21-s20-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p22-s21-n1850-rp1.0.json",
+    "datasets/results/likelihood-partition-apache-p23-s22-n1850-rp1.0.json"
+  ],
+  "metric": "logprob_per_token",
+  "sesoi": 0.016142401360357633,
+  "decoder": {
+    "inference_dtype": [
+      "float32"
+    ],
+    "max_new_tokens": 256,
+    "repetition_penalty": [
+      1.0
+    ]
+  },
+  "lora_rank": 32,
+  "admissible": "datasets/results/admissible-partitions-apache.json",
+  "k_source": "all runs",
+  "k_from": null,
+  "levels": [
+    0.975
+  ],
+  "window": "development",
+  "sensitivity": null,
+  "planted_convention": null,
+  "outcome_neutral_runs": [
+    {
+      "file": "datasets/results/likelihood-partition-apache-p1-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p2-s2-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p3-s3-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p4-s4-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p5-s5-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p6-s6-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p7-s7-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p8-s8-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p9-s9-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p10-s10-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p11-s11-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p12-s12-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p13-s13-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p14-s14-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p15-s15-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p16-s16-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p18-s17-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p19-s18-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p20-s19-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p21-s20-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p22-s21-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    },
+    {
+      "file": "datasets/results/likelihood-partition-apache-p23-s22-n1850-rp1.0.json",
+      "recorded": true,
+      "holds": true
+    }
+  ],
+  "left_out_for_length": {
+    "max_tokens": 32768,
+    "count": 1,
+    "examples": [
+      {
+        "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+        "prompt_tokens": 17710,
+        "target_tokens": 17652
+      }
+    ],
+    "read_from": "the runs' own records"
+  },
+  "org": "apache",
+  "bootstrap_seed": 7,
+  "estimate": 0.0039355328423030375,
+  "per_run": [
+    0.004248107571220072,
+    0.006477865064779154,
+    0.004757316822112334,
+    0.003196696539686794,
+    0.004618999666420764,
+    0.003420000272549073,
+    0.002844756069096621,
+    0.00668479354300866,
+    0.0037777291716506456,
+    0.0016233417335768663,
+    0.003982462494268979,
+    0.004858094467141749,
+    0.004203380107757837,
+    0.005348631939239623,
+    0.0027410588230888377,
+    0.0013348613400033793,
+    0.0027071931007523475,
+    0.003479764022936427,
+    0.0028293040904798783,
+    0.003169100847847106,
+    0.003995136433278312,
+    0.006283128409771077
+  ],
+  "runs": 22,
+  "changes": 1710,
+  "reproducibility": {
+    "runs": 22,
+    "variance_of_mean": 9.261744206804555e-08,
+    "critical_value": 3.391642782621208e-05,
+    "holds": true
+  },
+  "runs_computed": 22,
+  "runs_left_out": [],
+  "intervals": {
+    "0.975": {
+      "low": 0.0021209185771092843,
+      "high": 0.0057312751809597915
+    }
+  },
+  "verdicts": {
+    "0.975": "supported"
+  },
+  "four_way": {
+    "0.975": "supported"
+  },
+  "below": {
+    "0.975": false
+  },
+  "calibrated": false,
+  "within_sesoi": {
+    "0.975": true
+  },
+  "meaningful": {
+    "0.975": false
+  },
+  "p_one_sided": 0.0,
+  "p_bounded": 0.0,
+  "bootstrap_se": 0.0007929000458310834,
+  "resamples": 10000,
+  "bounds": {
+    "0.975": null
+  },
+  "examples": 3556,
+  "dropped": 0,
+  "cell_examples": 3556,
+  "change_averaged": {
+    "estimate": 0.003881313508574286,
+    "intervals": {
+      "0.975": {
+        "low": 0.0017887705977579133,
+        "high": 0.00603891546445775
+      }
+    },
+    "p_one_sided": 0.0
+  },
+  "sizing": {
+    "pilot_runs": 22,
+    "sd": 0.001427439569823186,
+    "sd_upper": 0.0017977528257306996,
+    "confidence": 0.9,
+    "formula": 0.09529055474188095,
+    "runs": 10,
+    "clamped": "min"
+  },
+  "without": {},
+  "lexer_sure": null,
+  "cluster_unit": {
+    "unit": "change"
+  },
+  "positive_control": {
+    "name": "positive_control_crossed:apache",
+    "passed": true,
+    "evidence": {
+      "estimate": 0.4271756287324568,
+      "low": 0.41053689735214666,
+      "high": 0.4440751301042305,
+      "confidence": 0.95,
+      "runs": 22,
+      "metric": "logprob_per_token",
+      "examples": 3556
+    }
+  },
+  "joint": null,
+  "provenance": {
+    "generated_at": "2026-12-26T16:33:59.650135+00:00",
+    "git": {
+      "commit": "ac6d1e24cee34138f62a25f501aefc55dd7b2b98",
+      "branch": "feat/member-readings-1226"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

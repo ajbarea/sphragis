@@ -270,16 +270,18 @@ def test_an_organization_whose_ten_runs_were_never_read_has_no_check_5() -> None
     one never read is refused, not read on another's plant; a named candidate is still read."""
     from sphragis.experiment.cells import PLANT_BY_ORG, PLANT_ORDER, registered_plant
 
-    with pytest.raises(ValueError, match="apache: no plant is registered as its check 5"):
-        registered_plant("apache")
-    # The order fixed before any member's runs: δ's plant, then the marker; Qt's is that order.
+    with pytest.raises(ValueError, match="llvm: no plant is registered as its check 5"):
+        registered_plant("llvm")
+    # The order fixed before any member's runs: δ's plant, then the marker. Qt's and .NET's are the
+    # second, Apache's the first.
     assert PLANT_ORDER == (("code", 1.0), ("marker", 0.5))
     assert PLANT_BY_ORG["qt"] == PLANT_ORDER[1] and PLANT_BY_ORG["openstack"] == PLANT_ORDER[0]
+    assert PLANT_BY_ORG["dotnet"] == PLANT_ORDER[1] and PLANT_BY_ORG["apache"] == PLANT_ORDER[0]
     with pytest.raises(ValueError, match="no plant is registered"):
-        _check(_planted_run("pass", org="apache"), org="apache")
+        _check(_planted_run("pass", org="llvm"), org="llvm")
     candidate = planted_convention(
-        _planted_run("pass", org="apache"),
-        org="apache",
+        _planted_run("pass", org="llvm"),
+        org="llvm",
         train_size=1850,
         convention="code",
         fraction=1.0,

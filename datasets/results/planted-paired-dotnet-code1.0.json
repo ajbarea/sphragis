@@ -1,0 +1,1030 @@
+{
+  "kind": "planted_paired",
+  "status": "post hoc, exploratory: read by no rule",
+  "org": "dotnet",
+  "convention": "code",
+  "fraction": 1.0,
+  "metric": "logprob_per_token",
+  "bootstrap_seed": 7,
+  "runs": 10,
+  "difference_above_zero": 20,
+  "by_half": {
+    "dotnet-a": {
+      "planted_above_zero": 6,
+      "planted_below_zero": 0,
+      "unplanted_above_zero": 3,
+      "unplanted_below_zero": 0,
+      "difference_above_zero": 10,
+      "difference_below_zero": 0,
+      "own_change_above_zero": 0,
+      "own_change_below_zero": 1,
+      "sibling_change_above_zero": 0,
+      "sibling_change_below_zero": 10,
+      "own_over_base_change_above_zero": 0,
+      "own_over_base_change_below_zero": 1,
+      "sibling_over_base_change_above_zero": 0,
+      "sibling_over_base_change_below_zero": 10,
+      "difference_mean": 0.02074047760180412,
+      "own_change_mean": -8.327661281911646e-05,
+      "sibling_change_mean": -0.0208237542146232,
+      "own_over_base_change_mean": -0.00021127367208976234,
+      "sibling_over_base_change_mean": -0.02095175127389389,
+      "planted_not_above_zero_partitions": [
+        2,
+        3,
+        8,
+        11
+      ],
+      "unplanted_estimate_negative_partitions": [
+        2,
+        3,
+        8,
+        11
+      ],
+      "on_rescored_read": 0,
+      "own_over_base_change_on_rescored_above_zero": 0,
+      "rescored_min": 0,
+      "rescored_max": 3,
+      "rewritten_min": 0,
+      "rewritten_max": 11,
+      "unplanted_max": 0.024538801561552748
+    },
+    "dotnet-b": {
+      "planted_above_zero": 10,
+      "planted_below_zero": 0,
+      "unplanted_above_zero": 2,
+      "unplanted_below_zero": 0,
+      "difference_above_zero": 10,
+      "difference_below_zero": 0,
+      "own_change_above_zero": 0,
+      "own_change_below_zero": 3,
+      "sibling_change_above_zero": 0,
+      "sibling_change_below_zero": 10,
+      "own_over_base_change_above_zero": 10,
+      "own_over_base_change_below_zero": 0,
+      "sibling_over_base_change_above_zero": 2,
+      "sibling_over_base_change_below_zero": 0,
+      "difference_mean": 0.0335122200758162,
+      "own_change_mean": -0.0037101973550736854,
+      "sibling_change_mean": -0.037222417430889866,
+      "own_over_base_change_mean": 0.03582752648042406,
+      "sibling_over_base_change_mean": 0.0023153064046078755,
+      "planted_not_above_zero_partitions": [],
+      "unplanted_estimate_negative_partitions": [
+        6,
+        9
+      ],
+      "on_rescored_read": 10,
+      "own_over_base_change_on_rescored_above_zero": 10,
+      "rescored_min": 30,
+      "rescored_max": 68,
+      "rewritten_min": 339,
+      "rewritten_max": 558,
+      "unplanted_max": 0.0202337229881967
+    }
+  },
+  "by_run": [
+    {
+      "partition": 1,
+      "planted_file": "likelihood-partition-dotnet-p1-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p1-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.0322687895587731,
+            "low": 0.016243472189564345,
+            "high": 0.04949994997657903
+          },
+          "unplanted": {
+            "estimate": 0.003917169976653256,
+            "low": -0.008929697714736617,
+            "high": 0.01750796325537074
+          },
+          "difference": {
+            "estimate": 0.028351619582119986,
+            "low": 0.018677154464624535,
+            "high": 0.03879453622807837
+          },
+          "own_change": {
+            "estimate": -0.0006601772501735326,
+            "low": -0.003975098766649587,
+            "high": 0.0025401590354513504
+          },
+          "sibling_change": {
+            "estimate": -0.02901179683229338,
+            "low": -0.0400228331285889,
+            "high": -0.018989918691098118
+          },
+          "own_over_base_change": {
+            "estimate": -0.0005045439682158648,
+            "low": -0.0037560071798878325,
+            "high": 0.002677894098963629
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.028856163550335767,
+            "low": -0.03985172854518848,
+            "high": -0.018887887791011748
+          },
+          "held_out": 399,
+          "rescored": 2,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 9
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.04887206939530986,
+            "low": 0.027141265129661196,
+            "high": 0.07211799804480057
+          },
+          "unplanted": {
+            "estimate": 0.0202337229881967,
+            "low": 0.005403990329203134,
+            "high": 0.0362260924796447
+          },
+          "difference": {
+            "estimate": 0.02863834640711309,
+            "low": 0.015675058037657612,
+            "high": 0.04415716963755839
+          },
+          "own_change": {
+            "estimate": -0.002055051196802049,
+            "low": -0.006484837860856296,
+            "high": 0.00231527383428487
+          },
+          "sibling_change": {
+            "estimate": -0.030693397603915207,
+            "low": -0.046607677409474135,
+            "high": -0.01756319809715179
+          },
+          "own_over_base_change": {
+            "estimate": 0.03262543323310546,
+            "low": 0.018417688164305668,
+            "high": 0.049435692995125236
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.003987086825992359,
+            "low": 0.00019691964141832496,
+            "high": 0.008141958306699615
+          },
+          "held_out": 351,
+          "rescored": 36,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.32507613714876443,
+            "low": 0.23820681999103388,
+            "high": 0.419921538681433
+          },
+          "rewritten": 406
+        }
+      }
+    },
+    {
+      "partition": 2,
+      "planted_file": "likelihood-partition-dotnet-p2-s2-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p2-s2-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.014712565618812623,
+            "low": -0.0010670988627597966,
+            "high": 0.031202584275387912
+          },
+          "unplanted": {
+            "estimate": -0.0039213232421433375,
+            "low": -0.01734951787746497,
+            "high": 0.009553670894496546
+          },
+          "difference": {
+            "estimate": 0.01863388886095609,
+            "low": 0.009609585885792709,
+            "high": 0.02858742213172484
+          },
+          "own_change": {
+            "estimate": 0.0014387677657093922,
+            "low": -0.002642963353508554,
+            "high": 0.005688059469842188
+          },
+          "sibling_change": {
+            "estimate": -0.01719512109524657,
+            "low": -0.026520139942795562,
+            "high": -0.009347105161281566
+          },
+          "own_over_base_change": {
+            "estimate": 0.0009209654163802594,
+            "low": -0.0029825792458750833,
+            "high": 0.005044364699570869
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.017712923444575812,
+            "low": -0.027154294118826916,
+            "high": -0.009720166034304756
+          },
+          "held_out": 383,
+          "rescored": 1,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 2
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.05839843093976205,
+            "low": 0.039755476273170554,
+            "high": 0.07879071425336659
+          },
+          "unplanted": {
+            "estimate": 0.018828783809738514,
+            "low": 0.006246754505512708,
+            "high": 0.03208223385059472
+          },
+          "difference": {
+            "estimate": 0.039569647130023644,
+            "low": 0.02435003066593719,
+            "high": 0.05596462161157898
+          },
+          "own_change": {
+            "estimate": -0.0037387906845730567,
+            "low": -0.00904262769915265,
+            "high": 0.0011889432297981228
+          },
+          "sibling_change": {
+            "estimate": -0.04330843781459659,
+            "low": -0.06096232684568914,
+            "high": -0.027547650876280638
+          },
+          "own_over_base_change": {
+            "estimate": 0.04269120633808593,
+            "low": 0.026907233536405895,
+            "high": 0.05988028618799396
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.0031215592080623966,
+            "low": -0.0029906452603062905,
+            "high": 0.00922778002461172
+          },
+          "held_out": 367,
+          "rescored": 50,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3068405468080157,
+            "low": 0.2328457244564467,
+            "high": 0.38966357483746034
+          },
+          "rewritten": 468
+        }
+      }
+    },
+    {
+      "partition": 3,
+      "planted_file": "likelihood-partition-dotnet-p3-s3-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p3-s3-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.010432549387188184,
+            "low": -0.006587232890730821,
+            "high": 0.029177607326261068
+          },
+          "unplanted": {
+            "estimate": -0.009859340959197382,
+            "low": -0.025403730116405954,
+            "high": 0.004697702231623357
+          },
+          "difference": {
+            "estimate": 0.020291890346385653,
+            "low": 0.009294787175807577,
+            "high": 0.03284864696982674
+          },
+          "own_change": {
+            "estimate": 0.0002505476513668947,
+            "low": -0.0040053913463047874,
+            "high": 0.004701574814795495
+          },
+          "sibling_change": {
+            "estimate": -0.02004134269501867,
+            "low": -0.03216259117617015,
+            "high": -0.010014715178357503
+          },
+          "own_over_base_change": {
+            "estimate": 0.00025054765136711676,
+            "low": -0.0040053913463047874,
+            "high": 0.004701574814795606
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.020041342695018616,
+            "low": -0.03216259117617026,
+            "high": -0.010014715178357447
+          },
+          "held_out": 224,
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 8
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.05264147580141931,
+            "low": 0.033884639751531775,
+            "high": 0.07316207854603418
+          },
+          "unplanted": {
+            "estimate": 0.00953960466021131,
+            "low": -0.002190273789122066,
+            "high": 0.021793982586456262
+          },
+          "difference": {
+            "estimate": 0.04310187114120806,
+            "low": 0.028328800677754406,
+            "high": 0.059951668637959955
+          },
+          "own_change": {
+            "estimate": -0.006174663039213102,
+            "low": -0.010364482945873554,
+            "high": -0.0020793632812811103
+          },
+          "sibling_change": {
+            "estimate": -0.049276534180421105,
+            "low": -0.06637112279659674,
+            "high": -0.034365284016096065
+          },
+          "own_over_base_change": {
+            "estimate": 0.04225751946592554,
+            "low": 0.02669608186089234,
+            "high": 0.06024764182022618
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.0008443516752825175,
+            "low": -0.005230203287211355,
+            "high": 0.003583682877985883
+          },
+          "held_out": 526,
+          "rescored": 68,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.35604022855238965,
+            "low": 0.2749618951930619,
+            "high": 0.44880845329778685
+          },
+          "rewritten": 530
+        }
+      }
+    },
+    {
+      "partition": 4,
+      "planted_file": "likelihood-partition-dotnet-p4-s4-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p4-s4-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.043916463036885345,
+            "low": 0.02450554442945696,
+            "high": 0.06533871819713866
+          },
+          "unplanted": {
+            "estimate": 0.011368612156901547,
+            "low": -0.0033154894219823428,
+            "high": 0.025652015400712602
+          },
+          "difference": {
+            "estimate": 0.03254785087998378,
+            "low": 0.018915430173178045,
+            "high": 0.04812778187418844
+          },
+          "own_change": {
+            "estimate": -0.0015077339086188024,
+            "low": -0.005153083654888757,
+            "high": 0.002116920255000654
+          },
+          "sibling_change": {
+            "estimate": -0.0340555847886026,
+            "low": -0.04900043415239974,
+            "high": -0.02123256982202104
+          },
+          "own_over_base_change": {
+            "estimate": -0.0013287780599126053,
+            "low": -0.00500359546136242,
+            "high": 0.00227965562748228
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.0338766289398964,
+            "low": -0.048847019675137104,
+            "high": -0.021059276662289517
+          },
+          "held_out": 347,
+          "rescored": 2,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 2
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.019847313953790247,
+            "low": 0.0037519442944081716,
+            "high": 0.03702656517352798
+          },
+          "unplanted": {
+            "estimate": 0.002982199897607063,
+            "low": -0.01041666394428531,
+            "high": 0.017044530434662364
+          },
+          "difference": {
+            "estimate": 0.016865114056183315,
+            "low": 0.007046759740995914,
+            "high": 0.0275544058241926
+          },
+          "own_change": {
+            "estimate": -0.002214480928174445,
+            "low": -0.005939023545167288,
+            "high": 0.0014020913263099732
+          },
+          "sibling_change": {
+            "estimate": -0.01907959498435763,
+            "low": -0.030113669992253844,
+            "high": -0.00940214036595155
+          },
+          "own_over_base_change": {
+            "estimate": 0.025669175155256463,
+            "low": 0.014998717059361677,
+            "high": 0.03804355629394751
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.008804061099073113,
+            "low": 0.004131989396223723,
+            "high": 0.01403839915831434
+          },
+          "held_out": 403,
+          "rescored": 38,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.28748613220714186,
+            "low": 0.2171817773181925,
+            "high": 0.3643512431303927
+          },
+          "rewritten": 411
+        }
+      }
+    },
+    {
+      "partition": 6,
+      "planted_file": "likelihood-partition-dotnet-p6-s5-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p6-s5-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.04377701890746344,
+            "low": 0.025986952402449637,
+            "high": 0.06263326946444747
+          },
+          "unplanted": {
+            "estimate": 0.01924610123540149,
+            "low": 0.004553405504231778,
+            "high": 0.03469553767518718
+          },
+          "difference": {
+            "estimate": 0.024530917672061933,
+            "low": 0.01488142933050731,
+            "high": 0.03507922028658567
+          },
+          "own_change": {
+            "estimate": 0.0013999005198164216,
+            "low": -0.0019235425346401103,
+            "high": 0.004836269737410692
+          },
+          "sibling_change": {
+            "estimate": -0.023131017152245525,
+            "low": -0.03275369929261496,
+            "high": -0.014484158127785363
+          },
+          "own_over_base_change": {
+            "estimate": 0.0010327290365496067,
+            "low": -0.002223434880514741,
+            "high": 0.0042577814747421505
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.023498188635512285,
+            "low": -0.03321198293740768,
+            "high": -0.014795910225439246
+          },
+          "held_out": 371,
+          "rescored": 3,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 11
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.03625483070688096,
+            "low": 0.013870998476243401,
+            "high": 0.05984685814343893
+          },
+          "unplanted": {
+            "estimate": -0.001643664538839018,
+            "low": -0.017583373289105753,
+            "high": 0.013714844605035026
+          },
+          "difference": {
+            "estimate": 0.03789849524571991,
+            "low": 0.022166436101319343,
+            "high": 0.05729249592939173
+          },
+          "own_change": {
+            "estimate": -0.0013485821038193846,
+            "low": -0.005148411576236578,
+            "high": 0.0025856882353763044
+          },
+          "sibling_change": {
+            "estimate": -0.03924707734953936,
+            "low": -0.05818731675489619,
+            "high": -0.023756172668206066
+          },
+          "own_over_base_change": {
+            "estimate": 0.037979362260690985,
+            "low": 0.020913696217628397,
+            "high": 0.05937193626148701
+          },
+          "sibling_over_base_change": {
+            "estimate": 8.086701497106441e-05,
+            "low": -0.0035635502586675027,
+            "high": 0.004169940487663504
+          },
+          "held_out": 379,
+          "rescored": 36,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3971266942843311,
+            "low": 0.27705520767516717,
+            "high": 0.5282153463912223
+          },
+          "rewritten": 339
+        }
+      }
+    },
+    {
+      "partition": 7,
+      "planted_file": "likelihood-partition-dotnet-p7-s6-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p7-s6-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.032210129806208965,
+            "low": 0.015496211761739986,
+            "high": 0.048980944840727236
+          },
+          "unplanted": {
+            "estimate": 0.024538801561552748,
+            "low": 0.008490322852774623,
+            "high": 0.040788048582952485
+          },
+          "difference": {
+            "estimate": 0.007671328244656259,
+            "low": 0.0004342246043330545,
+            "high": 0.015062178327383467
+          },
+          "own_change": {
+            "estimate": -0.004636450145802162,
+            "low": -0.009352898066704474,
+            "high": -0.00023490365912393063
+          },
+          "sibling_change": {
+            "estimate": -0.01230777839045838,
+            "low": -0.018564487342866087,
+            "high": -0.006491649692842438
+          },
+          "own_over_base_change": {
+            "estimate": -0.0049958713075224925,
+            "low": -0.009666664903079047,
+            "high": -0.0006208057617149154
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.012667199552178765,
+            "low": -0.018898606582366362,
+            "high": -0.00683859903152495
+          },
+          "held_out": 379,
+          "rescored": 3,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 4
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.03244052099453021,
+            "low": 0.012040799463633123,
+            "high": 0.053524140523565356
+          },
+          "unplanted": {
+            "estimate": 0.0072411855148062365,
+            "low": -0.007869463939972454,
+            "high": 0.0228855873109457
+          },
+          "difference": {
+            "estimate": 0.025199335479723924,
+            "low": 0.010601617755677924,
+            "high": 0.041162860467352624
+          },
+          "own_change": {
+            "estimate": -0.000514890245533639,
+            "low": -0.00418719245845578,
+            "high": 0.0030609748770557
+          },
+          "sibling_change": {
+            "estimate": -0.02571422572525761,
+            "low": -0.04173365760518111,
+            "high": -0.011465490975894777
+          },
+          "own_over_base_change": {
+            "estimate": 0.02799861578119467,
+            "low": 0.015213445786836921,
+            "high": 0.042946122352274074
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.002799280301470808,
+            "low": -0.003057307475745119,
+            "high": 0.009038506629281406
+          },
+          "held_out": 371,
+          "rescored": 30,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3343108042188244,
+            "low": 0.23507510457588532,
+            "high": 0.44046469818311546
+          },
+          "rewritten": 361
+        }
+      }
+    },
+    {
+      "partition": 8,
+      "planted_file": "likelihood-partition-dotnet-p8-s7-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p8-s7-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.007965369527998423,
+            "low": -0.008145265676177349,
+            "high": 0.023439038041079385
+          },
+          "unplanted": {
+            "estimate": -0.00535263321817625,
+            "low": -0.020479058587277943,
+            "high": 0.009412759847649665
+          },
+          "difference": {
+            "estimate": 0.013318002746174677,
+            "low": 0.007041743042996594,
+            "high": 0.019821088277277906
+          },
+          "own_change": {
+            "estimate": -0.0007180680505002313,
+            "low": -0.0037850337137068646,
+            "high": 0.002119012883810334
+          },
+          "sibling_change": {
+            "estimate": -0.014036070796674904,
+            "low": -0.019931414414906312,
+            "high": -0.008525324449878746
+          },
+          "own_over_base_change": {
+            "estimate": -0.0007180680505002868,
+            "low": -0.0037850337137068646,
+            "high": 0.0021190128838102784
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.014036070796675015,
+            "low": -0.019931414414906312,
+            "high": -0.008525324449878746
+          },
+          "held_out": 456,
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 8
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.05031011067198876,
+            "low": 0.0252927179628073,
+            "high": 0.07824531501662446
+          },
+          "unplanted": {
+            "estimate": 0.0060729059823055875,
+            "low": -0.008526249540218855,
+            "high": 0.021206243568914873
+          },
+          "difference": {
+            "estimate": 0.04423720468968331,
+            "low": 0.025149193167720588,
+            "high": 0.0660633147012135
+          },
+          "own_change": {
+            "estimate": -0.004070783842210601,
+            "low": -0.009594921492182107,
+            "high": 0.0017024722300322814
+          },
+          "sibling_change": {
+            "estimate": -0.048307988531893775,
+            "low": -0.07077699998870735,
+            "high": -0.02868075972073747
+          },
+          "own_over_base_change": {
+            "estimate": 0.04224728001056888,
+            "low": 0.024307426001686505,
+            "high": 0.0627982862952926
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.001989924679114463,
+            "low": -0.006801317126647111,
+            "high": 0.0026979948476321125
+          },
+          "held_out": 294,
+          "rescored": 35,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.35524198609450564,
+            "low": 0.26418170746799674,
+            "high": 0.4666261196785484
+          },
+          "rewritten": 367
+        }
+      }
+    },
+    {
+      "partition": 9,
+      "planted_file": "likelihood-partition-dotnet-p9-s8-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p9-s8-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.021186438330647483,
+            "low": 0.00611367876234592,
+            "high": 0.03605485496164995
+          },
+          "unplanted": {
+            "estimate": 0.006998723492886327,
+            "low": -0.008476041357901809,
+            "high": 0.02215434348269074
+          },
+          "difference": {
+            "estimate": 0.014187714837761226,
+            "low": 0.006051904869352417,
+            "high": 0.023402715621449827
+          },
+          "own_change": {
+            "estimate": 0.0004454388014099031,
+            "low": -0.002844201346221653,
+            "high": 0.0037472094254801247
+          },
+          "sibling_change": {
+            "estimate": -0.013742276036351253,
+            "low": -0.023018876194775606,
+            "high": -0.0055017659782260475
+          },
+          "own_over_base_change": {
+            "estimate": 0.00044543880141001413,
+            "low": -0.002844201346221653,
+            "high": 0.00374720942548018
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.013742276036351253,
+            "low": -0.02301887619477566,
+            "high": -0.0055017659782260475
+          },
+          "held_out": 367,
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 7
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.025040032678522506,
+            "low": 0.0005249215595166667,
+            "high": 0.05123858893010447
+          },
+          "unplanted": {
+            "estimate": -0.0112459279340692,
+            "low": -0.027132242851649946,
+            "high": 0.004628278114420903
+          },
+          "difference": {
+            "estimate": 0.03628596061259168,
+            "low": 0.01942207970525619,
+            "high": 0.055733598024584385
+          },
+          "own_change": {
+            "estimate": -0.007378570168982357,
+            "low": -0.01234799669715747,
+            "high": -0.002625641631302411
+          },
+          "sibling_change": {
+            "estimate": -0.04366453078157406,
+            "low": -0.06314168023985234,
+            "high": -0.02680554751190478
+          },
+          "own_over_base_change": {
+            "estimate": 0.03980518310989506,
+            "low": 0.022636213328715626,
+            "high": 0.05988646670379649
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.003519222497303409,
+            "low": -0.000286960944724135,
+            "high": 0.007616242319125555
+          },
+          "held_out": 383,
+          "rescored": 47,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.361929135738694,
+            "low": 0.2774859444313769,
+            "high": 0.4625891089879261
+          },
+          "rewritten": 413
+        }
+      }
+    },
+    {
+      "partition": 10,
+      "planted_file": "likelihood-partition-dotnet-p10-s9-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p10-s9-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.05469622016151565,
+            "low": 0.03688770157963417,
+            "high": 0.07358671750429557
+          },
+          "unplanted": {
+            "estimate": 0.021263617779518462,
+            "low": 0.007417283565513966,
+            "high": 0.035735188208721125
+          },
+          "difference": {
+            "estimate": 0.03343260238199718,
+            "low": 0.022601826319317432,
+            "high": 0.045429200443834514
+          },
+          "own_change": {
+            "estimate": 0.001010828456970092,
+            "low": -0.004019359386195687,
+            "high": 0.006030222316104061
+          },
+          "sibling_change": {
+            "estimate": -0.0324217739250271,
+            "low": -0.04422763567446275,
+            "high": -0.02187995802683229
+          },
+          "own_over_base_change": {
+            "estimate": 0.000640663727915769,
+            "low": -0.004415581177035999,
+            "high": 0.0056647246049081335
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.03279193865408142,
+            "low": -0.0448514369734217,
+            "high": -0.022123097478680354
+          },
+          "held_out": 368,
+          "rescored": 3,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 10
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.02730610041544801,
+            "low": 0.009449721706520586,
+            "high": 0.04716752746800057
+          },
+          "unplanted": {
+            "estimate": 0.0013315577330308415,
+            "low": -0.012032562117678336,
+            "high": 0.014603743538196046
+          },
+          "difference": {
+            "estimate": 0.02597454268241711,
+            "low": 0.012655759190867102,
+            "high": 0.042108673117019886
+          },
+          "own_change": {
+            "estimate": -0.0015266240580582568,
+            "low": -0.005058060862768943,
+            "high": 0.002080246557515597
+          },
+          "sibling_change": {
+            "estimate": -0.027501166740475425,
+            "low": -0.04426800675943343,
+            "high": -0.013627846765768448
+          },
+          "own_over_base_change": {
+            "estimate": 0.028379418098053832,
+            "low": 0.015421080130153697,
+            "high": 0.04415010469118996
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.0024048754156367758,
+            "low": -0.002348827337096182,
+            "high": 0.007294601484907126
+          },
+          "held_out": 382,
+          "rescored": 33,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.33045776386014575,
+            "low": 0.22643439200875137,
+            "high": 0.4485613677369548
+          },
+          "rewritten": 372
+        }
+      }
+    },
+    {
+      "partition": 11,
+      "planted_file": "likelihood-partition-dotnet-p11-s10-n1850-plantcode1.0-rp1.0.json",
+      "unplanted_file": "likelihood-partition-dotnet-p11-s10-n1850-rp1.0.json",
+      "halves": {
+        "dotnet-a": {
+          "planted": {
+            "estimate": 0.007254349069591104,
+            "low": -0.011861877295485601,
+            "high": 0.026866804197308913
+          },
+          "unplanted": {
+            "estimate": -0.007184611396353402,
+            "low": -0.025313063267377478,
+            "high": 0.0100122041035281
+          },
+          "difference": {
+            "estimate": 0.014438960465944443,
+            "low": 0.006470769119443616,
+            "high": 0.02327172084632559
+          },
+          "own_change": {
+            "estimate": 0.00214418003163086,
+            "low": -0.0008632547857558848,
+            "high": 0.005137670198350763
+          },
+          "sibling_change": {
+            "estimate": -0.012294780434313646,
+            "low": -0.020412960392813595,
+            "high": -0.004973816515322915
+          },
+          "own_over_base_change": {
+            "estimate": 0.00214418003163086,
+            "low": -0.0008632547857559958,
+            "high": 0.005137670198350819
+          },
+          "sibling_over_base_change": {
+            "estimate": -0.01229478043431359,
+            "low": -0.02041296039281354,
+            "high": -0.004973816515322804
+          },
+          "held_out": 316,
+          "rescored": 0,
+          "own_over_base_change_on_rescored": null,
+          "rewritten": 0
+        },
+        "dotnet-b": {
+          "planted": {
+            "estimate": 0.04078254085845878,
+            "low": 0.021785360974711843,
+            "high": 0.06076117374054124
+          },
+          "unplanted": {
+            "estimate": 0.0034308575449608636,
+            "low": -0.009325315698623715,
+            "high": 0.016352953861026753
+          },
+          "difference": {
+            "estimate": 0.03735168331349797,
+            "low": 0.02299159689209629,
+            "high": 0.053087790246093176
+          },
+          "own_change": {
+            "estimate": -0.008079537283369964,
+            "low": -0.014124202009513809,
+            "high": -0.002452997234980492
+          },
+          "sibling_change": {
+            "estimate": -0.04543122059686788,
+            "low": -0.06166133770467219,
+            "high": -0.031035300765907214
+          },
+          "own_over_base_change": {
+            "estimate": 0.03862207135146378,
+            "low": 0.023672351263302582,
+            "high": 0.055048361428828074
+          },
+          "sibling_over_base_change": {
+            "estimate": 0.0012703880379658083,
+            "low": -0.0025527032771485714,
+            "high": 0.005169114459932678
+          },
+          "held_out": 434,
+          "rescored": 60,
+          "own_over_base_change_on_rescored": {
+            "estimate": 0.3099511384726205,
+            "low": 0.24130144470655324,
+            "high": 0.38679189887789245
+          },
+          "rewritten": 558
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "generated_at": "2026-12-27T04:02:18.217904+00:00",
+    "git": {
+      "commit": "b88656878e5879f6ac888a9ac16a7c62a98b13cb",
+      "branch": "feat/member-readings-1226"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

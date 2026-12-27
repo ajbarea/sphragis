@@ -30,7 +30,7 @@ SEEDS="${SEEDS:?set SEEDS to the run's position in the admissible list}"
 # each half's own code-level convention in this fraction of the refinements it can change
 # (placebo_corpus.py --plant), tagged -plantcode<fraction>. PLANT_CONVENTION=quotes is the
 # exchange rate's Python-only plant (-plantquotes<fraction>); unset, the end-of-line marker
-# (-plant<fraction>), Qt's check 5 at PLANT=0.5 (cells.registered_plant, 2026-11-17).
+# (-plant<fraction>), check 5 on Qt and .NET at PLANT=0.5 (cells.registered_plant).
 PLANT="${PLANT:-}"
 # EVAL_WINDOW=test, once the seal opens, evaluates on the test window: tagged -test, from a corpus
 # root of its own.

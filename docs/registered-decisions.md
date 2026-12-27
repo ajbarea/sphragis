@@ -408,7 +408,7 @@ reading against a SESOI uses the metric's own (`decomposition.metric_sesoi`). Th
 K and power figures in the sections below are measured on the registered metric; the exact-match
 figures they replace are in the research log.
 
-### Outcome-neutral check 5: δ's plant on OpenStack and Wikimedia, Qt's end-of-line marker (registered 2026-11-16 and 2026-11-17)
+### Outcome-neutral check 5: δ's plant on OpenStack, Wikimedia and Apache, the end-of-line marker on Qt and .NET (registered 2026-11-16 and 2026-11-17, the GitHub members read 2026-12-25 and 2026-12-26)
 
 Decided by each plant's own runs, under a rule fixed before any was read: item 4 of the
 2026-11-16 plan for δ's plant, the same rule fixed on 2026-09-30 (registered 2026-10-01) for the marker. An organization's runs on its first ten admissible partitions must all pass on
@@ -416,23 +416,49 @@ s on both halves, each projected to pass with probability at least 0.95. The pla
 half's own quote style on Python, PHP and JavaScript literals, with a space or none between a
 control keyword and its parenthesis standing in on C++, Java and C#, in every refinement it can
 change (f = 1.0, the dose δ's rate was read at). On Python rows it is the plant δ's exchange rate
-was read on, so on OpenStack's Python one instrument both shows that s detects a convention and
-sets δ. It passed 10 of 10 on OpenStack and on Wikimedia, and is their check 5. On Qt it passed 9 of
+was read on, so on OpenStack's Python check 5 and δ use one plant. It passed 10 of 10 on OpenStack and on Wikimedia, and is their check 5. On Qt it passed 9 of
 10. Qt's coding style already requires half a's spacing, so the plant rewrote almost none of half
 a's rows; Wikimedia's half a was lightly rewritten too and passed, so the share is a difference of
 degree, and the reason no second code plant was tried on Qt rather than the cause of the failed
 run. Qt's check 5 is each half's own end-of-line marker in half its refinements, whose runs passed
-the same rule, 10 of 10: the easy, deliberately artificial ceiling case, so on Qt detection is
-shown for a convention that strong, not δ's. Qt's plant was chosen after δ's plant was read there.
+the same rule, 10 of 10: the easy, deliberately artificial ceiling case, so a pass
+with it says nothing about a convention like δ's, and no result file sets those runs beside unplanted
+ones. Qt's plant was chosen after δ's plant was read there.
 This is a disclosed deviation from the plan and changes no pass rule (AJ's decision; research log,
 2026-11-17). The code reads each organization's own (`cells.registered_plant`), and
 `planted_check.py` writes `planted-check-<org>-<plant>.json`. An organization whose ten runs were
-never read under the rule, such as a GitHub member, has no registered plant: its check 5, and
+never read under the rule has no registered plant: its check 5, and
 so its test read, is refused until its runs are read and the decision recorded. That decision is
-fixed in advance: an organization not yet read, such as a GitHub member (mostly Java or C#, where
-keyword spacing stands in), takes δ's
+fixed in advance: an organization not yet read, as the GitHub members then were (mostly Java or C#,
+where keyword spacing stands in), takes δ's
 plant if its ten runs meet the rule, otherwise the end-of-line marker at 0.5 if its ten runs meet
 it, otherwise it is withdrawn as an apparatus failure.
+
+The GitHub members were read in that order (research log, 2026-12-25 and 2026-12-26).
+
+Check 5, as registered, asks that a run with a habit planted in both halves pass on s on each half, in
+each of an organization's first ten admissible partitions. Apache passed on δ's plant, 10 of 10
+(`planted-check-apache-code1.0.json`). .NET passed 6 of 10 on it (`planted-check-dotnet-code1.0.json`), so
+it took the end-of-line marker and passed 10 of 10 (`planted-check-dotnet-marker0.5.json`).
+Set beside the unplanted runs of the same partitions, δ's plant raised the contrast in 36 of 40 half-runs
+(one half of one run), so s responds to a planted habit. This and every number below is in
+`planted-paired-apache-code1.0.json` and `planted-paired-dotnet-code1.0.json`, where raised, gained and lost
+mean a 95% interval clear of zero.
+On half b, where the plant rewrote many examples (1,382 to 1,867 on Apache, 339 to 558 on .NET), the half's own
+adapter gained against the base model in 10 of 10 runs on Apache and 10 of 10 on .NET: it learned the habit.
+On half a, where the plant rewrote few or none (90 to 491 on Apache, 0 to 11 on .NET), the rise comes from
+half b's adapter, which lost against the base model on half a in 8 of 10 runs on Apache and 10 of 10 on .NET.
+Half a's own adapter gained there in 2 of 10 runs and lost in 3 on Apache, and gained in 0 of 10 on .NET.
+That count of 2 is close: on partition 5 the lower end is -0.00002, and its sign changes with the bootstrap draw.
+On the few held-out examples rewritten in Apache's half a, it gained in 8 of the 8 runs with enough to read.
+A pass alone does not show that the plant caused it, because some halves read above zero without it, 8 of 20
+half-runs on Apache and 5 of 20 on .NET. The comparison with the unplanted runs is post hoc and exploratory,
+for one trained pair of adapters per partition, and no unplanted adapter scored planted text.
+
+The marker is a large, easy, artificial habit. On .NET its smallest estimate is +0.3110
+(`planted-check-dotnet-marker0.5.json`), against at most +0.0245 on the same ten partitions without a plant
+(`planted-paired-dotnet-code1.0.json`), so s detects it there. That does not show that s would detect a
+subtle, real habit.
 
 ### Interval the gate reads: the crossed run-by-cluster bootstrap
 

@@ -156,7 +156,16 @@ def test_check_5_and_seed_artifacts_are_not_read_together(
 
 
 @pytest.mark.parametrize(
-    "name", ["openstack-code1.0", "wikimedia-code1.0", "qt-code1.0", "qt-marker0.5"]
+    "name",
+    [
+        "openstack-code1.0",
+        "wikimedia-code1.0",
+        "qt-code1.0",
+        "qt-marker0.5",
+        "dotnet-code1.0",
+        "dotnet-marker0.5",
+        "apache-code1.0",
+    ],
 )
 def test_the_committed_check_5_reads_the_way_its_rule_does(name: str) -> None:
     path = _SCRIPT.parents[1] / "datasets" / "results" / f"planted-check-{name}.json"
@@ -165,26 +174,29 @@ def test_the_committed_check_5_reads_the_way_its_rule_does(name: str) -> None:
     rule = passed == report["runs"] == 10 and report["projected_pass_min"] >= 0.95
     assert report["rule_met"] is rule
     assert f"{'meets' if rule else 'fails'} item 4's rule" in reading.planted_summary(path)
-    # Each organization's registered plant met the rule; Qt's code plant, a candidate, did not.
+    # Each organization's registered plant met the rule; the code plant, a candidate on Qt
+    # and .NET, did not.
     # Read against the code, so a change to `cells.PLANT_BY_ORG` leaves no artifact stale unseen.
     assert report["registered_plant"] == list(registered_plant(report["org"]))
     registered = [report["convention"], report["fraction"]] == report["registered_plant"]
-    assert registered is (name != "qt-code1.0") and (not registered or rule)
+    assert registered is (name not in ("qt-code1.0", "dotnet-code1.0")) and (not registered or rule)
 
 
-def test_nets_failed_first_plant_leaves_it_with_none_registered() -> None:
-    path = _SCRIPT.parents[1] / "datasets" / "results" / "planted-check-dotnet-code1.0.json"
-    report = json.loads(path.read_text())
-    assert report["runs"] == 10
-    assert report["passed"] == sum(1 for run in report["by_run"] if run["passed"]) == 6
-    assert report["projected_pass_min"] < 0.95
-    assert report["rule_met"] is False
-    assert "fails item 4's rule" in reading.planted_summary(path)
-    # Once .NET has a registered plant this artifact is stale: rerun it, and read it above, as Qt's
-    # code plant is.
-    assert report["registered_plant"] is None
-    with pytest.raises(ValueError, match="dotnet"):
-        registered_plant("dotnet")
+def test_a_paired_artifact_prints_each_half_with_and_without_the_plant(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _SCRIPT.parents[1] / "datasets" / "results" / "planted-paired-dotnet-code1.0.json"
+    row = json.loads(path.read_text())["by_run"][0]["halves"]["dotnet-a"]
+    monkeypatch.setattr("sys.argv", ["reading.py", str(path), "--markdown"])
+    reading.main()
+    out = capsys.readouterr().out.splitlines()
+    assert "read by no rule" in out[0]
+    assert out[1] == "| partition | half | planted | unplanted | difference |"
+    assert len(out) == 3 + 20
+    for cell, name in zip(
+        out[3].split(" | ")[2:], ("planted", "unplanted", "difference"), strict=True
+    ):
+        assert cell.startswith(f"{row[name]['estimate']:+.4f} [{row[name]['low']:+.4f}, ")
 
 
 def test_a_planted_summary_says_which_runs_do_not_know_their_count(tmp_path: Path) -> None:
