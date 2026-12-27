@@ -427,12 +427,17 @@ shown for a convention that strong, not δ's. Qt's plant was chosen after δ's p
 This is a disclosed deviation from the plan and changes no pass rule (AJ's decision; research log,
 2026-11-17). The code reads each organization's own (`cells.registered_plant`), and
 `planted_check.py` writes `planted-check-<org>-<plant>.json`. An organization whose ten runs were
-never read under the rule, such as a GitHub member, has no registered plant: its check 5, and
+never read under the rule has no registered plant: its check 5, and
 so its test read, is refused until its runs are read and the decision recorded. That decision is
-fixed in advance: an organization not yet read, such as a GitHub member (mostly Java or C#, where
-keyword spacing stands in), takes δ's
+fixed in advance: an organization not yet read, as the GitHub members then were (mostly Java or C#,
+where keyword spacing stands in), takes δ's
 plant if its ten runs meet the rule, otherwise the end-of-line marker at 0.5 if its ten runs meet
 it, otherwise it is withdrawn as an apparatus failure.
+
+The GitHub members were read in that order (research log, 2026-12-25 and 2026-12-26). Apache's
+check 5 is δ's plant, which passed 10 of 10. On .NET δ's plant passed 6 of 10 and the marker,
+read next, 10 of 10, so .NET's check 5 is the marker. As on Qt, it shows on .NET that s detects a large,
+easy, artificial habit, not that it would detect a subtle, real one.
 
 ### Interval the gate reads: the crossed run-by-cluster bootstrap
 

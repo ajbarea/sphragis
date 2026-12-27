@@ -50,7 +50,7 @@ logprob_per_token:other`.
 
 Check 5's planted run is `partition_run.sbatch` with `PLANT` and `PLANT_CONVENTION` at the
 organization's registered plant (`cells.registered_plant`: `PLANT=1.0 PLANT_CONVENTION=code` on
-OpenStack and Wikimedia, `PLANT=0.5` with the end-of-line marker on Qt), chained to
+OpenStack, Wikimedia and Apache, `PLANT=0.5` with the end-of-line marker on Qt and .NET), chained to
 `likelihood_score.sbatch`; `partition_pilot.py --planted` reads it.
 `planted_check.py` reads an organization's ten such runs under the rule that registers a plant
 (research log, 2026-11-16, item 4) and writes `planted-check-<org>-<plant>.json`; `--convention`

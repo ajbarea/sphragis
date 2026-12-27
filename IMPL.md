@@ -8,30 +8,13 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## Start here: the members' pilots, in this order
 
-Branch `feat/member-pilot-results`, worktree `.claude/worktrees/fa-pilots`; run everything from it.
-Development data only. The runs were submitted on 2026-12-22 and take days.
+Branch `feat/member-readings-1226`, worktree `.claude/worktrees/member-readings`; run everything from
+it. Development data only.
 
-**Where it stands (2026-12-25; research log, same date).** .NET: steps 2 and 3 done, pilot
-inconclusive. Step 4: δ's plant failed, 6 of 10. The marker's ten runs are submitted (TIGRIS 1474813
-to 1474842, pinned dc490a7, `submitted-2026-12-25.txt`). **Next, when they are whole:** run step 2
-again for .NET, which publishes the `-plant0.5` files, then step 4 with the marker, and send the
-orchestrator pass or fail before anything else on .NET.
-
-- **Pass** (`rule_met` true): `"dotnet": ("marker", 0.5)` in `cells.PLANT_BY_ORG` and its comment;
-  rerun `planted_check.py` for `code1.0` and `marker0.5`, so both record the registered plant; in
-  `test_reading.py` replace .NET's own test with `dotnet-code1.0` and `dotnet-marker0.5` in the
-  registered list, and exempt `dotnet-code1.0` beside `qt-code1.0` in that test's last line; the
-  comment on members without a plant in `test_decomposition.py`; the text calling the marker Qt's in
-  `neutral.py`, `planted.py`, `placebo_corpus.py` and `partition_run.sbatch`; registered decisions,
-  `outcome-neutral.md`, `scripts.md`, `protocol.md`; the log. Then step 5.
-- **Fail:** .NET is withdrawn as an apparatus failure, no step 5. Record it in the log, registered
-  decisions, those three docs and the table below. `REPLICATION_MEMBERS` stays as it is: a withdrawn
-  member is reported, not removed. Write the record the final read takes and commit it:
-  `scripts/planted_withdrawal.py --org dotnet --admissible
-  datasets/results/admissible-partitions-dotnet.json --out
-  datasets/results/planted-withdrawal-dotnet.json` with both `planted-check-dotnet-*.json` files.
-
-Apache: no run whole yet; steps 2 to 7 when they are.
+**Where it stands (2026-12-26; research log, same date).** Steps 2 to 4 are done for both members.
+.NET: pilot inconclusive; check 5 on the marker, 10 of 10, after δ's plant failed. Apache: pilot
+supported but far below δ; check 5 on δ's plant, 10 of 10. **Next:** step 5, K: .NET's null
+grid in full (16 jobs) and Apache's smoke run. None is submitted yet.
 
 **0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
 and plant manifests back and prints one line. Exit 0 nothing new, 3 a failed job, 4 a run newly
@@ -41,16 +24,15 @@ file, and a new pinned commit goes into its `PINS`.
 
 **1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
 The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker>
-<first-run>`, beside the watch, submits all three steps of every run from that one on, from the
-`fa-pilots` checkout. Use it only where the training run itself has no result: `partition_run` stops on
-an existing one, and the two steps after it then never start. Where only a later step failed, submit
-that step alone, with its own `make submit-pinned` line.
+<first-run>`, beside the watch, submits every run from that one on, from the `fa-pilots` checkout. Use
+it only where the training run itself has no result: `partition_run` stops on an existing one, and what
+follows it in the chain then never starts. Where only scoring failed, submit that step alone, with its
+own `make submit-pinned` line. **A new member run is two steps, training then scoring, once it is
+pinned at or after 5518c55 (PR #336):** the scoring job reads the run's own decode and needs no
+`decoder_check` between them. An older pin still needs all three, and `fa-pilots` is older: bring main
+into it before the script drops that step.
 
-**Apache's 32 scoring jobs failed this way (issue #337), and are submitted again.** They stopped on an
-example too long for the model. PR #338 leaves it out, and only the scoring step runs again: TIGRIS
-1475733 to about 1475764, pinned 0224bfe, their ids already in `submitted-2026-12-22.txt`. Do not
-submit them twice. Before Apache is read (steps 2 to 4), bring main into
-`feat/member-pilot-results`: its older readers do not leave the example out.
+Steps 2 to 4 are done for both members, and are kept for a run made again.
 
 **2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
 empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id
@@ -101,7 +83,7 @@ make submit-pinned JOB=partition_sensitivity CPU_ONLY=1 TIME=06:00:00 \
 ```
 
 .NET needs each a second time with `,PLANNED_FROM=refused`: its K must hold at 3,445 changes as well
-as at 2,925. Apache has 13,795 changes against the 3,103 the 6 hours were enough for, so run one with
+as at 2,925. From K = 30 on take `TIME=12:00:00`: at 3,103 changes K = 20 took 3.1 hours. Apache has 13,795 changes against the 3,103 the 6 hours were enough for, so run one with
 `,SMOKE=1` first and set `TIME` from it. The watch brings the results to `$P/results/`; copy the
 `partition-sensitivity-$ORG-*` files into `datasets/results/`, then:
 
@@ -121,39 +103,23 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 ## In flight
 
-- **Issue #332, a run decodes once.** #333, the final read's withdrawals, is merged (PR #335). It
-  leaves two rules. Test-window runs are pinned at or after its merge, 0c382c7: the gates refuse a
-  withdrawal record that names no LoRA rank, and older runs write none. And until it is decided at
-  which rank the rank-256 rerun's planted run is made, 32 and 256 are both accepted.
-  - #332 (branch `feat/decode-once-332`, worktree `.claude/worktrees/decode-332`, PR #336):
-    `stored_decode.py` picks the run a job reads, the first decode where it records penalty 1.0
-    and its adapters' digests.
-    **Done:** the code, reviewed clean at 7e4b116 with #338 merged in, and the proof: run 1 of .NET
-    and of Apache, each scored from both decodes, gives equal rows and an equal verdict (research
-    log, 2026-12-26). All 64 .NET and Apache runs record their digests. 20 OpenStack and Wikimedia
-    runs at 1.0 do not: each would need a rescoring before it is scored again, and none has one
-    yet. Qt's 32 do not either, and each has one that does, so they are read through it.
-    **Verify:** `uv run --no-sync pytest tests/unit/test_length_jobs.py
-    tests/unit/experiment/test_runs.py tests/unit/experiment/test_cluster_env.py`.
-    **Next:**
-    1. Merge on green CI and no open comment. Then `submit-member.sh`, beside the watch, can
-       drop its `decoder_check` step, **but only once the checkout it submits from has this merge**:
-       it pins the HEAD of `.claude/worktrees/fa-pilots`, and that branch's older
-       `likelihood_score.sbatch` stops without a second decode. So bring main into
-       `feat/member-pilot-results` first, by whoever holds that worktree. Then drop the step and
-       nothing else (the scoring job depends on the partition job), check it with `bash -n`, and
-       correct step 1 of "Start here" (two steps a run, not three) and the H2 chain below, which
-       still names `decoder_check`. Any run without a second decode is pinned at or after #336's
-       merge.
-    2. Remove the proof's data root on TIGRIS, `sphragis-data-proof-332`. Its `adapters` and
-       `hf-cache` are links to the real ones, so unlink those first and never delete through them.
-       Delete the branch `keep/decode-332-e24ee17` on origin, this branch's old head.
+- **Issues #333 and #332, the final read's withdrawals and the single decode: done (PRs #335, #336).**
+  What they leave:
+  - Test-window runs are pinned at or after 5518c55. From 0c382c7 on, runs write the LoRA rank without
+    which the gates refuse a withdrawal record. Until it is decided at which rank the rank-256 rerun's
+    planted run is made, 32 and 256 are both accepted.
+  - A run is scored from its own decode where it records penalty 1.0 and its adapters' digests
+    (`stored_decode.py`). All 64 .NET and Apache pilot and δ-plant runs do. 20 OpenStack and Wikimedia
+    runs at 1.0 do not: each would need a rescoring before it is scored again. Qt's 32 do not either,
+    and are read through a rescoring that does.
+  - The proof's two files are in `sphragis-data-local/github/pilots/proof-332`; its data root on TIGRIS
+    is removed. The branch `keep/decode-332-e24ee17` stays on origin: the research log cites its
+    commit b13949b.
 
-- **Issue #312, the replication members' development pilots (branch `feat/member-pilot-results`).**
+- **Issue #312, the replication members' development pilots (branch `feat/member-readings-1226`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
-  #316, #320). On TIGRIS since 2026-12-22, pinned at cace12e: 22 pilot and 10 check-5 runs
-  each, .NET's done and Apache's running (jobs 1468451 to 1468648), copied back to
-  `sphragis-data-local/github/pilots/` by the watch. Next: "Start here", above.
+  #316, #320). Both members' pilots and check 5 are read and published (research log, 2026-12-25 and
+  2026-12-26). Next: K, "Start here", step 5, above.
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/test_censoring.py
   tests/unit/experiment/test_neutral.py`.
 
@@ -168,7 +134,7 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 - **Issue #313, the registered H1 sensitivities for Apache and .NET.** Merged (PRs #318, #325): the
   readers, both checkpoint lookups, the GitHub backport rule and both development listings
-  (`sensitivity-ids-{apache,dotnet}-dev.json`). Read beside .NET's development pilot; Apache's next;
+  (`sensitivity-ids-{apache,dotnet}-dev.json`). Read beside both development pilots;
   after the fetch, the same readers on the test window. The layout rule does not read C#: in the paper
   .NET's reading without layout-only revisions is marked not informative for C#, never as a check
   passed (research log, 2026-12-22). Verify: `uv run pytest tests/unit/test_sensitivity_ids.py
@@ -182,8 +148,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   worktree `.claude/worktrees/long-example`).** A sixth step, proposed 2026-12-25; the third OSF
   update decides it. `experiment/length.py` counts an example, decides whether it fits and reads what
   a run left out; Apache's runs were decoded before it, so readers use
-  `datasets/results/long-examples-apache-dev.json`. Merged (PR #338); Apache's 32 scoring jobs are
-  submitted again ("Start here", step 1); three small test gaps are issue #339. Verify: `uv run pytest
+  `datasets/results/long-examples-apache-dev.json`. Merged (PR #338), and Apache's 32 runs are scored
+  again; three small test gaps are issue #339. Verify: `uv run pytest
   tests/unit/experiment/test_length.py tests/unit/test_length_jobs.py
   tests/unit/test_partition_pilot.py tests/unit/test_planted_check.py
   tests/unit/experiment/test_decomposition.py`.
@@ -312,8 +278,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
   `sphragis-data-local/chromium-pool/` (not published); its logs are in
   `datasets/logs/chromium-pool-2026-10-20/`.
 - **H2 in the partition design** (research log, 2026-10-18): the matched foreign arms run
-  beside each H1 partition run (`foreign_arms.sbatch`, chained decoder_check -> foreign_arms ->
-  likelihood_score), `partition_pilot.py --hypothesis H2` reads the development cell, and
+  beside each H1 partition run (`foreign_arms.sbatch`, chained foreign_arms -> likelihood_score,
+  with `decoder_check` first only for a run whose own decode is not read, PR #336), `partition_pilot.py --hypothesis H2` reads the development cell, and
   `partition_sensitivity.sbatch` with `FOREIGN_SOURCE` simulates it (`power.cell_contrast`,
   `plan_cell`). Both read Qt's 22 development runs with their arms, submitted 2026-10-28 from
   9716914 (TIGRIS jobs 613360 to 613405, `foreign_arms.sbatch` with `FOREIGN_SOURCE=chromium` and
@@ -334,10 +300,10 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
    | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); 📋 the simulations at both sizes, after its pilot |
-   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, one pass a run since #332, so about 330 GPU-hours at K = 10, scoring not counted (research log, 2026-12-26) |
-   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | .NET: ✅ pilot, inconclusive; 📋 K and simulation wait for its check 5. Apache: 🔄 pilot running on TIGRIS |
-   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | .NET: ❌ δ's plant failed, 6 of 10; 🔄 the marker, jobs 1474813 to 1474842; withdrawn if it fails too. Apache: 🔄 δ's plant running |
-   | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots: .NET ✅, Apache 📋. `partition_pilot.py` refuses a test read without all four |
+   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, one pass a run since #332, so about 330 GPU-hours at K = 10, and about 2 hours a run for scoring (research log, 2026-12-26) |
+   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | Pilots ✅: .NET inconclusive, Apache supported but far below δ. 📋 K; 📋 simulations after K |
+   | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | ✅ Apache on δ's plant, 10 of 10; .NET on the marker, 10 of 10, after δ's plant failed there, 6 of 10 |
+   | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots ✅. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |
    | Relation chains, AI trailers, backport lookup and sensitivity ids for the test window | 📋 scripts exist (`fetch_parents.py` for the new months, where a refetched month needs its old parents file gone; then `relation_chains.py --test-window`, its file committed before any test read; `ai_trailers.py --through-test`, `--window test`) |
    | After the fetch: every month re-refined, admissible partitions rechecked | 📋 a new raw month changes each refined month's source digest; the earlier windows are then read from the frozen split files (`corpus/frozen.py`) |

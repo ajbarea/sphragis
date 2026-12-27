@@ -142,11 +142,19 @@ in half its refinements, whose runs (2026-10-18) passed the same rule, 10 of 10
 (`planted.append_marker`), so on Qt the check shows that s sees a convention that strong, not δ's.
 Qt's plant was chosen after δ's plant was read there. This is a disclosed deviation from the plan,
 and no pass rule changed (research log, 2026-11-17). An organization whose ten runs were never read
-under the rule, such as a GitHub member, has no registered plant, so its check 5 is refused
-until they are (`cells.registered_plant`). The order is fixed in advance: an organization not yet read,
-such as a GitHub member (mostly Java or C#, where keyword spacing stands in), takes δ's plant if its ten runs meet the rule,
-otherwise the end-of-line marker at 0.5 if its ten runs do, otherwise it is withdrawn as an
-apparatus failure.
+under the rule has no registered plant, so its check 5 is refused
+until they are (`cells.registered_plant`). The order is fixed in advance: an organization not yet read
+takes δ's plant if its ten runs meet the rule, otherwise the end-of-line marker at 0.5 if its ten
+runs do, otherwise it is withdrawn as an apparatus failure.
+
+The two GitHub members, mostly Java and C#, where keyword spacing stands in, were read in that
+order. On Apache δ's plant met the rule: 10 of 10, projected at least 0.9968
+(`planted-check-apache-code1.0.json`), and it is Apache's check 5. On .NET it failed it: 6 of 10 passed, and
+the lowest projection was 0.7686 (`planted-check-dotnet-code1.0.json`). Why four runs failed is not
+known. The marker then met the rule there, 10 of 10
+(`planted-check-dotnet-marker0.5.json`), and it is .NET's check 5. As on Qt, that shows that the
+pipeline detects a large, easy, artificial habit in .NET's code. It does not show that it would
+detect a subtle, real one.
 
 The final read takes a withdrawal from a record, not from a name. When both plants fail,
 `planted_withdrawal.py` writes it from the two readings. When an organization's registered plant

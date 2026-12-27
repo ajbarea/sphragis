@@ -156,7 +156,16 @@ def test_check_5_and_seed_artifacts_are_not_read_together(
 
 
 @pytest.mark.parametrize(
-    "name", ["openstack-code1.0", "wikimedia-code1.0", "qt-code1.0", "qt-marker0.5"]
+    "name",
+    [
+        "openstack-code1.0",
+        "wikimedia-code1.0",
+        "qt-code1.0",
+        "qt-marker0.5",
+        "dotnet-code1.0",
+        "dotnet-marker0.5",
+        "apache-code1.0",
+    ],
 )
 def test_the_committed_check_5_reads_the_way_its_rule_does(name: str) -> None:
     path = _SCRIPT.parents[1] / "datasets" / "results" / f"planted-check-{name}.json"
@@ -165,26 +174,12 @@ def test_the_committed_check_5_reads_the_way_its_rule_does(name: str) -> None:
     rule = passed == report["runs"] == 10 and report["projected_pass_min"] >= 0.95
     assert report["rule_met"] is rule
     assert f"{'meets' if rule else 'fails'} item 4's rule" in reading.planted_summary(path)
-    # Each organization's registered plant met the rule; Qt's code plant, a candidate, did not.
+    # Each organization's registered plant met the rule; the code plant, a candidate on Qt
+    # and .NET, did not.
     # Read against the code, so a change to `cells.PLANT_BY_ORG` leaves no artifact stale unseen.
     assert report["registered_plant"] == list(registered_plant(report["org"]))
     registered = [report["convention"], report["fraction"]] == report["registered_plant"]
-    assert registered is (name != "qt-code1.0") and (not registered or rule)
-
-
-def test_nets_failed_first_plant_leaves_it_with_none_registered() -> None:
-    path = _SCRIPT.parents[1] / "datasets" / "results" / "planted-check-dotnet-code1.0.json"
-    report = json.loads(path.read_text())
-    assert report["runs"] == 10
-    assert report["passed"] == sum(1 for run in report["by_run"] if run["passed"]) == 6
-    assert report["projected_pass_min"] < 0.95
-    assert report["rule_met"] is False
-    assert "fails item 4's rule" in reading.planted_summary(path)
-    # Once .NET has a registered plant this artifact is stale: rerun it, and read it above, as Qt's
-    # code plant is.
-    assert report["registered_plant"] is None
-    with pytest.raises(ValueError, match="dotnet"):
-        registered_plant("dotnet")
+    assert registered is (name not in ("qt-code1.0", "dotnet-code1.0")) and (not registered or rule)
 
 
 def test_a_planted_summary_says_which_runs_do_not_know_their_count(tmp_path: Path) -> None:
