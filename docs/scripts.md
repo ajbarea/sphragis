@@ -56,7 +56,8 @@ OpenStack, Wikimedia and Apache, `PLANT=0.5` with the end-of-line marker on Qt a
 (research log, 2026-11-16, item 4) and writes `planted-check-<org>-<plant>.json`; `--convention`
 and `--fraction` read a candidate plant. When every plant of `cells.PLANT_ORDER` fails on an
 organization, `planted_withdrawal.py` turns those artifacts into the record that withdraws it,
-`planted-withdrawal-<org>.json`.
+`planted-withdrawal-<org>.json`. `planted_paired.py` sets each planted run beside the unplanted run
+of the same partition, a post hoc reading no rule uses (`planted-paired-<org>-<plant>.json`).
 
 A test-window run is the same chain with `EVAL_WINDOW=test` on each job, its results and corpus tagged
 `-test`; `rq1_pilot.py` refuses it until the organization's seal opens. A test-window read takes its K, bounds and planted run from these artifacts, as
