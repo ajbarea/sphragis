@@ -12453,8 +12453,8 @@ So .NET stays in the study, and its registered check 5 is the marker at 0.5 (`ce
 *What this shows, and what it does not.* Each half's plant is a fixed tag (`# reviewed` or `# approved`) at the
 end of half of its refinements: a large, easy, artificial habit. The smallest of the 20 estimates, +0.3110, is about
 19 times δ, and no half's estimate on these partitions exceeds +0.0245 without a plant
-(`planted-paired-dotnet-code1.0.json`). The pass shows that the pipeline detects that habit in .NET. It does not show that it would
-detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10
+(`planted-paired-dotnet-code1.0.json`). That size, not the pass, shows that s detects the habit in .NET. It does not
+show that s would detect a subtle, real one. δ's plant is the nearer test of that, and there .NET passed 6 runs of 10
 ("What a pass on δ's plant means", below).
 
 **Apache, δ's plant: 10 of 10 pass, so the rule is met** (`planted-check-apache-code1.0.json`), at the
@@ -12547,10 +12547,12 @@ registered plants stand: the rule reads only the planted run, because the unplan
 the entries of 2026-11-16 and 2026-11-17 describe a pass as detection. The rule the plan states, and the code
 applies, is that the planted run passes on s on both halves, which alone does not show that the plant caused it.
 The plan's text stays as registered. No rule, reading or decision changes with the wording.
-The same holds for the marker. The entry of 2026-12-25 says a pass would show, "on .NET, as on Qt", that s sees an
-easy convention, and this entry says .NET's pass shows it. On .NET the ground is the size, not the pass: at least
+The same holds for the marker. The entry of 2026-10-18 on Qt's planted check 5 reads detection from passes, on Qt,
+OpenStack and Wikimedia, and the entry of 2026-12-25 says a pass would show, "on .NET, as on Qt", that s sees an
+easy convention. On .NET the ground is the size, not the pass: at least
 +0.3110 with the marker (`planted-check-dotnet-marker0.5.json`) against at most +0.0245 without a plant on the same
-ten partitions (`planted-paired-dotnet-code1.0.json`). On Qt no result file makes that comparison.
+ten partitions (`planted-paired-dotnet-code1.0.json`). On Qt, OpenStack and Wikimedia no result file makes that
+comparison.
 
 **Apache's pilot: supported, by an effect far below δ** (`partition-pilot-apache-likelihood.json`). Over
 22 partitions, 3,556 examples and 1,710 changes, H1's contrast on s is +0.0039, 97.5% interval

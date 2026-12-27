@@ -147,6 +147,18 @@ def test_arms_that_scored_different_examples_are_refused(tmp_path: Path, arm: st
         planted_paired.read_pair(short, short, "qt")
 
 
+@pytest.mark.parametrize(
+    ("arm", "name"),
+    [("adapter:qt-a|qt-a|s2", "own"), ("adapter:qt-b|qt-a|s2", "sibling"), ("base|qt-a", "base")],
+)
+def test_an_arm_that_repeats_an_example_is_refused(tmp_path: Path, arm: str, name: str) -> None:
+    """Keyed by id, the second row would replace the first and the run would read as whole."""
+    run = _run(tmp_path, "run.json", {"qt-a": 0.1, "qt-b": 0.1})
+    twice = _changed(run, "twice.json", lambda r: r["results"][arm].append(r["results"][arm][0]))
+    with pytest.raises(ValueError, match=f"the {name} arm on qt-a repeats example ids .'qt-a0'."):
+        planted_paired.read_pair(twice, run, "qt")
+
+
 def test_a_difference_that_is_not_the_stored_readings_is_refused(tmp_path: Path) -> None:
     run = _run(tmp_path, "run.json", {"qt-a": 0.1, "qt-b": 0.1})
 
