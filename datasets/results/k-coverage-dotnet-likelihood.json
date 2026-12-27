@@ -1,0 +1,173 @@
+{
+  "kind": "k_coverage",
+  "org": "dotnet",
+  "metric": "logprob_per_token",
+  "pilot": "datasets/results/partition-pilot-dotnet-likelihood.json",
+  "cluster_unit": {
+    "unit": "change"
+  },
+  "spread_target": "sizing_bound_90",
+  "null_trials": 4000,
+  "reproducibility_runs": 10,
+  "coverage_runs": 20,
+  "runs": 20,
+  "nominal": {
+    "0.975": 0.012500000000000011
+  },
+  "grid": [
+    {
+      "runs": 10,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k10-null.json",
+      "null_false_positive": {
+        "0.975": 0.01525
+      },
+      "within_nominal": false
+    },
+    {
+      "runs": 12,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k12-null.json",
+      "null_false_positive": {
+        "0.975": 0.0135
+      },
+      "within_nominal": false
+    },
+    {
+      "runs": 15,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k15-null.json",
+      "null_false_positive": {
+        "0.975": 0.01275
+      },
+      "within_nominal": false
+    },
+    {
+      "runs": 20,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20-null.json",
+      "null_false_positive": {
+        "0.975": 0.0115
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 25,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k25-null.json",
+      "null_false_positive": {
+        "0.975": 0.01075
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 30,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k30-null.json",
+      "null_false_positive": {
+        "0.975": 0.00875
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 35,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k35-null.json",
+      "null_false_positive": {
+        "0.975": 0.00925
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 40,
+      "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k40-null.json",
+      "null_false_positive": {
+        "0.975": 0.008
+      },
+      "within_nominal": true
+    }
+  ],
+  "spread_targets": {
+    "pilot_lower_90": 0.00467694915519086,
+    "pilot_estimate": 0.0055540466789971805,
+    "sizing_bound_90": 0.0069949042484819075,
+    "pilot_upper_99": 0.008532819257023032
+  },
+  "planned_changes": 2925,
+  "refused_rate": {
+    "planned_changes": 3445,
+    "coverage_runs": 20,
+    "runs": 20,
+    "grid": [
+      {
+        "runs": 10,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k10-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.01475
+        },
+        "within_nominal": false
+      },
+      {
+        "runs": 12,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k12-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.0175
+        },
+        "within_nominal": false
+      },
+      {
+        "runs": 15,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k15-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.0135
+        },
+        "within_nominal": false
+      },
+      {
+        "runs": 20,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.011
+        },
+        "within_nominal": true
+      },
+      {
+        "runs": 25,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k25-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.01025
+        },
+        "within_nominal": true
+      },
+      {
+        "runs": 30,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k30-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.01025
+        },
+        "within_nominal": true
+      },
+      {
+        "runs": 35,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k35-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.01025
+        },
+        "within_nominal": true
+      },
+      {
+        "runs": 40,
+        "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k40-null-refused-rate.json",
+        "null_false_positive": {
+          "0.975": 0.0085
+        },
+        "within_nominal": true
+      }
+    ]
+  },
+  "provenance": {
+    "generated_at": "2026-12-27T08:45:58.204475+00:00",
+    "git": {
+      "commit": "3cacf80ebf523ef88c1269f057893d03771d6451",
+      "branch": "feat/dotnet-k"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

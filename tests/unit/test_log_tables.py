@@ -72,6 +72,9 @@ TABLES = {
     "Wikimedia's K": lambda: log_tables.k_coverage(
         RESULTS / "k-coverage-wikimedia-likelihood.json"
     ),
+    ".NET's K at both sizes": lambda: log_tables.k_coverage(
+        RESULTS / "k-coverage-dotnet-likelihood.json"
+    ),
     "s split, OpenStack and Wikimedia": lambda: log_tables.split(["openstack", "wikimedia"]),
     "s split, Qt": lambda: log_tables.split(["qt"]),
     "s split without lexer-unsure rows": lambda: log_tables.split(
