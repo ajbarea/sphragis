@@ -1,0 +1,210 @@
+{
+  "cluster_unit": {
+    "unit": "change",
+    "file": null,
+    "sha256": null,
+    "planned_ratio": null
+  },
+  "placebo": null,
+  "org": "dotnet",
+  "hypothesis": "H1",
+  "foreign_source": null,
+  "cpp_change_share": null,
+  "inputs": {
+    "runs": "--runs",
+    "levels": "datasets/results/partition-pilot-dotnet-likelihood.json: levels",
+    "spread_targets": "datasets/results/partition-pilot-dotnet-likelihood.json: per_run and runs_left_out, chi-squared bounds",
+    "calibration_changes": "datasets/results/partition-pilot-dotnet-likelihood.json: changes",
+    "planned_changes": "datasets/results/project-windows-dotnet-v3.json: test.projected_changes, rounded down",
+    "size_floor": "datasets/results/admissible-partitions-dotnet.json: size_floor",
+    "reference": "datasets/results/admissible-partitions-dotnet.json: reference"
+  },
+  "planned_changes": 2925,
+  "refused_changes": 3445,
+  "pilot_changes": 383,
+  "projects": 46,
+  "family_alpha": 0.025,
+  "hypothesis_power": 0.95,
+  "cell_power": {
+    "1": 0.95
+  },
+  "metric": "logprob_per_token",
+  "pool": "the pilot's runs, averaged per change",
+  "change_by_run_noise": {
+    "shared_by_change": 0.019950618402766594,
+    "per_example": 0.1272667712708427
+  },
+  "truth_shrinkage": 0.842464053701778,
+  "sesoi": 0.016142401360357633,
+  "xi": 0.016142401360357633,
+  "runs": 20,
+  "null_only": false,
+  "calibrated": false,
+  "levels": [
+    0.975
+  ],
+  "trials": 1000,
+  "null_trials": 4000,
+  "resamples": 10000,
+  "redraw": 0.0,
+  "seed": 43,
+  "steps": 10,
+  "size_floor": 1850,
+  "partitions_pooled": 400,
+  "partition_seeds_tried": 449,
+  "spread_targets": {
+    "pilot_lower_90": 0.004676949155190858,
+    "pilot_estimate": 0.0055540466789971805,
+    "sizing_bound_90": 0.0069949042484819075,
+    "pilot_upper_99": 0.008532819257023034
+  },
+  "points_simulated": [
+    "pilot_lower_90",
+    "pilot_estimate",
+    "sizing_bound_90",
+    "pilot_upper_99"
+  ],
+  "calibration_changes": 383,
+  "test_read": null,
+  "calibration_trials": 100,
+  "by_target": {
+    "pilot_lower_90": {
+      "calibration": {
+        "target": 0.004676949155190858,
+        "sigma_run": 0.0,
+        "spread": 0.0050701950304381715,
+        "floor": true
+      },
+      "null_false_positive": {
+        "0.975": 0.005
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {
+        "0.975": {
+          "by_cells": {
+            "1": {
+              "cell_power": 0.95,
+              "lift": 0.00390625,
+              "minimum_detectable_effect": 0.00390625,
+              "null_reads_bounded": 0.94825
+            }
+          }
+        }
+      },
+      "lifts_simulated": 10
+    },
+    "pilot_estimate": {
+      "calibration": {
+        "target": 0.0055540466789971805,
+        "sigma_run": 0.0024316406249999998,
+        "spread": 0.005542360765231506,
+        "floor": false,
+        "spread_at_zero": 0.0050701950304381715
+      },
+      "null_false_positive": {
+        "0.975": 0.007
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {
+        "0.975": {
+          "by_cells": {
+            "1": {
+              "cell_power": 0.95,
+              "lift": 0.004589843750000001,
+              "minimum_detectable_effect": 0.004589843750000001,
+              "null_reads_bounded": 0.962
+            }
+          }
+        }
+      },
+      "lifts_simulated": 10
+    },
+    "sizing_bound_90": {
+      "calibration": {
+        "target": 0.0069949042484819075,
+        "sigma_run": 0.005009765624999999,
+        "spread": 0.007004727633160544,
+        "floor": false,
+        "spread_at_zero": 0.0050701950304381715
+      },
+      "null_false_positive": {
+        "0.975": 0.0115
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {
+        "0.975": {
+          "by_cells": {
+            "1": {
+              "cell_power": 0.95,
+              "lift": 0.0060546875,
+              "minimum_detectable_effect": 0.0060546875,
+              "null_reads_bounded": 0.96425
+            }
+          }
+        }
+      },
+      "lifts_simulated": 10
+    },
+    "pilot_upper_99": {
+      "calibration": {
+        "target": 0.008532819257023034,
+        "sigma_run": 0.0070605468749999995,
+        "spread": 0.008526094877360611,
+        "floor": false,
+        "spread_at_zero": 0.0050701950304381715
+      },
+      "null_false_positive": {
+        "0.975": 0.014
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {
+        "0.975": {
+          "by_cells": {
+            "1": {
+              "cell_power": 0.95,
+              "lift": 0.007519531249999999,
+              "minimum_detectable_effect": 0.007519531249999999,
+              "null_reads_bounded": 0.963
+            }
+          }
+        }
+      },
+      "lifts_simulated": 10
+    }
+  },
+  "provenance": {
+    "generated_at": "2026-12-28T00:50:40.709283+00:00",
+    "git": {
+      "commit": "84e9f6b5aaf96fe32aa1688a0fd8afdc36a573f4",
+      "branch": "HEAD"
+    },
+    "python": "3.13.15",
+    "platform": "Linux-6.18.68-6-aarch64-with-glibc2.34",
+    "packages": {
+      "torch": "2.14.0+cu130",
+      "transformers": "5.17.0",
+      "peft": "0.20.0",
+      "pygments": "2.21.0"
+    }
+  }
+}

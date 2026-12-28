@@ -12645,3 +12645,87 @@ grid was read, and no grid point was simulated again.
 
 **What follows.** .NET's bound, the full simulation at K = 20 and 2,925 changes, is not submitted. Apache's
 grid is still running. No test data has been requested or read.
+
+### Apache's K is 10 under the coverage rule, and .NET at K = 20 detects effects below δ (2026-12-28)
+
+`# research(2026-12)`. Issue #312, development data only: Apache's K, then .NET's bound, the one-cell simulation at its
+K that the registration asks for before the test window is fetched.
+
+**Apache's K.** Its null was simulated at each K of the grid, at 13,794 test changes: its projection of 13,795 (entry
+of 2026-12-22) is 13,794.9, and a simulation takes whole changes, rounded down
+(`partition-sensitivity-apache-rp1.0-logprob_per_token-k<K>-null.json`, TIGRIS 1479062 to 1479069, pinned at
+64e94f5). Each of the 8 has 4,000 null studies, 10,000 bootstrap draws, seed 43 and the same 400 admissible
+partitions, and all share Apache's pilot, 22 runs over 1,710 changes. Its projection was not refused, so K is read at one
+size. The rule is the one .NET's K was read by (entry of 2026-12-27): at most 0.0125 at 97.5%, at the 90%
+sizing bound. `k-coverage-apache-likelihood.json`:
+
+| K | null false positive, 97.5% | within nominal |
+|---|---|---|
+| 10 | 0.0 | yes |
+| 12 | 0.0 | yes |
+| 15 | 0.00025 | yes |
+| 20 | 0.00025 | yes |
+| 25 | 0.00025 | yes |
+| 30 | 0.0005 | yes |
+| 35 | 0.001 | yes |
+| 40 | 0.0015 | yes |
+
+The smallest K within nominal is 10, the grid's first, and the reproducibility K is 10, so **Apache's K is 10**.
+
+- **The margin is wide, unlike .NET's.** At K = 10 none of the 4,000 null studies reads above zero. The exact 95%
+  interval on that rate ends at 0.0009, against 0.0125 allowed. No K of the grid fails: the highest rate is 0.0015, at
+  K = 40.
+- **The null was read slightly above the spread the rule names.** Apache's pilot runs agree closely: the 90% bound of
+  their spread is 0.0018. The simulated runs spread by 0.0020 at K = 10 with no run shift added, from partitions and change
+  noise alone, so the simulation cannot go as low as the bound. OpenStack's two lowest points sat at such a floor
+  (2026-10-09), but not its sizing bound. Apache's lowest three points are therefore one simulation, not three.
+  `partition_sensitivity.py` records this as `floor` and reads the point there, as it did for OpenStack. The
+  registered text does not name the case at the sizing bound. K = 10 also holds at the 99% bound, 0.0022, which the
+  simulation does reach (0.00025). Nothing below the floor could be simulated.
+- **A rate this far below nominal is a cautious test, not a free one.** Under a true null the interval reads above
+  zero much less often than it is allowed to, which can cost power. The rates rise with K, from 0 to
+  0.0015. The reason was not tested. What it costs is what Apache's bound will show.
+- **It rests on a rule not yet filed.** Apache's pilot leaves out one example too long for the model, under the
+  proposal of 2026-12-25. If the third update of the registration does not take that rule, this K has to be made
+  again, as the entry of 2026-12-26 says.
+
+**.NET's bound.** The full simulation at K = 20 and 2,925 changes
+(`partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json`, TIGRIS 1479864, pinned at 84e9f6b, 13:30:49):
+1,000 trials a step and 4,000 null trials a point, one cell at power 0.95, δ = 0.0161. Detectable effect in nats per
+token:
+
+| spread point | sigma_run | detectable, 97.5% | null false positive, 97.5% |
+|---|---|---|---|
+| pilot lower 90 | 0.0000 | 0.0039 | 0.005 |
+| pilot estimate | 0.0024 | 0.0046 | 0.007 |
+| sizing bound 90 | 0.0050 | 0.0061 | 0.0115 |
+| pilot upper 99 | 0.0071 | 0.0075 | 0.014 |
+
+At the 90% sizing bound, the registered point, **.NET detects +0.0061, below δ**. So if the real difference on
+.NET's test window is 0.0061 nats per token or more, and the runs spread no more than that bound, the registered test
+finds it in at least 95% of simulated studies. That is a little over a third of δ, the smallest effect the plan calls
+worth having. It is below δ at every spread point, 0.0075 at the 99% bound. Every simulated null
+interval lies inside ±δ, at least 0.948 of the null studies read below the detectable effect, and two sets of partitions
+never disagree by more than δ.
+
+- The null rates are those of the null-only run at K = 20, from the same draws. They are not a second check. At
+  the 99% bound the rate is above nominal, 0.014, as the entry of 2026-12-27 says.
+- The bound holds at 2,925 changes. The size comes from two months of arrivals ("Four steps the registered plan does not
+  settle", 2026-12-22). A smaller window can show only a larger effect, and the registered small-window
+  rule then reads the effect it can detect at its real size.
+- The bound says what the test can see. It does not say that .NET has a house style, or that it has none.
+
+**What the bound changes in .NET's pilot.** The entry of 2026-12-25 read the pilot as inconclusive, +0.0066, 97.5%
+interval [-0.0001, +0.0138], because a cell is read bounded only once its simulation exists. It exists now, and the
+interval's upper end is below δ, so the same pilot read with it (`partition_pilot.py --replication --sensitivity
+... --spread-target sizing_bound_90`) is **bounded**: no effect was shown, and one as large as δ is
+excluded. Estimate and interval are unchanged. `partition-pilot-dotnet-likelihood.json` was not written
+again, since .NET's K and bound were made from it, so it still says inconclusive. It is a development reading over 383
+changes and binds no verdict.
+
+No K, seed or threshold was changed after either simulation was read, and nothing was simulated again.
+
+**What follows.** Apache's bound, the full simulation at K = 10 and 13,794 changes, is not submitted. It needs more
+time than .NET's 36-hour limit. .NET's full run took 5.9 times its null-only run at the same K, and
+Apache's null at K = 10 took 8:00:32, so about 47 hours. Nodes differ too: Apache's K = 15 ran longer than its K = 20,
+18:58:28 against 11:42:13. No test data has been requested or read.

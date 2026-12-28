@@ -630,6 +630,14 @@ within one Monte Carlo standard error, so the rule decides K, not a clear gap be
 applies only to a member whose projection is refused; the 15%
 tolerance, Apache's projection and the Gerrit organizations' are unchanged.
 
+*The members' readings since (2026-12-28).* At K = 20 and 2,925 changes .NET's simulation detects +0.0061 nats per
+token at the 90% sizing bound, below δ (`partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json`).
+Apache's projection was not refused, so its K is read at one size, 13,794 changes, the projection rounded down.
+The null holds there at the grid's first K, so **Apache K = 10** (`k-coverage-apache-likelihood.json`). The
+simulation cannot spread Apache's runs as little as its sizing bound, 0.0018, so that point was read at the
+simulation's floor, 0.0020. Apache's bound at that K is not simulated yet, and its K rests on the rule for
+held-out examples too long for the model, which is not filed yet.
+
 *Weak points.* The rate rests on two months and 385 changes: counting error alone gives a 95% range
 of about 2,600 to 3,200, and the capture model corrects the second month heavily. The rule was
 chosen after the refusal was seen, and cannot be checked against the window it is fitted to. For K

@@ -1,0 +1,115 @@
+{
+  "kind": "k_coverage",
+  "org": "apache",
+  "metric": "logprob_per_token",
+  "pilot": "datasets/results/partition-pilot-apache-likelihood.json",
+  "cluster_unit": {
+    "unit": "change"
+  },
+  "spread_target": "sizing_bound_90",
+  "null_trials": 4000,
+  "left_out_for_length": {
+    "max_tokens": 32768,
+    "count": 1,
+    "examples": [
+      {
+        "id": "apache:apache/ignite-3#6538:modules/distribution-zones/tech-notes/images/flow.svg:6:1",
+        "prompt_tokens": 17710,
+        "target_tokens": 17652
+      }
+    ],
+    "read_from": "the runs' own records"
+  },
+  "reproducibility_runs": 10,
+  "coverage_runs": 10,
+  "runs": 10,
+  "nominal": {
+    "0.975": 0.012500000000000011
+  },
+  "grid": [
+    {
+      "runs": 10,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k10-null.json",
+      "null_false_positive": {
+        "0.975": 0.0
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 12,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k12-null.json",
+      "null_false_positive": {
+        "0.975": 0.0
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 15,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k15-null.json",
+      "null_false_positive": {
+        "0.975": 0.00025
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 20,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k20-null.json",
+      "null_false_positive": {
+        "0.975": 0.00025
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 25,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k25-null.json",
+      "null_false_positive": {
+        "0.975": 0.00025
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 30,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k30-null.json",
+      "null_false_positive": {
+        "0.975": 0.0005
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 35,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k35-null.json",
+      "null_false_positive": {
+        "0.975": 0.001
+      },
+      "within_nominal": true
+    },
+    {
+      "runs": 40,
+      "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k40-null.json",
+      "null_false_positive": {
+        "0.975": 0.0015
+      },
+      "within_nominal": true
+    }
+  ],
+  "spread_targets": {
+    "pilot_lower_90": 0.0012020176775640568,
+    "pilot_estimate": 0.001427439569823186,
+    "sizing_bound_90": 0.0017977528257306996,
+    "pilot_upper_99": 0.002193010709773715
+  },
+  "planned_changes": 13794,
+  "refused_rate": null,
+  "provenance": {
+    "generated_at": "2026-12-28T16:57:54.983584+00:00",
+    "git": {
+      "commit": "84e9f6b5aaf96fe32aa1688a0fd8afdc36a573f4",
+      "branch": "feat/apache-k"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

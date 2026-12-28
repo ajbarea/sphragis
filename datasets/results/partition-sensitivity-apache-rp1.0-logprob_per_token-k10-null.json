@@ -1,0 +1,160 @@
+{
+  "cluster_unit": {
+    "unit": "change",
+    "file": null,
+    "sha256": null,
+    "planned_ratio": null
+  },
+  "placebo": null,
+  "org": "apache",
+  "hypothesis": "H1",
+  "foreign_source": null,
+  "cpp_change_share": null,
+  "inputs": {
+    "runs": "--runs",
+    "levels": "datasets/results/partition-pilot-apache-likelihood.json: levels",
+    "spread_targets": "datasets/results/partition-pilot-apache-likelihood.json: per_run and runs_left_out, chi-squared bounds",
+    "calibration_changes": "datasets/results/partition-pilot-apache-likelihood.json: changes",
+    "planned_changes": "datasets/results/project-windows-apache-v3.json: test.projected_changes, rounded down",
+    "size_floor": "datasets/results/admissible-partitions-apache.json: size_floor",
+    "reference": "datasets/results/admissible-partitions-apache.json: reference"
+  },
+  "planned_changes": 13794,
+  "refused_changes": null,
+  "pilot_changes": 1710,
+  "projects": 205,
+  "family_alpha": 0.025,
+  "hypothesis_power": 0.95,
+  "cell_power": {
+    "1": 0.95
+  },
+  "metric": "logprob_per_token",
+  "pool": "the pilot's runs, averaged per change",
+  "change_by_run_noise": {
+    "shared_by_change": 0.016003952934610984,
+    "per_example": 0.12275586233466111
+  },
+  "truth_shrinkage": 0.3521408765324695,
+  "sesoi": 0.016142401360357633,
+  "xi": 0.016142401360357633,
+  "runs": 10,
+  "null_only": true,
+  "calibrated": false,
+  "levels": [
+    0.975
+  ],
+  "trials": 1000,
+  "null_trials": 4000,
+  "resamples": 10000,
+  "redraw": 0.0,
+  "seed": 43,
+  "steps": 10,
+  "size_floor": 1850,
+  "partitions_pooled": 400,
+  "partition_seeds_tried": 404,
+  "spread_targets": {
+    "pilot_lower_90": 0.0012020176775640564,
+    "pilot_estimate": 0.001427439569823186,
+    "sizing_bound_90": 0.0017977528257306996,
+    "pilot_upper_99": 0.002193010709773716
+  },
+  "points_simulated": [
+    "pilot_lower_90",
+    "pilot_estimate",
+    "sizing_bound_90",
+    "pilot_upper_99"
+  ],
+  "calibration_changes": 1710,
+  "test_read": null,
+  "calibration_trials": 100,
+  "by_target": {
+    "pilot_lower_90": {
+      "calibration": {
+        "target": 0.0012020176775640564,
+        "sigma_run": 0.0,
+        "spread": 0.002041584116540947,
+        "floor": true
+      },
+      "null_false_positive": {
+        "0.975": 0.0
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {}
+    },
+    "pilot_estimate": {
+      "calibration": {
+        "target": 0.001427439569823186,
+        "sigma_run": 0.0,
+        "spread": 0.002041584116540947,
+        "floor": true
+      },
+      "null_false_positive": {
+        "0.975": 0.0
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {}
+    },
+    "sizing_bound_90": {
+      "calibration": {
+        "target": 0.0017977528257306996,
+        "sigma_run": 0.0,
+        "spread": 0.002041584116540947,
+        "floor": true
+      },
+      "null_false_positive": {
+        "0.975": 0.0
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {}
+    },
+    "pilot_upper_99": {
+      "calibration": {
+        "target": 0.002193010709773716,
+        "sigma_run": 0.000498046875,
+        "spread": 0.002195224631985126,
+        "floor": false,
+        "spread_at_zero": 0.002041584116540947
+      },
+      "null_false_positive": {
+        "0.975": 0.00025
+      },
+      "critical_p": null,
+      "null_false_positive_calibrated": null,
+      "null_reads_absent": {
+        "0.975": 1.0
+      },
+      "reproducibility_failure": 0.0,
+      "by_level": {}
+    }
+  },
+  "provenance": {
+    "generated_at": "2026-12-27T12:44:38.973946+00:00",
+    "git": {
+      "commit": "64e94f5a3575a086d7d784bef3d6b2704ba9328c",
+      "branch": "HEAD"
+    },
+    "python": "3.13.15",
+    "platform": "Linux-6.18.68-6-aarch64-with-glibc2.34",
+    "packages": {
+      "torch": "2.14.0+cu130",
+      "transformers": "5.17.0",
+      "peft": "0.20.0",
+      "pygments": "2.21.0"
+    }
+  }
+}

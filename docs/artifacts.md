@@ -2,7 +2,7 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 1166 artifacts under
+repository. This page is generated from those scripts: 1176 artifacts under
 80 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
@@ -432,6 +432,7 @@ An organization's K under the coverage rule, as the K source a test read takes (
 
 | artifact |
 |---|
+| `k-coverage-apache-likelihood.json` |
 | `k-coverage-dotnet-likelihood.json` |
 | `k-coverage-openstack-likelihood-chains.json` |
 | `k-coverage-openstack-likelihood-split-other-chains.json` |
@@ -877,6 +878,14 @@ Operating characteristics of a cell over repeated partitions at the registered K
 
 | artifact |
 |---|
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k10-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k12-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k15-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k20-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k25-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k30-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k35-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k40-null.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k10-null-refused-rate.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k10-null.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k12-null-refused-rate.json` |
@@ -885,6 +894,7 @@ Operating characteristics of a cell over repeated partitions at the registered K
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k15-null.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20-null-refused-rate.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20-null.json` |
+| `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k25-null-refused-rate.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k25-null.json` |
 | `partition-sensitivity-dotnet-rp1.0-logprob_per_token-k30-null-refused-rate.json` |
