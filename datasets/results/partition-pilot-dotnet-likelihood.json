@@ -45,7 +45,33 @@
     0.975
   ],
   "window": "development",
-  "sensitivity": null,
+  "sensitivity": {
+    "file": "datasets/results/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json",
+    "org": "dotnet",
+    "cell": [
+      "H1",
+      null
+    ],
+    "runs": 20,
+    "spread_target": "sizing_bound_90",
+    "cells": 1,
+    "spread_targets": {
+      "pilot_lower_90": 0.004676949155190858,
+      "pilot_estimate": 0.0055540466789971805,
+      "sizing_bound_90": 0.0069949042484819075,
+      "pilot_upper_99": 0.008532819257023034
+    },
+    "planned_changes": 2925,
+    "refused_changes": 3445,
+    "metric": "logprob_per_token",
+    "cluster_unit": {
+      "unit": "change",
+      "file": null,
+      "sha256": null,
+      "planned_ratio": null
+    },
+    "calibrated": false
+  },
   "planted_convention": null,
   "outcome_neutral_runs": [
     {
@@ -203,13 +229,13 @@
     }
   },
   "verdicts": {
-    "0.975": "inconclusive"
+    "0.975": "bounded"
   },
   "four_way": {
-    "0.975": "inconclusive"
+    "0.975": "bounded"
   },
   "below": {
-    "0.975": false
+    "0.975": true
   },
   "calibrated": false,
   "within_sesoi": {
@@ -223,7 +249,7 @@
   "bootstrap_se": 0.003075765569313178,
   "resamples": 10000,
   "bounds": {
-    "0.975": null
+    "0.975": 0.0060546875
   },
   "examples": 750,
   "dropped": 0,
@@ -267,10 +293,10 @@
   },
   "joint": null,
   "provenance": {
-    "generated_at": "2026-12-25T12:32:23.370415+00:00",
+    "generated_at": "2026-12-28T17:37:43.721251+00:00",
     "git": {
-      "commit": "dc490a79042f68fe65cdbffe8a03cf8e60d0e06c",
-      "branch": "feat/member-pilot-results"
+      "commit": "85f3ff8b76e580b1097592f50728a729e0d2bd3a",
+      "branch": "feat/apache-k"
     },
     "python": "3.14.4",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",

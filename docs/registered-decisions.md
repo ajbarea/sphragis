@@ -635,8 +635,8 @@ token at the 90% sizing bound, below δ (`partition-sensitivity-dotnet-rp1.0-log
 Apache's projection was not refused, so its K is read at one size, 13,794 changes, the projection rounded down.
 The null holds there at the grid's first K, so **Apache K = 10** (`k-coverage-apache-likelihood.json`). The
 simulation cannot spread Apache's runs as little as its sizing bound, 0.0018, so that point was read at the
-simulation's floor, 0.0020. Apache's bound at that K is not simulated yet, and its K rests on the rule for
-held-out examples too long for the model, which is not filed yet.
+simulation's floor, 0.0020 ("Weak points", below). This K holds only if the rule for held-out examples too long
+for the model is filed as proposed. Apache's bound at that K is not read yet.
 
 *Weak points.* The rate rests on two months and 385 changes: counting error alone gives a 95% range
 of about 2,600 to 3,200, and the capture model corrects the second month heavily. The rule was
@@ -645,6 +645,10 @@ the smaller size is the lenient one, which is why K is read at both. If arrivals
 registered small-window rule applies. If the window exceeds 3,445 changes, more false positives than
 nominal are possible, and no registered rule reads that unless the spread rule applies; every member
 and organization has this exposure past its projection.
+An open case, found on 2026-12-28: the registered text does not say how K is read when a pilot's sizing bound is
+below the smallest spread the simulation can reach, as Apache's is. `partition_sensitivity.py` reads the point at that
+smallest spread and records it (`floor`). How the null behaves at a smaller spread is untested, so neither
+direction is claimed. No rule is made here, since the result is known; the case is for the planned OSF update.
 
 ### Backports on GitHub: by release branch, except where a repository merges back (2026-12-22)
 

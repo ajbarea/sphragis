@@ -12678,11 +12678,12 @@ The smallest K within nominal is 10, the grid's first, and the reproducibility K
 - **The null was read slightly above the spread the rule names.** Apache's pilot runs agree closely: the 90% bound of
   their spread is 0.0018. The simulated runs spread by 0.0020 at K = 10 with no run shift added, from partitions and change
   noise alone, so the simulation cannot go as low as the bound. OpenStack's two lowest points sat at such a floor
-  (2026-10-09), but not its sizing bound. Apache's lowest three points are therefore one simulation, not three.
+  (2026-10-09), and .NET's lowest does (0.0051 against 0.0047), but neither one's sizing bound. Apache's lowest three points are therefore one simulation, not three.
   `partition_sensitivity.py` records this as `floor` and reads the point there, as it did for OpenStack. The
-  registered text does not name the case at the sizing bound. K = 10 also holds at the 99% bound, 0.0022, which the
-  simulation does reach (0.00025). Nothing below the floor could be simulated.
-- **A rate this far below nominal is a cautious test, not a free one.** Under a true null the interval reads above
+  registered text does not name the case at the sizing bound: it is left open for the planned OSF update (registered
+  decisions, ".NET's planned test size", "Weak points"). K = 10 also holds at the 99% bound, 0.0022, which the
+  simulation does reach (0.00025). Nothing below the floor could be simulated, so how the null behaves there is untested.
+- **At the spreads simulated, the test is cautious, not free.** Under a true null the interval reads above
   zero much less often than it is allowed to, which can cost power. The rates rise with K, from 0 to
   0.0015. The reason was not tested. What it costs is what Apache's bound will show.
 - **It rests on a rule not yet filed.** Apache's pilot leaves out one example too long for the model, under the
@@ -12719,13 +12720,16 @@ never disagree by more than δ.
 interval [-0.0001, +0.0138], because a cell is read bounded only once its simulation exists. It exists now, and the
 interval's upper end is below δ, so the same pilot read with it (`partition_pilot.py --replication --sensitivity
 ... --spread-target sizing_bound_90`) is **bounded**: no effect was shown, and one as large as δ is
-excluded. Estimate and interval are unchanged. `partition-pilot-dotnet-likelihood.json` was not written
-again, since .NET's K and bound were made from it, so it still says inconclusive. It is a development reading over 383
-changes and binds no verdict.
+excluded. `partition-pilot-dotnet-likelihood.json` was written again with it, as Wikimedia's was on 2026-11-11 (PR
+#263). Only the bound, the verdict fields, the simulation's record and the provenance changed: the estimate, the
+interval and every run are as they were. .NET's K and bound name the pilot by its path and their own commits, 3cacf80 and
+84e9f6b, which hold the earlier file. K made again from the new file differs in its provenance alone. The
+sensitivities' file beside it was not written again and still says inconclusive. It is a development reading over
+383 changes and binds no verdict.
 
 No K, seed or threshold was changed after either simulation was read, and nothing was simulated again.
 
-**What follows.** Apache's bound, the full simulation at K = 10 and 13,794 changes, is not submitted. It needs more
-time than .NET's 36-hour limit. .NET's full run took 5.9 times its null-only run at the same K, and
+**What follows.** Apache's bound, the full simulation at K = 10 and 13,794 changes, is submitted: TIGRIS 1485534,
+2026-12-28 12:34, pinned at 84e9f6b. Its limit is 96 hours, not .NET's 36. .NET's full run took 5.9 times its null-only run at the same K, and
 Apache's null at K = 10 took 8:00:32, so about 47 hours. Nodes differ too: Apache's K = 15 ran longer than its K = 20,
 18:58:28 against 11:42:13. No test data has been requested or read.
