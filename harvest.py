@@ -81,6 +81,9 @@ K_COVERAGE_OS_CHAINS = f"{RESULTS}/k-coverage-openstack-likelihood-chains.json"
 K_COVERAGE_WM_CHAINS = f"{RESULTS}/k-coverage-wikimedia-likelihood-chains.json"
 K_COVERAGE_QT_CHAINS = f"{RESULTS}/k-coverage-qt-likelihood-chains.json"
 K_COVERAGE_NET = f"{RESULTS}/k-coverage-dotnet-likelihood.json"
+K_COVERAGE_APACHE = f"{RESULTS}/k-coverage-apache-likelihood.json"
+NET_BOUND = f"{RESULTS}/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json"
+APACHE_NULL_K10 = f"{RESULTS}/partition-sensitivity-apache-rp1.0-logprob_per_token-k10-null.json"
 SESOI = f"{RESULTS}/likelihood-sesoi.json"
 CENSORING = f"{RESULTS}/censoring.json"
 MARKER_1 = f"{RESULTS}/calibration-marker-1.json"
@@ -596,6 +599,52 @@ CLAIMS: list[tuple[Any, ...]] = [
         K_COVERAGE_NET,
         ["grid", "#runs=15", "null_false_positive", "0.975"],
         {"exact": True},
+    ),
+    (
+        "rd_net_bound",
+        "registered-decisions.md",
+        "+0.0061",
+        NET_BOUND,
+        [
+            "by_target",
+            "sizing_bound_90",
+            "by_level",
+            "0.975",
+            "by_cells",
+            "1",
+            "minimum_detectable_effect",
+        ],
+    ),
+    (
+        "rd_k_apache",
+        "registered-decisions.md",
+        "10",
+        K_COVERAGE_APACHE,
+        ["runs"],
+        {"after": "Apache K = "},
+    ),
+    (
+        "rd_k_apache_planned",
+        "registered-decisions.md",
+        "13,794",
+        K_COVERAGE_APACHE,
+        ["planned_changes"],
+    ),
+    (
+        "rd_apache_sizing_bound",
+        "registered-decisions.md",
+        "0.0018",
+        K_COVERAGE_APACHE,
+        ["spread_targets", "sizing_bound_90"],
+        {"after": "its sizing bound, "},
+    ),
+    (
+        "rd_apache_floor",
+        "registered-decisions.md",
+        "0.0020",
+        APACHE_NULL_K10,
+        ["by_target", "sizing_bound_90", "calibration", "spread"],
+        {"after": "simulation's floor, "},
     ),
     (
         "rd_partition_fp_low_wm",

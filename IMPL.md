@@ -8,12 +8,11 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## Start here: the members' pilots, in this order
 
-Branch `feat/dotnet-k`, worktree `.claude/worktrees/dotnet-k`; run everything from it. Development data only.
+Branch `feat/apache-k`, worktree `.claude/worktrees/apache-k`; run everything from it. Development data only.
 
-**Where it stands (2026-12-27; research log, same date).** Steps 2 to 4 are done for both members. **.NET's K is 20**,
-at both planned sizes. **Next:** .NET's bound, step 6, ready and not submitted: it waits for a review of the K.
-Apache's K once its null grid is whole. **That grid is submitted: do not submit it again.** TIGRIS 1479062
-to 1479069 (K 10 to 40, pinned at 64e94f5, 2026-12-26 23:42), in `submitted-2026-12-26-k-apache.txt` beside the watch below.
+**Where it stands (2026-12-28; research log, same date).** Steps 2 to 5 are done for both members: **.NET's K is 20,
+Apache's is 10**, Apache's on condition that the length rule (#337) is filed as proposed. .NET's bound (step 6) is read:
+below δ. **Next:** read Apache's bound, step 6, when its job ends. It is submitted: do not submit it again.
 
 **0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
 and plant manifests back and prints one line. Exit 0 nothing new, 3 a failed job, 4 a run newly
@@ -72,7 +71,7 @@ end-of-line marker at 0.5 is run the same way: `submit-member.sh $ORG marker`, t
 passes goes into `cells.PLANT_BY_ORG`. If neither does, the organization is withdrawn, as registered
 (`cells.PLANT_ORDER`): report that before anything else is run for it.
 
-**5. K.** .NET's is done; Apache's grid is submitted (above). For a grid made again, commit and push the pilot first, since a pinned
+**5. K.** ✅ for both. For a grid made again, commit and push the pilot first, since a pinned
 job runs a pushed commit. Then submit the null at each K of the grid (10 12 15 20 25 30 35 40):
 
 ```bash
@@ -92,13 +91,15 @@ uv run --no-sync --no-active python scripts/k_coverage.py --org $ORG \
   --out datasets/results/k-coverage-$ORG-likelihood.json   # .NET: --refused-grid $S-k??-null-refused-rate.json
 ```
 
-**6. The bound.** The submission of step 5 with `RUNS=<K>` and no `NULL_ONLY` or `PLANNED_FROM`. .NET's, at
-2,925 changes, 📋 not submitted (`C` as in step 5; from a clean, pushed checkout):
+**6. The bound.** The submission of step 5 with `RUNS=<K>` and no `NULL_ONLY` or `PLANNED_FROM`. .NET's is ✅ (1479864,
+13:30:49). **Apache's is submitted: do not submit it again.** TIGRIS 1485534 (K = 10, 13,794 changes, pinned at 84e9f6b,
+2026-12-28 12:34, 96 h limit), in `submitted-2026-12-28-bound-apache.txt` beside the watch. About 47 h by .NET's
+ratio, on nodes that differ by up to twice. TIGRIS closes on 2027-01-05 at 08:00.
 
-```bash
-make submit-pinned JOB=partition_sensitivity CPU_ONLY=1 TIME=36:00:00 \
-  SBATCH_ARGS="--cpus-per-task=32 --export=ALL,ORG=dotnet,METRIC=logprob_per_token,RUN_TAG=rp1.0,CELLS=1,CORPUS_WINDOWS=$C,RUNS=20"
-```
+Once whole, copy `partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json` into `datasets/results/`, print its table
+with `scripts/log_tables.py sensitivity`, and read Apache's pilot again with it: step 3 with `--sensitivity <that file>
+--spread-target sizing_bound_90`, as .NET's was. Only the bound, the verdict fields, the simulation's record and the
+provenance may change.
 
 **7. Record it.** Research log entry with figures from the artifacts, weak results as they are; real
 GPU-hours from `sacct` for Apache's test read; the table under "Ready for 2027-02-01"; `git add` the
@@ -119,10 +120,10 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
     is removed. The branch `keep/decode-332-e24ee17` stays on origin: the research log cites its
     commit b13949b.
 
-- **Issue #312, the replication members' development pilots (branch `feat/dotnet-k`).**
+- **Issue #312, the replication members' development pilots (branch `feat/apache-k`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
   #316, #320). Both members' pilots and check 5 are read and published (research log, 2026-12-25 and
-  2026-12-26), and .NET's K (2026-12-27). Next: "Start here", above.
+  2026-12-26), .NET's K (2026-12-27), its bound and Apache's K (2026-12-28). Next: "Start here", above.
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/test_censoring.py
   tests/unit/experiment/test_neutral.py`.
 
@@ -302,9 +303,9 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    | Readers and a test-window run path follow the seal (#302) | ✅ PR #315 |
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
-   | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); ✅ K's null simulated at both sizes; 📋 the bound at 2,925 |
+   | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); ✅ K's null simulated at both sizes; ✅ the bound at 2,925 |
    | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, one pass a run since #332, so about 330 GPU-hours at K = 10, and about 2 hours a run for scoring (research log, 2026-12-26) |
-   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | Pilots ✅: .NET inconclusive, Apache supported but far below δ. K: ✅ .NET 20, 📋 Apache (grid running). 📋 simulations after K |
+   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | Pilots ✅: .NET bounded, read with its simulation; Apache supported but far below δ. K ✅: .NET 20; Apache 10, only if the length rule (#337, not filed) is taken as proposed, else made again. Simulation at that K: ✅ .NET, below δ; 📋 Apache, submitted (1485534) |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | ✅ Apache on δ's plant, 10 of 10; .NET on the marker, 10 of 10, after δ's plant failed there, 6 of 10 |
    | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots ✅. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |

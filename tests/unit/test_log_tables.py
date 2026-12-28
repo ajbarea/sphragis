@@ -75,6 +75,10 @@ TABLES = {
     ".NET's K at both sizes": lambda: log_tables.k_coverage(
         RESULTS / "k-coverage-dotnet-likelihood.json"
     ),
+    "Apache's K": lambda: log_tables.k_coverage(RESULTS / "k-coverage-apache-likelihood.json"),
+    ".NET at K = 20, at 97.5% alone": lambda: log_tables.sensitivity(
+        RESULTS / "partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json"
+    ),
     "s split, OpenStack and Wikimedia": lambda: log_tables.split(["openstack", "wikimedia"]),
     "s split, Qt": lambda: log_tables.split(["qt"]),
     "s split without lexer-unsure rows": lambda: log_tables.split(

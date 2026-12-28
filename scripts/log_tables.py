@@ -48,24 +48,27 @@ def _percent(level: str) -> str:
 
 
 def sensitivity(path: Path) -> str:
-    """A partition simulation's detectable effects over one to three cells, by spread point."""
+    """A partition simulation's detectable effects over one to three cells, by spread point, at the
+    levels it was simulated at (a replication member's has 97.5% alone)."""
     report = json.loads(path.read_text())
+    simulated = report["by_target"][SPREAD_POINTS[0]]["by_level"]
+    levels = [level for level in LEVELS if level in simulated]
     rows = []
     for point in SPREAD_POINTS:
         target = report["by_target"][point]
         cells = [point.replace("_", " "), f"{target['calibration']['sigma_run']:.4f}"]
-        for level in LEVELS:
+        for level in levels:
             effects = [
                 c["minimum_detectable_effect"]
                 for c in target["by_level"][level]["by_cells"].values()
             ]
             low, high = f"{min(effects):.4f}", f"{max(effects):.4f}"
             cells.append(low if len(effects) == 1 else f"{low} to {high}")
-        cells += [str(target["null_false_positive"][level]) for level in LEVELS]
+        cells += [str(target["null_false_positive"][level]) for level in levels]
         rows.append(cells)
     header = ["spread point", "sigma_run"]
-    header += [f"detectable, {_percent(level)}" for level in LEVELS]
-    header += [f"null false positive, {_percent(level)}" for level in LEVELS]
+    header += [f"detectable, {_percent(level)}" for level in levels]
+    header += [f"null false positive, {_percent(level)}" for level in levels]
     return _table(header, rows)
 
 
