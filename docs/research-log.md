@@ -12670,7 +12670,8 @@ sizing bound. `k-coverage-apache-likelihood.json`:
 | 35 | 0.001 | yes |
 | 40 | 0.0015 | yes |
 
-The smallest K within nominal is 10, the grid's first, and the reproducibility K is 10, so **Apache's K is 10**.
+The smallest K within nominal is 10, the grid's first, and the reproducibility K is 10, so **Apache's K is 10**, provided
+the rule for over-long examples is filed (last point below).
 
 - **The margin is wide, unlike .NET's.** At K = 10 none of the 4,000 null studies reads above zero. The exact 95%
   interval on that rate ends at 0.0009, against 0.0125 allowed. No K of the grid fails: the highest rate is 0.0015, at
@@ -12680,7 +12681,7 @@ The smallest K within nominal is 10, the grid's first, and the reproducibility K
   noise alone, so the simulation cannot go as low as the bound. OpenStack's two lowest points sat at such a floor
   (2026-10-09), and .NET's lowest does (0.0051 against 0.0047), but neither one's sizing bound. Apache's lowest three points are therefore one simulation, not three.
   `partition_sensitivity.py` records this as `floor` and reads the point there, as it did for OpenStack. The
-  registered text does not name the case at the sizing bound: it is left open for the planned OSF update (registered
+  registered text does not name the case at the sizing bound: it is left open for the third OSF update (registered
   decisions, ".NET's planned test size", "Weak points"). K = 10 also holds at the 99% bound, 0.0022, which the
   simulation does reach (0.00025). Nothing below the floor could be simulated, so how the null behaves there is untested.
 - **At the spreads simulated, the test is cautious, not free.** Under a true null the interval reads above

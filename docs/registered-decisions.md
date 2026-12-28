@@ -607,8 +607,9 @@ chains for test changes, was proposed the same day, and the author decided it on
 update that holds it. All five are in the second OSF update, filed and accepted on 2026-12-24, before
 the test window is fetched (the first, of 2026-12-19, changed what opens the seal). A sixth step,
 the held-out examples too long for the model, was proposed on 2026-12-25 and is not the author's
-decision yet: the author decides it by filing the third update, which holds it alone, before the
-test window is fetched. The paper reports each step as a deviation or an unregistered step. No
+decision yet: the author decides it by filing the third update before the test window is fetched.
+Since 2026-12-26 that update is planned as one combined filing, which also takes what the members'
+pilots turn up. The paper reports each step as a deviation or an unregistered step. No
 hypothesis, metric, interval, pass rule or δ changes. Clarifications of registered wording, such as
 whose commit message counts for a GitHub AI trailer, are dated in the research log.
 
@@ -648,7 +649,7 @@ and organization has this exposure past its projection.
 An open case, found on 2026-12-28: the registered text does not say how K is read when a pilot's sizing bound is
 below the smallest spread the simulation can reach, as Apache's is. `partition_sensitivity.py` reads the point at that
 smallest spread and records it (`floor`). How the null behaves at a smaller spread is untested, so neither
-direction is claimed. No rule is made here, since the result is known; the case is for the planned OSF update.
+direction is claimed. No rule is made here, since the result is known; the case is for the third OSF update.
 
 ### Backports on GitHub: by release branch, except where a repository merges back (2026-12-22)
 
