@@ -637,7 +637,11 @@ Apache's projection was not refused, so its K is read at one size, 13,794 change
 The null holds there at the grid's first K, so **Apache K = 10** (`k-coverage-apache-likelihood.json`). The
 simulation cannot spread Apache's runs as little as its sizing bound, 0.0018, so that point was read at the
 simulation's floor, 0.0020 ("Weak points", below). This K holds only if the rule for held-out examples too long
-for the model is filed as proposed. Apache's bound at that K is not read yet.
+for the model is filed as proposed.
+Under the same condition, Apache's simulation at that K, read on 2026-12-30, detects +0.0015 nats per token at
+the same point, below δ (`partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json`). With no run shift, the
+simulated spread shrinks as the window grows; if Apache's real one does not, its
+test can detect only a larger effect, and its false positives can be more frequent than simulated.
 
 *Weak points.* The rate rests on two months and 385 changes: counting error alone gives a 95% range
 of about 2,600 to 3,200, and the capture model corrects the second month heavily. The rule was
@@ -650,6 +654,14 @@ An open case, found on 2026-12-28: the registered text does not say how K is rea
 below the smallest spread the simulation can reach, as Apache's is. `partition_sensitivity.py` reads the point at that
 smallest spread and records it (`floor`). How the null behaves at a smaller spread is untested, so neither
 direction is claimed. No rule is made here, since the result is known; the case is for the third OSF update.
+*An option for that update, proposed on 2026-12-30 and not decided.* The case is read K by K. At a K where the simulated
+runs with no run shift, on the pilot's own number of changes, already spread more than the sizing bound, the run shift is
+set to zero and the point is read there. That K then holds only if its null holds at that point and at the pilot's 99% bound, a second condition for this
+case alone; if its simulated spread is above the 99% bound too, it does not hold. The coverage K is the smallest that
+holds, and the rest of the registered rule is unchanged. The detectable effect is read at the K taken, at that
+point. The report gives both spreads and says that the null is untested below the simulated one. If no K of the grid
+holds, the case is decided and reported on its own. It changes neither Apache's K nor its bound, and it was written with both known. Its
+sources, what speaks against it and a stronger alternative are in the research log, 2026-12-30.
 
 ### Backports on GitHub: by release branch, except where a repository merges back (2026-12-22)
 

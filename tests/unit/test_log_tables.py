@@ -79,6 +79,9 @@ TABLES = {
     ".NET at K = 20, at 97.5% alone": lambda: log_tables.sensitivity(
         RESULTS / "partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json"
     ),
+    "Apache at K = 10, at 97.5% alone": lambda: log_tables.sensitivity(
+        RESULTS / "partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json"
+    ),
     "s split, OpenStack and Wikimedia": lambda: log_tables.split(["openstack", "wikimedia"]),
     "s split, Qt": lambda: log_tables.split(["qt"]),
     "s split without lexer-unsure rows": lambda: log_tables.split(

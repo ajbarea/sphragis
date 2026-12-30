@@ -1,0 +1,32 @@
+{
+  "org": "apache",
+  "metric": "logprob_per_token",
+  "pilot": "datasets/results/partition-pilot-apache-likelihood.json",
+  "simulation": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json",
+  "runs": 22,
+  "examples": 3556,
+  "changes": 1710,
+  "sum_squared_change_sizes": 15772,
+  "run_mean_variance": 2.302743755430668e-06,
+  "from_change_noise": 4.557087997076642e-06,
+  "run_wide_variance": -2.2543442416459736e-06,
+  "run_wide_share_of_shared": -0.008801682597222037,
+  "confidence": 0.9,
+  "run_mean_variance_upper": 3.6524990376530056e-06,
+  "run_wide_variance_upper": -9.04588959423636e-07,
+  "run_wide_share_of_shared_upper": -0.00353180528275706,
+  "misplaced_on_run_mean_upper": 0.0,
+  "worst_case_on_run_mean": 3.1946096177679043e-07,
+  "provenance": {
+    "generated_at": "2026-12-30T18:12:31.016286+00:00",
+    "git": {
+      "commit": "6a75d956db79ac374b1cb44f5ce0c9d2138437bd",
+      "branch": "fa-bound-apache"
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "pygments": "2.21.0"
+    }
+  }
+}

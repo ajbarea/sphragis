@@ -83,6 +83,7 @@ K_COVERAGE_QT_CHAINS = f"{RESULTS}/k-coverage-qt-likelihood-chains.json"
 K_COVERAGE_NET = f"{RESULTS}/k-coverage-dotnet-likelihood.json"
 K_COVERAGE_APACHE = f"{RESULTS}/k-coverage-apache-likelihood.json"
 NET_BOUND = f"{RESULTS}/partition-sensitivity-dotnet-rp1.0-logprob_per_token-k20.json"
+APACHE_BOUND = f"{RESULTS}/partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json"
 APACHE_NULL_K10 = f"{RESULTS}/partition-sensitivity-apache-rp1.0-logprob_per_token-k10-null.json"
 SESOI = f"{RESULTS}/likelihood-sesoi.json"
 CENSORING = f"{RESULTS}/censoring.json"
@@ -645,6 +646,21 @@ CLAIMS: list[tuple[Any, ...]] = [
         APACHE_NULL_K10,
         ["by_target", "sizing_bound_90", "calibration", "spread"],
         {"after": "simulation's floor, "},
+    ),
+    (
+        "rd_apache_bound",
+        "registered-decisions.md",
+        "+0.0015",
+        APACHE_BOUND,
+        [
+            "by_target",
+            "sizing_bound_90",
+            "by_level",
+            "0.975",
+            "by_cells",
+            "1",
+            "minimum_detectable_effect",
+        ],
     ),
     (
         "rd_partition_fp_low_wm",

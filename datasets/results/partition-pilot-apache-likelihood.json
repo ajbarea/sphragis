@@ -45,7 +45,33 @@
     0.975
   ],
   "window": "development",
-  "sensitivity": null,
+  "sensitivity": {
+    "file": "datasets/results/partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json",
+    "org": "apache",
+    "cell": [
+      "H1",
+      null
+    ],
+    "runs": 10,
+    "spread_target": "sizing_bound_90",
+    "cells": 1,
+    "spread_targets": {
+      "pilot_lower_90": 0.0012020176775640564,
+      "pilot_estimate": 0.001427439569823186,
+      "sizing_bound_90": 0.0017977528257306996,
+      "pilot_upper_99": 0.002193010709773716
+    },
+    "planned_changes": 13794,
+    "refused_changes": null,
+    "metric": "logprob_per_token",
+    "cluster_unit": {
+      "unit": "change",
+      "file": null,
+      "sha256": null,
+      "planned_ratio": null
+    },
+    "calibrated": false
+  },
   "planted_convention": null,
   "outcome_neutral_runs": [
     {
@@ -218,10 +244,10 @@
     "0.975": "supported"
   },
   "four_way": {
-    "0.975": "supported"
+    "0.975": "supported, below SESOI"
   },
   "below": {
-    "0.975": false
+    "0.975": true
   },
   "calibrated": false,
   "within_sesoi": {
@@ -235,7 +261,7 @@
   "bootstrap_se": 0.0007929000458310834,
   "resamples": 10000,
   "bounds": {
-    "0.975": null
+    "0.975": 0.00146484375
   },
   "examples": 3556,
   "dropped": 0,
@@ -279,10 +305,10 @@
   },
   "joint": null,
   "provenance": {
-    "generated_at": "2026-12-26T16:33:59.650135+00:00",
+    "generated_at": "2026-12-30T18:10:24.826485+00:00",
     "git": {
-      "commit": "ac6d1e24cee34138f62a25f501aefc55dd7b2b98",
-      "branch": "feat/member-readings-1226"
+      "commit": "6a75d956db79ac374b1cb44f5ce0c9d2138437bd",
+      "branch": "fa-bound-apache"
     },
     "python": "3.14.4",
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
