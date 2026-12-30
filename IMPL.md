@@ -8,29 +8,26 @@ Figures are quoted from artifacts through `scripts/reading.py`, never transcribe
 
 ## Start here: the members' pilots, in this order
 
-Branch `feat/apache-k`, worktree `.claude/worktrees/apache-k`; run everything from it. Development data only.
+Branch `fa-bound-apache`, worktree `.claude/worktrees/fa-bound`. Development data only.
 
-**Where it stands (2026-12-28; research log, same date).** Steps 2 to 5 are done for both members: **.NET's K is 20,
-Apache's is 10**, Apache's on condition that the length rule (#337) is filed as proposed. .NET's bound (step 6) is read:
-below δ. **Next:** read Apache's bound, step 6, when its job ends. It is submitted: do not submit it again.
+**Where it stands (2026-12-30; research log, same date).** Steps 2 to 6 are done for both members: **.NET's K is 20,
+Apache's is 10**, and both bounds are below δ. Apache's K and bound hold only if the length rule (#337, not filed) is taken as
+proposed; otherwise its pilot, K and bound are made again by steps 3, 5 and 6. **Next:** the third OSF update, one combined
+filing planned for mid-January (#340). It is to carry the length rule, still a proposal, and may take the option for a pilot
+whose sizing bound is below the simulation's lowest spread (registered decisions, ".NET's planned test size", "Weak points").
 
-**0. Look.** `python3 ~/ajsoftworks/sphragis-data-local/github/pilot-watch.py` copies logs, results
-and plant manifests back and prints one line. Exit 0 nothing new, 3 a failed job, 4 a run newly
-whole, 6 login needed, 7 cluster down. It never submits. Its runs are the lines of
-`submitted-*.txt` beside it: a resubmitted job's id replaces the failed one there, new jobs get a new
-file, and a new pinned commit goes into its `PINS`.
+**0. The pilot watch is retired (2026-12-30).** All 250 jobs are done and copied; `pilot-watch.py` has nothing left to
+watch. Results, logs and accounting (`sacct-2026-12-29.txt`) stay in `~/ajsoftworks/sphragis-data-local/github/pilots/`.
 
-**1. A failed job comes first.** Its log is `pilots/logs/sphragis-<job>-<id>.log` beside the watch.
-The jobs after it in the chain never start. `submit-member.sh <org> <pilot|planted|marker>
-<first-run>`, beside the watch, submits every run from that one on, from the `fa-pilots` checkout. Use
-it only where the training run itself has no result: `partition_run` stops on an existing one, and what
-follows it in the chain then never starts. Where only scoring failed, submit that step alone, with its
-own `make submit-pinned` line. **A new member run is two steps, training then scoring, once it is
-pinned at or after 5518c55 (PR #336):** the scoring job reads the run's own decode and needs no
-`decoder_check` between them. An older pin still needs all three, and `fa-pilots` is older: bring main
+**1. If a member run is ever made again.** `submit-member.sh <org> <pilot|planted|marker> <first-run>`, in
+`sphragis-data-local/github/`, submits every run from that one on, from the `fa-pilots` checkout. Use it only where the
+training run itself has no result: `partition_run` stops on an existing one, and what follows it in the chain then never
+starts. Where only scoring failed, submit that step alone, with its own `make submit-pinned` line. **A new member run is
+two steps, training then scoring, once it is pinned at or after 5518c55 (PR #336):** the scoring job reads the run's own
+decode and needs no `decoder_check` between them. An older pin still needs all three, and `fa-pilots` is older: bring main
 into it before the script drops that step.
 
-Steps 2 to 4 are done for both members, and are kept for a run made again.
+Steps 2 to 6 are done for both members, and are kept for a run made again.
 
 **2. Publish an organization's runs once its 22 pilot runs are whole.** A running job's result is an
 empty file, which the `find` below leaves out. The key is in the main checkout's `.env`, and its id
@@ -81,8 +78,8 @@ make submit-pinned JOB=partition_sensitivity CPU_ONLY=1 TIME=06:00:00 \
 ```
 
 .NET takes each a second time with `,PLANNED_FROM=refused` (3,445 changes), and `TIME=12:00:00` from K = 30 on.
-Apache (13,795): 36 h up to K = 20, 48 h above; its smoke run (1478291) took 9 min 13 s. The watch brings the results to
-`$P/results/`; copy the `partition-sensitivity-$ORG-*` files into `datasets/results/`, then:
+Apache (13,795): 36 h up to K = 20, 48 h above. Bring the results to `$P/results/`; copy the
+`partition-sensitivity-$ORG-*` files into `datasets/results/`, then:
 
 ```bash
 S=datasets/results/partition-sensitivity-$ORG-rp1.0-logprob_per_token
@@ -91,19 +88,13 @@ uv run --no-sync --no-active python scripts/k_coverage.py --org $ORG \
   --out datasets/results/k-coverage-$ORG-likelihood.json   # .NET: --refused-grid $S-k??-null-refused-rate.json
 ```
 
-**6. The bound.** The submission of step 5 with `RUNS=<K>` and no `NULL_ONLY` or `PLANNED_FROM`. .NET's is ✅ (1479864,
-13:30:49). **Apache's is submitted: do not submit it again.** TIGRIS 1485534 (K = 10, 13,794 changes, pinned at 84e9f6b,
-2026-12-28 12:34, 96 h limit), in `submitted-2026-12-28-bound-apache.txt` beside the watch. About 47 h by .NET's
-ratio, on nodes that differ by up to twice. TIGRIS closes on 2027-01-05 at 08:00.
+**6. The bound.** ✅ for both: .NET's 1479864 (13:30:49), Apache's 1485534 (32:01:05). For one made again: the
+submission of step 5 with `RUNS=<K>` and no `NULL_ONLY` or `PLANNED_FROM` (Apache's with `TIME=96:00:00`), then step 3
+with `--sensitivity <its file> --spread-target sizing_bound_90`. Only the bound, the verdict fields, the simulation's
+record and the provenance may change. Print its table with `scripts/log_tables.py sensitivity`.
 
-Once whole, copy `partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json` into `datasets/results/`, print its table
-with `scripts/log_tables.py sensitivity`, and read Apache's pilot again with it: step 3 with `--sensitivity <that file>
---spread-target sizing_bound_90`, as .NET's was. Only the bound, the verdict fields, the simulation's record and the
-provenance may change.
-
-**7. Record it.** Research log entry with figures from the artifacts, weak results as they are; real
-GPU-hours from `sacct` for Apache's test read; the table under "Ready for 2027-02-01"; `git add` the
-results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
+**7. Record it.** Research log entry with figures from the artifacts, weak results as they are; the table under "Ready for
+2027-02-01"; `git add` the results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
 
 ## In flight
 
@@ -120,10 +111,11 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
     is removed. The branch `keep/decode-332-e24ee17` stays on origin: the research log cites its
     commit b13949b.
 
-- **Issue #312, the replication members' development pilots (branch `feat/apache-k`).**
+- **Issue #312, the replication members' development pilots (branch `fa-bound-apache`).**
   Seals, the exact near-duplicate filter, both projections and the capture model are merged (PRs
   #316, #320). Both members' pilots and check 5 are read and published (research log, 2026-12-25 and
-  2026-12-26), .NET's K (2026-12-27), its bound and Apache's K (2026-12-28). Next: "Start here", above.
+  2026-12-26), .NET's K (2026-12-27), its bound and Apache's K (2026-12-28), and Apache's bound (2026-12-30). Next:
+  "Start here", above.
   Verify: `uv run pytest tests/unit/corpus/test_dedup.py tests/unit/test_censoring.py
   tests/unit/experiment/test_neutral.py`.
 
@@ -304,8 +296,8 @@ results, then `make docs-index`. PR, fresh Opus reviews until clean, merge.
    | Dedup fast enough for 25 months of Apache | ✅ PR #316, same output on all five corpora |
    | Apache: test-size projection | ✅ 13,795 changes |
    | .NET: test-size projection | ✅ 2,925 changes from the development rate, 3,445 from the refused one (`project-windows-dotnet-v3.json`); ✅ K's null simulated at both sizes; ✅ the bound at 2,925 |
-   | Apache: compute for the test read | ❌ unplanned: about 33 hours a decoding pass from its pilot's jobs, one pass a run since #332, so about 330 GPU-hours at K = 10, and about 2 hours a run for scoring (research log, 2026-12-26) |
-   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | Pilots ✅: .NET bounded, read with its simulation; Apache supported but far below δ. K ✅: .NET 20; Apache 10, only if the length rule (#337, not filed) is taken as proposed, else made again. Simulation at that K: ✅ .NET, below δ; 📋 Apache, submitted (1485534) |
+   | Apache: compute for the test read | ❌ unplanned: about 35 GPU-hours a run from its 32 finished runs, scoring included, so about 350 at K = 10 (its K only if #337 is taken as proposed), without the rank-256 rerun (research log, 2026-12-30). The training job also decodes, so one job runs about 33 hours |
+   | Apache, .NET: pilot (22 runs each), K, one-cell simulation | Pilots ✅: .NET bounded, read with its simulation; Apache supported, below δ, read with its simulation. K ✅: .NET 20; Apache 10. Simulation at that K ✅: both detect effects below δ. Apache's K and bound hold only if the length rule (#337, not filed) is taken as proposed, else they are made again |
    | Apache, .NET: check 5 (10 runs each on δ's plant, the marker if it fails) | ✅ Apache on δ's plant, 10 of 10; .NET on the marker, 10 of 10, after δ's plant failed there, 6 of 10 |
    | Apache, .NET: the four registered H1 sensitivities | layout ✅ (not informative for .NET's C#); AI trailers ✅ and checkpoint lookup ✅ on development; backports ✅ rule in the code and the repository list fixed; readings beside the pilots ✅. `partition_pilot.py` refuses a test read without all four |
    | Gerrit H1 and H2: K, simulations, check 5, chains, sensitivities on dev | ✅ |

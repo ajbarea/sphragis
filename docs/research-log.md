@@ -12734,3 +12734,118 @@ No K, seed or threshold was changed after either simulation was read, and nothin
 2026-12-28 12:34, pinned at 84e9f6b. Its limit is 96 hours, not .NET's 36. .NET's full run took 5.9 times its null-only run at the same K, and
 Apache's null at K = 10 took 8:00:32, so about 47 hours. Nodes differ too: Apache's K = 15 ran longer than its K = 20,
 18:58:28 against 11:42:13. No test data has been requested or read.
+
+### Apache at K = 10 detects effects far below δ, and its pilot reads supported, below SESOI (2026-12-30)
+
+`# research(2026-12)`. Issue #312, development data only: Apache's bound, the last of the members' simulations. Everything
+here about Apache's K and bound holds **only if the rule for held-out examples too long for the model (#337, not filed)
+is taken as proposed**. Its pilot leaves out one example under that rule, and without it all three are made again.
+
+**Apache's bound.** The full simulation at K = 10 and 13,794 changes
+(`partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json`, TIGRIS 1485534, pinned at 84e9f6b, 32:01:05):
+1,000 trials a step and 4,000 null trials a point, one cell at power 0.95, δ = 0.0161. Detectable effect in nats per
+token:
+
+| spread point | sigma_run | detectable, 97.5% | null false positive, 97.5% |
+|---|---|---|---|
+| pilot lower 90 | 0.0000 | 0.0015 | 0.0 |
+| pilot estimate | 0.0000 | 0.0015 | 0.0 |
+| sizing bound 90 | 0.0000 | 0.0015 | 0.0 |
+| pilot upper 99 | 0.0005 | 0.0016 | 0.00025 |
+
+At the 90% sizing bound, the registered point, **Apache detects +0.0015, below δ**, about a tenth of it. So if the real
+difference on Apache's test window is that large or larger, and the runs vary as simulated, the registered test finds it
+in at least 95% of simulated studies. At the 99% bound it is 0.0016. Every simulated null interval lies inside ±δ, at
+least 0.9705 of the null studies read below the detectable effect, and two sets of partitions never disagree by more than δ.
+
+- The first three rows are one simulation, not three: all sit at the simulation's lowest spread (next paragraph).
+- The null rates are those of the null-only run at K = 10, from the same draws. They are not a second check.
+- The entry of 2026-12-28 asked what so cautious a test costs in power. Against δ, nothing that matters at this size.
+  How much less a less cautious test could detect was not simulated.
+- The bound says what the test can see. It does not say that Apache has a house style. A test this sensitive can also
+  find an effect too small to matter, which is why a cell is read against δ as well as against zero.
+
+**The weak point: the registered spread was not simulated.** The registered point is the 90% bound of the pilot's
+run-to-run spread, 0.0018. The simulated runs already spread by 0.0020 on the pilot's 1,710 changes with no run shift added
+(the job's log: "realised 0.0020"), so the point was read there, at a shift of zero. How the null behaves at 0.0018, or at
+the pilot's own estimate, 0.0014, is untested. For the false positives no direction is claimed. For the detectable effect the
+larger spread should be the harder case: it rose at every point on .NET, and here by one step of the search, from the
+simulation's lowest spread to the 99% bound.
+
+*At the test size the simulated runs agree more closely still.* 0.0020 is their spread at 1,710 changes. The null and the
+bound are simulated at 13,794. With no run shift all of the spread is noise that shrinks with the number of changes, there to about
+a third (the square root of 1,710 / 13,794 is 0.35). So Apache's K and bound assume that its real runs come closer together
+in the same way. If they do not, a test read can spread more than was simulated at its size and still stay
+within 0.0018, where the registered spread rule asks for nothing. The detectable effect would then be larger than
+0.0015, and false positives, on which K rests, could be more frequent than the 0.0 simulated. Neither was simulated.
+
+*Why the simulation spreads more than the pilot is not known.* `run_shift.py`, written to check the noise model on
+OpenStack (2026-10-09), was run on Apache's pilot (`run-shift-apache-likelihood.json`). The variance of the runs' means is
+2.3e-06, and the change noise the simulation draws implies 4.6e-06, about twice that. What is left for a shift shared by a
+whole run is negative, -2.3e-06, and so is its 90% upper bound, -9.0e-07. So the pilot shows no sign of a run shift, and
+zero is the nearest value the simulation can take. Chance is one possible reason: if the noise model is right, 22 runs
+come out this close about 3% of the time (a chi-squared on 21 degrees of freedom). A gain of one half's adapter over the
+other's cancels in a run's mean, but it could account for little: all the noise it could be counted in is 3.2e-07 of the 4.6e-06.
+
+**How to read such a pilot: an option for the combined OSF update of mid-January (issue #340).** The registered text does
+not name the case. This is a proposal, not a rule: nothing registered changes here and nothing is filed. It was
+written with Apache's result known, and the update has to say so.
+
+> The case is read K by K. At a K of the grid where the simulated runs with no run shift, on the pilot's own number of
+> changes, already spread more than the pilot's sizing bound, the run shift is set to zero and the point is read there. That K
+> then holds only if its null holds at that point and at the pilot's 99% bound. If its simulated spread is above the 99%
+> bound too, it does not hold. The coverage K is the smallest K that holds, and the rest of the registered rule for K is
+> unchanged. The detectable effect is read at the K taken, at that point. The report gives both spreads, and states that the
+> null is untested below the simulated one. If no K of the grid holds, the case is decided and reported on its own.
+
+- *What it changes.* Nothing for Apache: K stays 10 and the bound +0.0015, since at K = 10 the simulation reaches the 99% bound,
+  0.0022, and the null holds there (0.00025). No other simulation on this score has its sizing bound at the floor, so no
+  other published K is touched. .NET's K = 20 does not hold at its own 99% bound, but .NET is not such a case. In the code,
+  `partition_sensitivity.py` already reads the point so; the second condition would have to be added to the coverage rule.
+- *What it leaves open.* It does not test the assumption above, that Apache's real spread shrinks with the window.
+- *What backs it.* A negative estimate of a variance component is commonly treated as zero, provided the model is judged
+  right for the data. Among the causes the same page gives are chance, a wrong model and negatively correlated
+  observations ([SAS/STAT, "Negative Variance Component
+  Estimates"](https://support.sas.com/documentation/cdl/en/statug/63962/HTML/default/statug_varcomp_sect012.htm)). Sizing on an
+  upper confidence limit of a pilot's standard deviation, not on its estimate, is [Browne
+  (1995)](https://doi.org/10.1002/sim.4780141709): it errs towards the larger spread, and so does this. No source was found
+  for this exact case, a simulation that cannot go as low as the pilot.
+- *What speaks against it.* The FDA's guidance on simulated designs argues from "a grid of plausible values" that covers
+  the plausible range ([FDA 2019, section
+  VI.A](https://www.fda.gov/media/78495/download)). Apache's grid covers only the top of it, from 0.0020 to 0.0022.
+- *The stronger alternative.* Scale the change noise down until the simulated runs spread by the sizing bound, simulate the
+  null there too, and take the larger K. That tests the gap itself. It needs new code and a new
+  simulation, and the noise would then be chosen, not measured.
+- *Doing without a rule.* Report the case as a limitation, as this entry does.
+
+**What the bound changes in Apache's pilot.** The entry of 2026-12-26 read the pilot as supported and said it could not
+formally read "supported, below SESOI" before its simulation existed. It exists now, and the interval, [+0.0021,
++0.0057], ends below δ, so the same pilot read with it (`partition_pilot.py --replication --sensitivity ...
+--spread-target sizing_bound_90`) is **supported, below SESOI**: an effect above zero, and one as large as δ is excluded.
+`partition-pilot-apache-likelihood.json` was written again with it, as .NET's was on 2026-12-28. Only the bound, the
+verdict fields (`four_way` and `below`), the simulation's record and the provenance changed. The same reading without the
+simulation, made first, equals the committed file but for its provenance. K made again from the new file is 10 and
+differs in its provenance alone; the committed one keeps its earlier commit. The sensitivities' file beside it was not
+written again and still says supported. It is a development reading and is not evidence for H1.
+
+**What Apache's test read costs, from its finished jobs.** From the accounting of the members' 250 finished jobs (`sacct`,
+saved 2026-12-29). Apache's 32 runs each took a training job that also decodes, and a job that decodes again alone; the
+difference is training and set-up. A decoding pass took 3.99 hours on average over 3,557 examples, 4.03 seconds an example,
+training and set-up 0.59 hours, and a scoring job 0.26 hours. At 13,795 changes, about 28,700 examples:
+
+| per run at the test size | GPU-hours, mean | from the fastest to the slowest |
+|---|---|---|
+| decoding, one pass | 32.2 | 29.5 to 35.4 |
+| likelihood scoring | 2.1 | 2.0 to 2.3 |
+| training and set-up | 0.6 | 0.1 to 1.0 |
+| one run, scoring at its mean | 34.9 | 32.4 to 38.1 |
+
+That is about 350 GPU-hours at K = 10, scoring included, and confirms the estimates of 2026-12-25 and 2026-12-26
+(330 without the scoring, 2 more a run with it). It assumes test examples as long as the development window's, and
+does not count the rank-256 rerun. In all, the members' 223 finished GPU jobs used 381 GPU-hours, 283 of them in Apache's 97
+jobs; jobs that failed are not in that file.
+
+No K, seed or threshold was changed after the simulation was read, and nothing was simulated again.
+
+**What follows.** The members' pilots, K, bounds and check 5 are all read. Apache's K and bound wait on the length rule, and
+the case above on the same filing. No test data has been requested or read.

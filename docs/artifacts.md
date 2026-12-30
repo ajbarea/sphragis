@@ -2,7 +2,7 @@
 
 Every measurement this study rests on is a committed file under
 `datasets/results/`, and every one of them was written by a script in this
-repository. This page is generated from those scripts: 1176 artifacts under
+repository. This page is generated from those scripts: 1178 artifacts under
 80 writers, grouped by the script that wrote them, each described by
 that script's own summary line. Run `make docs-index` to rebuild it, and the test
 suite fails if it is stale.
@@ -879,6 +879,7 @@ Operating characteristics of a cell over repeated partitions at the registered K
 | artifact |
 |---|
 | `partition-sensitivity-apache-rp1.0-logprob_per_token-k10-null.json` |
+| `partition-sensitivity-apache-rp1.0-logprob_per_token-k10.json` |
 | `partition-sensitivity-apache-rp1.0-logprob_per_token-k12-null.json` |
 | `partition-sensitivity-apache-rp1.0-logprob_per_token-k15-null.json` |
 | `partition-sensitivity-apache-rp1.0-logprob_per_token-k20-null.json` |
@@ -1622,6 +1623,7 @@ How much run-wide shift a likelihood pilot carries beyond its change-by-run nois
 
 | artifact |
 |---|
+| `run-shift-apache-likelihood.json` |
 | `run-shift-openstack-likelihood.json` |
 | `run-shift-wikimedia-likelihood.json` |
 
