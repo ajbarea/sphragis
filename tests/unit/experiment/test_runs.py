@@ -272,7 +272,7 @@ def test_every_published_planted_run_was_made_as_registered() -> None:
 
 
 def test_the_registered_run_is_made_with_the_model_modules_constants() -> None:
-    """Read from the source: `model.py` needs torch, which neither CI nor a laptop installs."""
+    """Read from the source: `model.py` needs torch, which CI's test jobs do not install."""
     source = Path(__file__).resolve().parents[3] / "sphragis" / "experiment" / "model.py"
     constants = {
         node.targets[0].id: node.value.value

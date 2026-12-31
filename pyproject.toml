@@ -63,7 +63,8 @@ packages = ["sphragis"]
 # =============================================================================
 # uv — torch: CUDA 13.0 on Linux, both TIGRIS (aarch64 GH200) and SPORC (x86_64 A100/H100),
 # CPU wheels on macOS and Windows. Both clusters run driver 610, a CUDA 13 runtime, so the
-# cu128 wheels do not apply. CI installs no extras, so it never downloads either torch.
+# cu128 wheels do not apply. CI installs the extra in one job only,
+# with torch's CPU wheel in place of the locked one.
 # =============================================================================
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -93,12 +94,12 @@ select = ["E", "F", "I", "UP", "B", "SIM", "G", "LOG"]
 [tool.ty.src]
 include = ["sphragis", "tests"]
 
-# CI installs the dev group only, so the model stack is absent there and ty cannot resolve
-# it. That is deliberate: lint stays fast and needs no GPU wheels. Locally, where the
+# CI's lint job installs the dev group only, so the model stack is absent there and ty cannot
+# resolve it. That is deliberate: lint stays fast and needs no GPU wheels. Locally, where the
 # `experiment` extra IS installed, ty resolves the real stubs and type-checks against them
 # — which is stricter, and is what caught the loose typing in model.py.
 # A `ty: ignore` needed where the model stack resolves is necessarily unused where it does
-# not, and CI is the second case: it installs the dev group only. Ignored
+# not, and CI's lint job is the second case. Ignored
 # so one suppression cannot make the two environments mutually unsatisfiable. `make lint`
 # still fails on any real error.
 [tool.ty.rules]

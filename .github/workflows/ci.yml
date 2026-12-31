@@ -86,3 +86,52 @@ jobs:
         if: always()
         run: uv cache prune --ci
 
+  # The test jobs install no model packages, so the tests of the model code skip there
+  # (tests/conftest.py accepts that). Here they run, on one Python, with the CPU build of torch:
+  # the locked CUDA build is several GB. Everything but torch is the locked version, and torch's
+  # own version number is read from the lock.
+  model-stack:
+    name: Test the model code (CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          # setup-uv v10.4.2 ships hashes only up to uv 0.13.12; pin Astral's x86_64 Linux hash.
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+          enable-cache: true
+          # A key of its own: this job installs other packages than the test jobs.
+          cache-suffix: model-stack
+          prune-cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install the locked model packages, with the CPU build of torch
+        env:
+          UV_PYTHON: '3.12'
+        run: |
+          uv sync --locked
+          uv export -q --locked --extra experiment --no-emit-project --no-hashes --prune torch \
+            -o "$RUNNER_TEMP/model-stack.txt"
+          # --prune leaves out what torch alone needs, too: these are the locked versions of that.
+          uv export -q --locked --extra experiment --no-emit-project --no-hashes \
+            --no-emit-package torch -o "$RUNNER_TEMP/locked.txt"
+          torch="$(uv run --no-sync python -c '
+          import tomllib
+          packages = tomllib.load(open("uv.lock", "rb"))["package"]
+          print(*{p["version"].split("+")[0] for p in packages if p["name"] == "torch"})')"
+          uv pip install -r "$RUNNER_TEMP/model-stack.txt" -c "$RUNNER_TEMP/locked.txt" \
+            "torch==$torch" --torch-backend cpu
+      # --no-sync: a plain `uv run` would put the CUDA build back. Without the packages both files
+      # skip whole, and pytest fails a run that collected no test.
+      - name: Run the tests of the model code
+        run: >
+          uv run --no-sync pytest tests/unit/experiment/test_model_stack.py
+          tests/unit/experiment/test_token_statistics.py
+      - name: Minimize uv cache
+        if: always()
+        run: uv cache prune --ci

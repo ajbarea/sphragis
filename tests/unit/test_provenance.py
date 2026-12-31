@@ -187,9 +187,9 @@ def _defined_names(module: Path) -> set[str]:
 def test_every_name_a_job_script_imports_from_sphragis_exists(script: Path) -> None:
     # A job script that imports a name its module does not define fails at import, which on
     # the cluster is after the queue wait. Checked statically, because the model stack those
-    # modules need is not installed in CI, so importing them here is not an option. Caught
-    # scripts/decoding_check.py taking run_provenance from sphragis.provenance, where it is
-    # not defined; it lives in sphragis.experiment.model.
+    # modules need is not installed in CI's test jobs, so importing them here is not an option.
+    # Caught scripts/decoding_check.py taking run_provenance from sphragis.provenance, where it
+    # is not defined; it lives in sphragis.experiment.model.
     missing = []
     for node in ast.walk(ast.parse(script.read_text())):
         if not isinstance(node, ast.ImportFrom) or not node.module:
