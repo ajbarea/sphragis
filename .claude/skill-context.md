@@ -66,7 +66,8 @@ Repo-specific facts the techne skills read. Logic lives in the skills; only fact
 
 ## ci_audit
 
-- workflows: `.github/workflows/ci.yml` (Lint (ruff + ty), Test on 3.12 / 3.13 / 3.14),
+- workflows: `.github/workflows/ci.yml` (Lint (ruff + ty), Test on 3.12 / 3.13 / 3.14,
+  Test the model code (CPU)),
   `.github/workflows/docs.yml` (harvest check, Zensical build, Pages deploy),
   `.github/workflows/workflow-lint.yml` (zizmor + actionlint),
   `.github/workflows/dependabot-auto-merge.yml`

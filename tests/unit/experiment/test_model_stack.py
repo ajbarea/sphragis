@@ -1,8 +1,8 @@
 """The model module's own surfaces: batching, prompt format, and adapter dtype.
 
-Needs torch and peft, which CI does not install, so this skips there and runs wherever the
-model stack is. Every test here covers a surface that produced a real bug or enforces an
-invariant the pre-registered design depends on.
+Needs torch and peft, which in CI only the `model-stack` job installs, so this skips in the
+others and runs wherever the model stack is. Every test here covers a surface that produced a
+real bug or enforces an invariant the pre-registered design depends on.
 """
 
 from __future__ import annotations

@@ -197,8 +197,9 @@ _NO_CUDA = "needs a CUDA device"
 def _gpu_stack(pyproject: Path) -> frozenset[str]:
     """The packages the `experiment` extra installs and the `dev` group does not.
 
-    A test may skip only because one of these is absent: CI and `make sync` install `dev` and
-    never the extra, so these tests run under `make gpu-local` or on the clusters instead.
+    A test may skip only because one of these is absent: CI's test jobs and `make sync` install
+    `dev` and never the extra. These tests run in CI's `model-stack` job, with the CPU build of
+    torch, and under `make gpu-local` or on the clusters.
     The skip is recognised by `importorskip`'s own message, so one given a `reason=`, or a
     package whose import name is not its distribution name, is refused: a false alarm the run
     reports, never a skip let through.

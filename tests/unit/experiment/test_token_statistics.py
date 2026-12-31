@@ -1,6 +1,7 @@
 """Min-K%++ token statistics from logits, checked against a direct computation.
 
-Needs torch, which CI does not install; it skips there and runs wherever the model stack is.
+Needs torch, which in CI only the `model-stack` job installs; it skips in the others and runs
+wherever the model stack is.
 """
 
 from __future__ import annotations

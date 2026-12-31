@@ -18,7 +18,7 @@ DOCS = ROOT / "docs" / "disclosure"
 
 def _model_constants() -> tuple[dict[str, object], dict[str, str]]:
     """`sphragis/experiment/model.py`'s module constants and `MODEL_REVISIONS`, read from source:
-    importing the module needs torch, which CI does not install."""
+    importing the module needs torch, which CI's test jobs do not install."""
     tree = ast.parse((ROOT / "sphragis" / "experiment" / "model.py").read_text())
     constants: dict[str, object] = {}
     revisions: dict[str, str] = {}
